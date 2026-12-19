@@ -77,7 +77,7 @@ try{
   play('crawl',180,{x:9.17,z:7.25,yaw:0},k=>({x:0,press:k===0?prone:0,yaw:k*.035}))
   play('aperture',92,{x:3.97,z:6.22,yaw:Math.PI/2},k=>({press:k===0?prone:k===61?shot:0,held:aim}))
   play('balcony',234,{x:3.79,y:-.045,z:11.49},k=>({z:1,held:run,press:k===60||k===143?jump:0}))
-  play('mantle',90,{x:-16,z:-6.44,yaw:Math.PI},k=>({press:k===0?jump:0}))
+  play('mantle',90,{x:-15.085,z:-8.15,yaw:Math.PI/2},k=>({press:k===0?jump:0}))
   play('blocked',40,{x:-7.94,z:1.56},k=>({press:k===0?jump:0}))
   play('scope',120,{x:-8,z:11.49,y:-.045,slot:1},k=>({held:k>=8&&k<80?aim:0}))
   play('bolt',194,{x:-8,z:11.49,y:-.045,slot:1},k=>({held:aim,press:k===60||k===122||k===189?shot:0}))

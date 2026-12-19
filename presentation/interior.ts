@@ -124,13 +124,13 @@ export function decorate(world:Scenery){
   box(-21.78+s*.824,.61,z,.063,1.047,.449,0x745337,'wood')
  }
  plant(-21.78,.848,-1.53,.523)
- box(-17.478,1.684,-3.852,1.5,1.173,.06,0x322419)
+ box(-17.149,1.684,-3.852,.986,1.173,.06,0x322419)
  for(let k=0;k<3;k++){
   const y=1.123+k*.379
-  box(-17.478,y,-3.773,1.47,.041,.151,walnut)
-  for(let j=0;j<5;j++)rod(-18.038+j*.254,y+.123,-3.782,.091,.194,ivory,0,0,.78)
+  box(-17.149,y,-3.773,.976,.041,.151,walnut)
+  for(let j=0;j<4;j++)rod(-17.489+j*.225,y+.123,-3.782,.091,.194,ivory,0,0,.78)
  }
- box(-17.478,2.194,-3.813,1.175,.037,.034,0xffc47c,'lit')
+ box(-17.149,2.194,-3.813,.937,.037,.034,0xffc47c,'lit')
  for(const sign of [-1,1]){
   box(-17.58+sign*.394,1.294,1.536,.748,2.287,.054,0x925f3e,'wood')
   box(-17.58+sign*.394,1.294,1.504,.663,2.208,.036,0x764123,'wood')
@@ -172,14 +172,14 @@ export function decorate(world:Scenery){
  }
  // Galley cabinets and working surfaces
  for(const s of [-1,1]){
-  const west=s<0,dx=9*s,paint=west?0xece1bd:0x918c72
+  const west=s<0,dx=9*s,paint=west?0xf6e9cc:0x918c72
   for(let j=0;j<8;j++){
    const x=dx+(6.266+j*.846)*s
+   if(west&&j===5)continue
    box(x,.48,-9.107,.796,.831,.051,paint,'wood')
-   box(x,.48,-9.077,.665,.673,.033,west?0xffefce:0xb5a084,'wood')
+   box(x,.48,-9.063,.665,.673,.033,west?0xffefce:0xb5a084,'wood')
    ball(x+.28,.724,-9.013,.086,.082,.072,gold)
-   if(!west&&[3,4].includes(j))continue
-   box(x,2.236,-9.63,.844,1.242,.53,paint,'wood')
+   if(west?!j:[3,4].includes(j))continue
    box(x,2.224,-9.342,.737,1.086,.043,west&&j%3?0x535c54:paint,'wood')
    if(west&&j%3){
     box(x,2.213,-9.318,.032,1.069,.027,ivory)
@@ -189,8 +189,8 @@ export function decorate(world:Scenery){
    box(x,1.583,-9.421,.661,.022,.031,0xffdf9f,'lit')
   }
   box(dx+9.24*s,.962,-9.492,6.978,.083,.876,0xe5d7ae,'tile')
-  box(dx+7*s,1.027,-5.517,3.246,.082,.931,0xe1c9ab,'tile')
-  for(let k=0;k<4;k++){
+  if(!west)box(16,1.004,-5.517,3.246,.058,.931,0xe1c9ab,'tile')
+  if(!west)for(let k=0;k<4;k++){
    box(dx+(5.839+.777*k)*s,.54,-5.949,.721,.813,.049,paint,'wood')
    box(dx+(5.839+.777*k)*s,.642,-5.979,.562,.442,.021,0xf0d3a4,'wood')
    ball(dx+(5.839+.777*k)*s,.883,-6.017,.072,.074,.061,gold)
@@ -201,7 +201,51 @@ export function decorate(world:Scenery){
   if(west){
    box(-20.41,1.251,-9.474,.483,.516,.427,0x474c44,'iron')
    box(-20.41,1.304,-9.228,.407,.288,.101,black);rod(-20.41,1.087,-9.146,.074,.157,ivory)
-   box(-15.51,1.162,-5.507,.252,.163,.311,0x555747,'iron',.57)
+   // Cream return faces the cooker. Its panelled wood back is visible from the bathroom.
+   box(-14.2,.965,-8.355,.801,.054,1.618,0xf4dfc3,'tile')
+   for(const face of [-1,1]){
+    const c=face===-1?0xf8e5c7:0x8d582e
+    for(let j=0;j<2;j++){
+     const z=-7.966-j*.764
+     box(-14.2+face*.382,.487,z,.021,.86,.747,c,'wood')
+     box(-14.2+face*.396,.479,z,.027,.719,.624,face===-1?0xfff3d9:0x996c46,'wood')
+     ball(-14.2+face*.437,.813,z+(.5-j)*.547,.055,.05,.057,gold)
+    }
+   }
+   // Range, continuous extraction hood, tile splash and cloth mat.
+   const stove=-19.496
+   box(stove,.489,-9.048,.832,.937,.145,0xece8db,'iron')
+   box(stove,.435,-8.966,.736,.557,.024,0x292628,'iron')
+   box(stove,.441,-8.95,.634,.365,.011,0x474040,'iron')
+   box(stove,.706,-8.933,.729,.042,.065,0xb89d87,'iron')
+   box(stove,.831,-8.956,.823,.119,.036,0x4b4c4e)
+   for(const k of [-2,-1,0,1,2])rod(stove+k*.152,.827,-8.911,.046,.059,ivory,Math.PI/2)
+   box(stove,1.002,-9.459,.88,.049,.908,0x393531,'iron')
+   for(const dx of [-.223,.223])for(const dz of [-.223,.223]){
+    rod(stove+dx,1.047,-9.46+dz,.141,.024,0x908b7f)
+    rod(stove+dx,1.058,-9.46+dz,.103,.021,black)
+   }
+   box(stove,1.716,-9.437,.879,.21,.708,0x807970,'iron')
+   box(stove,1.611,-9.225,.641,.02,.058,0xffefda,'lit')
+   box(stove,2.241,-9.304,.631,.902,.137,0x484849,'iron')
+   box(-18.43,1.347,-9.86,6.97,.69,.051,0xf0e4ce,'tile')
+   // Inset basin. Keep tap clear of the clock and service opening.
+   box(-16.991,1.013,-9.477,1.148,.022,.648,0xb2a798,'iron')
+   box(-16.991,1.025,-9.477,1.023,.016,.529,0x464244,'iron')
+   rod(-16.965,1.212,-9.797,.026,.43,0xbcada0)
+   rod(-16.965,1.404,-9.666,.024,.27,0xbcada0,Math.PI/2)
+   rod(-16.965,1.365,-9.533,.027,.108,0xbcada0)
+   box(-19.372,.012,-8.545,1.836,.02,.757,0x343135,'cloth')
+   picture(-16.176,2.07,-4.728,2.323,1.13,'z',-1)
+   // Clock over the return, facing the lens in V0 at 2.469 s.
+   rod(-14.219,2.163,-9.664,.275,.119,black,0,Math.PI/2)
+   rod(-14.287,2.163,-9.664,.228,.027,0xe1cda9,0,Math.PI/2)
+   box(-14.311,2.218,-9.664,.022,.137,.021,black)
+   box(-14.311,2.163,-9.594,.022,.019,.171,black)
+   for(let j=0;j<12;j++){
+    const t=Math.PI*j/6
+    box(-14.311,2.163+Math.cos(t)*.191,-9.664+Math.sin(t)*.191,.012,.025,.012,black, 'plain',0,t)
+   }
    rod(-22.842,2.319,-7.73,.265,.068,0x473a23,0,-Math.PI/2);rod(-22.797,2.319,-7.73,.23,.014,ivory,0,-Math.PI/2)
    box(-22.776,2.391,-7.73,.02,.144,.014,black);box(-22.776,2.319,-7.673,.02,.016,.126,black)
   }else{
@@ -210,7 +254,7 @@ export function decorate(world:Scenery){
    box(18.23,.453,-9.023,1.36,.775,.212,0x504e43,'iron');box(18.23,.423,-8.909,1.226,.456,.014,black)
    box(18.23,2.395,-9.511,.69,1.017,.542,0x77756d,'iron');box(18.23,1.873,-9.459,1.537,.215,.735,0x6a6963,'iron')
   }
-  for(let k=0;k<4;k++)rod(dx+(6.1+k*.152)*s,1.153,-9.298,.057,.304,[0xaf4b2a,0x85713d,ivory][k%3])
+  for(let k=0;k<4;k++)rod(dx+(6.1+k*.152)*s,1.138,-9.584,.044,.263,[0xaf4b2a,0x85713d,ivory][k%3])
   // Bathroom fixtures and tiled splashback
   if(west)continue
   box(3*s,1.31,-9.874,3.679,2.606,.067,0xacc6b7,'tile')

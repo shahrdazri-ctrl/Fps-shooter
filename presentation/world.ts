@@ -128,7 +128,11 @@ export class Scenery{
    const unique=mat==='art'||mat==='runner'||mat==='rug'
    const repeat=mat==='parquet'?2.56:mat==='wood'?2.5:mat==='cloth'?.76:2.2
    if(unique)b.uv.push(uv.getX(i),uv.getY(i))
-   else if(Math.abs(n.y)>.65)b.uv.push(p.x/repeat,p.z/repeat)
+   else if(mat==='checks'){
+    // V0 65–77. Squares 0.301 m on a 45 degree bias, six per texture.
+    const span=.301*6*Math.SQRT2
+    b.uv.push((p.x+p.z)/span,(p.x-p.z)/span)
+   }else if(Math.abs(n.y)>.65)b.uv.push(p.x/repeat,p.z/repeat)
    else b.uv.push((Math.abs(n.z)>.58?p.x:p.z)/repeat,p.y/repeat)
    const face=faces?.[n.x>.99?0:n.x<-.99?1:n.y>.99?2:n.y<-.99?3:n.z>.99?4:5]
    if(face?.x)b.coords.push((face.x+uv.getX(i)*face.w)/WIDTH,(face.y+(1-uv.getY(i))*face.h)/HEIGHT)

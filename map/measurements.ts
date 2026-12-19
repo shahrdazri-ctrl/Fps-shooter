@@ -50,8 +50,8 @@ deck('Wfoyer',-9.5,-7.3,9,5.4,'parquet',0xad7044)
 box('Wceiling',-14,H+.11,0,18,.22,20,'plaster',0xf8ebd5,'ceiling')
 box('Wbed ceiling',-4.15,H+.11,7.3,1.7,.22,5.4,'plaster',0xe3ccaa,'ceiling')
 partition('Wside','x',-23,-10,10,honey,[['Wpicture window',-.6,2.64,2.81,.76,'glass'],['Wshade',4.65,1.34,2.86,.76,'glass'],['Wshade2',7.35,1.34,2.86,.76,'glass']])
-partition('Wkitchen arch','z',-4.6,-23,-14,honey,[['Wcook',-19.6,2.64,2.85,0,'arch']])
-partition('Wservice','x',-14,-10,-4.6,0x8c9c7d,[['service',-7.2,3.56,2.95,0,'arch']])
+partition('Wkitchen arch','z',-4.6,-23,-14,honey,[['Wcook',-19.54,3.56,3.13,0,'arch']])
+partition('Wservice','x',-14,-10,-4.6,0xe3ddcf,[['service',-7.16,3.7,3.125,0,'arch']])
 partition('Wentry','z',-4.6,-14,-5,green,[['foyer',-12.35,2.35,2.82,0,'arch'],['Wthrow',-7.85,.59,1.49,1.03,'vent']])
 partition('Wpass','x',-5,-10,-4.6,green,[['Wlane',-7.13,1.58,2.54]])
 partition('dining return','z',2.41,-23,-16.4,honey,[['dining arch',-19.59,2.81,2.99,0,'arch']])
@@ -78,7 +78,7 @@ cover('screen',-16.93,4.56,.32,.49,.7,0x1e2423,'iron',1.045)
 cover('books',-17.62,9.56,1.21,2.53,.6)
 cover('clock',-16.91,8.99,.49,2.59,.52)
 cover('dinner',-21.78,-1.53,1.05,.78,1.93,0x7d553c)
-cover('porcelain',-17.478,-4.18,1.64,2.36,.63,0x532e18)
+cover('porcelain',-17.149,-4.18,1.047,2.36,.63,0x532e18)
 cover('armoire',-17.58,1.91,1.69,2.54,.72)
 cover('console table',-11.11,-.69,.62,.84,1.46)
 cover('coats',-11.68,5.09,2.67,2.57,.72,cream)
@@ -145,9 +145,13 @@ for(const s of [-1,1]){
  deck(p+'court balcony',4.12*s,0,1.85,5,'tile',cream,-.045)
  rail(p+'court railing',3.23*s,0,5,true)
  for(const edge of [-1,1])rail(p+'court side '+edge,4.12*s,2.5*edge,1.78)
- cover(p+'units',dx+9.24*s,-9.53,6.93,.92,.81,west?cream:0x939786)
+ // Tops and uppers use the same shape for bullets, throws, movement and lighting.
+ cover(p+'units',dx+9.24*s,-9.5,6.93,1,.89,west?cream:0x939786)
+ cover(p+'upper',dx+(west?9.663:9.24)*s,-9.637,west?5.984:6.83,1.236,.516,west?0xf2e7d7:0xa69779,'wood',1.61)
  cover(p+'fridge',dx+13.15*s,-9.35,1.12,2.22,1.02,0xeee5c9,'iron')
- cover(p+'counter',dx+7*s,-5.52,3.12,.99,.83,west?0xe4d3aa:0x91816b)
+ // V0 sample 74 faces east. V1 frame 2399 sees the short side from the entry.
+ if(west)cover('Wcounter',-14.2,-8.35,.76,.99,1.58,0xe4d3aa)
+ else cover('Ecounter',16,-5.52,3.12,.99,.83,0x91816b)
  cover(p+'base',dx+13.48*s,-6.34,.79,.9,3,cream)
  if(west)continue
  partition(p+'bath','z',-8.45,3*s-1.95,3*s+1.95,cream,[[p+'wash',3.2*s,1.34,2.34]])
@@ -219,4 +223,8 @@ export const cameras:[string,number,number,number,number,number][]=[
  ['Watch reverse',20.43,1.55,8.78,-.63,-.13],['Roof',3.78,1.52,3.64,-1.24,-.17],
  ['Scaffold',5.64,1.55,11.4,1.57,-.19],['East court',8.32,1.54,.1,-1.599,-.04],
  ['Duct approach',2.508,1.475,7.404,1.432,-.0798],['In duct',4.65,.55,6.221,1.408,-.077],
- ['Duct turn',6.57,.557,6.243,.028,.102],['Darkroom low',6.59,.56,4.6,-.873,.095]]
+ ['Duct turn',6.57,.557,6.243,.028,.102],['Darkroom low',6.59,.56,4.6,-.873,.095],
+ ['Kitchen exit low',-18.477,1.123,-7.34,1.63738,-.06545],
+ ['West worktop',-18.311,.879,-4.947,1.1098,-.01937],
+ ['Reverse kitchen',-11.55,1.5,-6.831,-1.604,-.074],
+ ['Dining approach',-18.44,1.435,-1.76,.01,-.045]]

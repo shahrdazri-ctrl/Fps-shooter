@@ -47,9 +47,32 @@ test('both full kitchen sprints and reverse, stop against counter edge',()=>{
   assert.ok(p.x*s>(19.6),String(p.x))
   drive(p,-s,0,695,K.run)
   assert.ok(p.x*s< (-19.6),String(p.x))
-  const q=start(s<0?-16:16,-7.13)
+  if(s<0){
+   const q=start(-16,-8.19)
+   drive(q,1,0,160,K.run)
+   assert.ok(q.x< -14.899&&q.x> -14.91)
+   continue
+  }
+  const q=start(16,-7.13)
   drive(q,0,-1,160,K.run)
   assert.ok(q.z< -6.24&&q.z> -6.27)
+ }
+})
+test('west service counter protects a low stance from either direction and leaves the south side free',()=>{
+ for(const dir of [-1,1]){
+  const x=-14.2-dir*1.35,z=-8.12,d={x:dir,y:0,z:0}
+  for(const [mask,r] of [[SHOT,0],[THROW,.055]]){
+   assert.equal(ray({x,y:.52,z},d,2.7,mask,r)?.box.id,'Wcounter')
+   assert.equal(ray({x,y:1.07,z},d,2.7,mask,r),null)
+   assert.equal(ray({x,y:.52,z:-6.37},d,2.7,mask,r),null)
+  }
+  for(const stance of [0,1,2]){
+   const p=start(x,-6.37)
+   p.stance=p.want=stance
+   drive(p,dir,0,289,K.aim)
+   assert.ok((p.x+14.2)*dir>1,JSON.stringify(p))
+   assert.equal(p.stance,stance)
+  }
  }
 })
 test('two roof bands stay supported across the court, central fall is fatal',()=>{
@@ -91,9 +114,9 @@ test('stairs blocked by cabinet, dive lands low, valid mantle clears edge',()=>{
  assert.ok(p.dive&&p.vy>3)
  drive(p,1,0,88)
  assert.ok(p.ground&&p.stance===2)
- p=start(-16,-6.44)
- assert.ok(mantle(p,0,1))
- drive(p,0,-1,56,0,K.jump)
+ p=start(-15.085,-8.15)
+ assert.ok(mantle(p,1,0))
+ drive(p,1,0,56,0,K.jump)
  assert.ok(p.y>.9&&p.ground,JSON.stringify(p))
  p=start(-7.94,1.56)
  assert.equal(mantle(p,1,0),null)

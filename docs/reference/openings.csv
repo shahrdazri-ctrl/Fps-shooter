@@ -2,8 +2,8 @@ id,style,plane,plane_m,center_m,width_m,sill_m,top_m
 Wpicture window,glass,x,-23,-0.6,2.64,0.76,2.81
 Wshade,glass,x,-23,4.65,1.34,0.76,2.86
 Wshade2,glass,x,-23,7.35,1.34,0.76,2.86
-Wcook,arch,z,-4.6,-19.6,2.64,0,2.85
-service,arch,x,-14,-7.2,3.56,0,2.95
+Wcook,arch,z,-4.6,-19.54,3.56,0,3.13
+service,arch,x,-14,-7.16,3.7,0,3.125
 foyer,arch,z,-4.6,-12.35,2.35,0,2.82
 Wthrow,vent,z,-4.6,-7.85,0.59,1.03,1.49
 Wlane,door,x,-5,-7.13,1.58,0,2.54

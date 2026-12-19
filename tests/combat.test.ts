@@ -45,9 +45,9 @@ test('death interrupts reload, no stale transfer, two clean restarts, no duplica
 })
 test('aimed ray sees above lip but physical muzzle is obstructed',()=>{
  const m=new Match({...rules,size:1}),[p,q]=m.state.players
- Object.assign(p,{x:-16,y:0,z:-6.46,stance:1,want:1,eye:1.07,h:1.24,bot:false,ads:1,yaw:Math.PI})
- Object.assign(q,{x:-16,y:0,z:-4.86,bot:false})
- m.step(new Map([[0,{...idle,held:K.aim,press:K.fire,yaw:Math.PI}]]))
+ Object.assign(p,{x:-15.105,y:0,z:-8.12,stance:1,want:1,eye:1.07,h:1.24,bot:false,ads:1,yaw:Math.PI/2})
+ Object.assign(q,{x:-13.415,y:0,z:-8.12,bot:false})
+ m.step(new Map([[0,{...idle,held:K.aim,press:K.fire,yaw:Math.PI/2}]]))
  assert.equal(q.hp,100);assert.equal(m.events.find(e=>e.type==='shot')?.material,'wood')
 })
 test('chamber must close after an empty swap, a partial reload can be interrupted',()=>{
