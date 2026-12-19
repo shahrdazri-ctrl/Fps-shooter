@@ -65,6 +65,16 @@ export function surface(name:string){
   }
  }else if(name==='cloth'||name==='iron'){
   for(let i=0;i<512;i+=3){rect(0,i,512,1,'#33333316');rect(i,0,1,512,'#69696918')}
+ }else if(name==='seaGlass'){
+  rect(0,0,n,n,'#c0f5e4')
+  for(let i=0;i<1800;i++){
+   const x=r()*512,y=r()*512,a=r()*6.28,o=1+r()**4*24
+   c.save();c.translate(x,y);c.rotate(a)
+   c.fillStyle=['#20364db5','#7aadb580','#f0f2ef95','#1489307a','#f1e9d3b9'][i%5]
+   c.beginPath();c.moveTo(-o*.5,0);c.lineTo(o,o*.52);c.lineTo(o*.38,-o*.29);c.lineTo(o*.21,-o*.19);c.lineTo(0,-o*.51);c.fill()
+   c.restore()
+  }
+  for(let j=0;j<500;j++)rect(r()*512,r()*512,2+r()**4*32,.7,'#d9e9e5ba')
  }else if(name==='anodized'){
   rect(0,0,n,n,'#dadada')
   for(let j=0;j<4200;j++){

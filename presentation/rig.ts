@@ -3,19 +3,19 @@ import {makeFlare} from './flash.ts'
 import {action,handling} from '../sim/handling.ts'
 import {barrel} from '../sim/barrel.ts'
 import * as T from 'three'
-import {material,shape,bulb,tube,batch,metal,silver,bronze,dark,rubber} from './model.ts'
+import {morrow} from './morrow.ts'
+import {lark} from './lark.ts'
+import {shape,batch,metal,silver,bronze,dark,rubber} from './model.ts'
 import {arm,grasp,solveArm} from './arm.ts'
 import {compact} from './compact.ts'
 import {clamp} from '../physics/world.ts'
 import {smooth,delta,plant,type Player} from '../sim/controller.ts'
-import {guns,scopeCurve,highCarry,tune} from '../sim/tuning.ts'
+import {guns,opticalPhase,highCarry,tune} from '../sim/tuning.ts'
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-const lensMaterial=new T.MeshStandardMaterial({color:0x294953,roughness:.19,metalness:.42})
 function weapon(i:number){
  const root=new T.Group(),slide=new T.Group(),mag=new T.Group(),trigger=new T.Group(),muzzle=new T.Group()
  const rifle=i===1,handgun=i===2
  const h=rifle?.127:handgun?.057:.103
- const body=rifle?material(0x276e69,.47):i===0?material(0x49514d,.42):metal
  const length=handgun?.165:rifle?.64:.49
  root.add(mag,slide,trigger,muzzle)
  muzzle.position.set(0,.017,-length)
@@ -32,62 +32,12 @@ function weapon(i:number){
  if(!i){
   compact(root,mag,slide,h)
  }else{
- shape(mag,metal,0,-.075,0,.046,.178,.069,.007)
- shape(mag,bronze,0,.018,0,.03,.012,.056)
- for(let k=0;k<3;k++)shape(mag,dark,0,-.084,(k-1)*.018,.048,.127,.009,.002)
- shape(mag,rubber,0,-.16,0,.055,.022,.078)
- if(handgun){
-  shape(root,rubber,0,-.015,-.048,.056,.045,.191)
-  shape(slide,body,0,.019,-.048,.062,.048,.213)
-  shape(slide,dark,0,.046,.035,.048,.014,.028)
-  for(const s of [-1,1])shape(slide,silver,s*.018,h,.035,.011,.019,.02)
-  shape(slide,bronze,0,h,-.133,.006,.018,.009,.002)
-  for(let j=0;j<9;j++)shape(slide,dark,0,.016,.046-j*.006,.063,.043,.002,.0008)
-  tube(root,silver,0,.017,-.148,.017,.034)
- }else{
-  shape(root,body,0,-.011,-.054,.075,.081,.258,.009)
-  shape(root,metal,0,.023,-.082,.068,.055,.324,.01)
-  shape(root,dark,0,-.042,-.112,.081,.048,.101,.008)
-  shape(root,rubber,0,.009,.158,.062,.06,.218,.017)
-  shape(root,body,0,-.019,.238,.073,.116,.092,.014)
-  shape(root,dark,0,-.034,.288,.078,.158,.034,.011)
-  tube(root,metal,0,.017,-(length+.198)/2,.016,length-.198)
-  tube(root,dark,0,.017,-length+.038,.023,.076)
-  for(let j=0;j<6;j++)tube(root,silver,0,.017,-length+.013+j*.007,.024,.002)
-  shape(root,body,0,.006,-.293,.069,.082,.219,.013)
-  for(let j=0;j<11;j++){
-   shape(root,dark,0,.019,-.202-j*.018,.0705,.021,.01,.004)
-   shape(root,rubber,0,-.019,-.202-j*.018,.071,.027,.006,.002)
-  }
-  shape(root,dark,0,.052,-.136,.049,.013,.49)
-  for(let j=0;j<30;j++)shape(root,j%6===0?silver:metal,0,.061,.092-j*.016,.048,.008,.011,.0018)
-  for(const f of [-1,1]){
-   shape(root,dark,f*.037,.001,-.041,.005,.039,.129,.002)
-   shape(root,bronze,f*.04,-.018,-.016,.003,.004,.056,.001)
-   for(let j=0;j<6;j++){
-    tube(root,silver,f*.039,-.02,.055-j*.042,.0064,.005,.0064,6).rotation.set(0,0,Math.PI/2)
-    shape(root,dark,f*.042,-.02,.055-j*.042,.002,.002,.008,.0004)
-   }
-  }
-  shape(slide,silver,0,.004,-.052,.079,.021,.083)
-  shape(slide,metal,.055,.002,-.021,.05,.012,.013)
-  bulb(slide,dark,.084,.003,-.021,.013,.014,.014)
-  shape(root,dark,0,.073,-.013,.062,.019,.115)
-   for(const z of [-.143,.006]){
-    shape(root,dark,0,.085,z,.053,.068,.031)
-    tube(root,bronze,0,h,z,.047,.025,.047,32)
-   }
-   tube(root,body,0,h,-.042,.038,.265,.038,40)
-   tube(root,dark,0,h,-.176,.044,.085,.058,40)
-   tube(root,body,0,h,.052,.065,.074,.047,48)
-   tube(root,metal,0,h,.098,.068,.026,.068,64)
-   for(let k=0;k<3;k++)tube(root,k===1?bronze:body,0,h,.109+k*.003,.068-k*.002,.004,.068-k*.002,64)
-   tube(root,lensMaterial,0,h,.118,.055,.002,.055,64)
-   for(let k=0;k<2;k++){
-    const knob=tube(root,dark,k?.046:0,k?h:h+.049,-.073,.023,.036,.023,20)
-    knob.rotation.set(0,0,k?Math.PI*.5:0)
-   }
- }
+  shape(mag,metal,0,-.075,0,handgun?.038:.054,handgun?.145:.163,handgun?.045:.085,.007)
+  shape(mag,bronze,0,handgun?0:.008,0,.029,.012,handgun?.038:.067)
+  for(let k=0;k<3;k++)shape(mag,dark,0,-.084,(k-1)*(handgun?.013:.021),handgun?.04:.056,.117,.009,.002)
+  shape(mag,rubber,0,handgun?-.15:-.156,0,handgun?.046:.061,.016,handgun?.054:.092)
+  if(handgun)lark(root,slide,h)
+  else morrow(root,slide,h)
  }
  for(const g of [mag,slide,trigger,root])batch(g)
  const rear=v(0,h,rifle?.119:handgun?.035:.016)
@@ -109,6 +59,7 @@ export class ViewRig {
  prevYaw=0;prevPitch=0
  muzzle=v()
  lens=v()
+ lensRadius=0
  constructor(){
   const main=new T.DirectionalLight(0xffe4c1,2.4);main.position.set(-3,4,1)
   const rim=new T.DirectionalLight(0xb8daff,2.95);rim.position.set(1,3,-4)
@@ -158,14 +109,15 @@ export class ViewRig {
   }
   if(scope){
    // Back-project the rear ring and solve root translation against its animated pivot.
-   const phase=p.ads*(scopeCurve.length-1),index=Math.min(scopeCurve.length-2,Math.floor(phase))
-   const [u,vv,diam]=scopeCurve[index].map((k,j)=>k+(scopeCurve[index+1][j]-k)*(phase-index))
+   const [u0,v0,d0]=opticalPhase(p.ads)
+   const still=(1-smooth(Math.min(1,speed/.64)))*(1-smooth(Math.min(1,p.ads/.24)))
+   const u=u0+.103*still,vv=v0-.124*still,diam=d0-.025*still
    const scale=2*Math.tan(this.camera.fov*Math.PI/360)
    const z=.135/(diam*scale)
    const ring=w.rear.clone().applyQuaternion(w.root.quaternion)
    const reach=clamp(1.778/this.camera.aspect,.67,1.06)
    w.root.position.set((u-.5)*this.camera.aspect*z*scale*reach-ring.x+this.lag.x*inert+clip.x,
-    (.5-vv)*z*scale-ring.y+clip.y+.012*Math.sin(2*stride)*speed*inert-.053*low*free-.51*swap-.35*mantle-.064*tuck,
+    (.5-vv)*z*scale-ring.y+clip.y+.005*Math.sin(2*stride)*speed*inert-.053*low*free-.51*swap-.35*mantle-.064*tuck,
     -z-ring.z+pull*.64+.066*tuck+clip.z)
   }
   w.root.position.y+=.031*chamber
@@ -201,7 +153,7 @@ export class ViewRig {
   w.mag.position.addScaledVector(travel,clip.loose)
   w.mag.rotation.set(angle+.065*clip.loose,-.28*clip.loose,.27*clip.loose)
   w.slide.position.z=h.rack*Math.max(clip.mech,scope?0:Math.exp(-p.age*47))
-  w.slide.rotation.z=scope?.97*clip.turn:0
+  w.slide.rotation.z=scope?.65*clip.turn:0
   w.trigger.rotation.x=shot*.29
   w.root.updateMatrixWorld(true)
   this.muzzle.setFromMatrixPosition(w.muzzle.matrixWorld)
@@ -209,7 +161,9 @@ export class ViewRig {
   this.flash.intensity=flash*.89;this.flare.visible=flash>.025
   this.flare.scale.setScalar(retract*(1+.31*Math.sin(p.serial*3.79)))
   this.flame.glow.opacity=flash
-  this.lens.copy(w.rear).applyMatrix4(w.root.matrixWorld).project(this.camera)
+  this.lens.copy(w.rear).applyMatrix4(w.root.matrixWorld)
+  this.lensRadius=.051*retract/(-2*this.lens.z*Math.tan(this.camera.fov*Math.PI/360))
+  this.lens.project(this.camera)
   for(const arm of this.arms){
    const {side:s,palm}=arm,left=s<0
    const grip=(left?w.support:w.grip).clone()
@@ -222,7 +176,7 @@ export class ViewRig {
     if(i===2)grip.lerp(v(-.013,.029,.017+w.slide.position.z),bolt)
    }
    else if(i!==2){
-    const lever=v(scope?.084:.064,scope?.003:.012,scope?-.021:-.042)
+    const lever=v(scope?.105:.064,scope?.003:.012,scope?-.021:-.042)
     grip.lerp(lever.applyQuaternion(w.slide.quaternion).add(w.slide.position),bolt)
     grip.x+=.027*4*bolt*(1-bolt)
    }

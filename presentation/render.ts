@@ -7,7 +7,7 @@ import {game,prefs} from './input.ts'
 import {textureCache} from './fabric.ts'
 import {Effects} from './effects.ts'
 import {irradiance,tracing} from './lighting.ts'
-import {guns} from '../sim/tuning.ts'
+import {guns,opticalPhase} from '../sim/tuning.ts'
 import {eye,smooth,type Player} from '../sim/controller.ts'
 import type {State,Event} from '../sim/match.ts'
 import {line} from '../sim/nav.ts'
@@ -22,8 +22,9 @@ export class Render{
  scope=new T.WebGLRenderTarget(512,512)
  zoom=new T.PerspectiveCamera(25,1,.04,110)
  lens=new T.Scene()
+ mid=new T.Vector2(.5,.5)
  plane=new T.OrthographicCamera(-1,1,1,-1,0,2)
- uniform={view:{value:this.scope.texture},center:{value:new T.Vector2(.5,.5)},radius:{value:new T.Vector2(.15,.36)},opacity:{value:0}}
+ uniform={view:{value:this.scope.texture},center:{value:new T.Vector2(.5,.5)},radius:{value:new T.Vector2(.15,.36)},reticle:{value:new T.Vector2(.5,.5)},opacity:{value:0}}
  forward=new T.Vector3()
  sky=new T.Color(0xe1f1ff)
  ratio=1
@@ -44,15 +45,21 @@ export class Render{
   this.lens.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
    uniforms:this.uniform,depthTest:false,depthWrite:false,transparent:true,
    vertexShader:'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:`varying vec2 v;uniform sampler2D view;uniform vec2 center,radius;uniform float opacity;
+   fragmentShader:`varying vec2 v;uniform sampler2D view;uniform vec2 center,radius,reticle;uniform float opacity;
    void main(){
    vec2 p=(v-center)/radius;
    float r=length(p);
    if(r>1.)discard;
-   vec3 c=texture2D(view,p*.5+.5).rgb*(1.-smoothstep(.69,1.02,r)*.92);
-   float line=min(abs(p.x),abs(p.y));
-   c=mix(vec3(.007),c,smoothstep(.001,.005+step(.39,r)*.008,line));
-   if(r<.008)c=vec3(.95,.08,.01);
+   vec2 q=(v-reticle)/radius;
+   float shadow=.56*smoothstep(.76,1.04,length(p+.38*(q-p)))+.37*smoothstep(.945,1.,r);
+   vec3 c=texture2D(view,p*.5+.5).rgb*(1.-min(shadow,.98));
+   // The fine central hairs grow into four short, heavier posts.
+   float d=min(abs(q.x),abs(q.y)),t=max(abs(q.x),abs(q.y));
+   float hair=.0023+.005*smoothstep(.51,.56,t)*(1.-smoothstep(.76,.78,t));
+   float aa=max(.0007,fwidth(d)*.48);
+   float ink=(1.-smoothstep(hair-aa,hair+aa,d))*smoothstep(.53,.96,opacity);
+   c=mix(c,vec3(.002),ink*(1.-.41*step(.8,t)));
+   if(length(q)<.007)c=vec3(.68,.036,.004);
    gl_FragColor=vec4(c,opacity);
    #include <colorspace_fragment>
    }`
@@ -116,7 +123,8 @@ export class Render{
    // Interpolate projection scale. A sight multiplies focal length at
    // every preferred FOV. Its physical rear housing lives on the rig.
    const zoomWeight=p.slot===0?smooth(Math.min(1,p.ads*1.12)):a
-   c.fov=2*Math.atan(Math.tan(prefs.fov*Math.PI/360)/(1+(guns[p.slot].zoom-1)*zoomWeight))*180/Math.PI
+   const scale=p.slot===1?opticalPhase(p.ads)[3]:1+(guns[p.slot].zoom-1)*zoomWeight
+   c.fov=2*Math.atan(Math.tan(prefs.fov*Math.PI/360)/scale)*180/Math.PI
   }
   c.updateProjectionMatrix()
   c.updateMatrixWorld()
@@ -125,7 +133,6 @@ export class Render{
   this.last=time
   const {scene,camera:c,rig,renderer:r}=this
   if(this.width!==innerWidth||this.height!==innerHeight)this.resize()
-  const a=smooth(p.ads)
   this.positionCamera(p,freeCam)
   const origin=c.position,forward=c.getWorldDirection(this.forward)
   this.world.cull(c,forward)
@@ -163,12 +170,19 @@ export class Render{
    r.clearDepth();r.render(rig.scene,rig.camera)
    if(p.slot===1&&p.ads>.24){
     this.zoom.position.copy(c.position);this.zoom.quaternion.copy(c.quaternion)
-    this.zoom.fov=45-a*24;this.zoom.updateProjectionMatrix()
-    r.setRenderTarget(this.scope);r.clear();r.render(scene,this.zoom);r.setRenderTarget(null)
-    const u=this.uniform,v=rig.lens
-    const radius=.055/(2*Math.tan(28*Math.PI/180)*Math.max(.09,-rig.items[1].root.position.z/rig.items[1].root.scale.z-.119))
+    const u=this.uniform,v=rig.lens,radius=rig.lensRadius
     u.radius.value.set(radius/c.aspect,radius);u.center.value.set(.5+v.x/2,.5+v.y/2)
-    u.opacity.value=clamp((p.ads-.24)/.45,0,1)
+    u.opacity.value=smooth(clamp((p.ads-.24)/.285,0,1))
+    // Shift the projection within the moving aperture. At acquisition
+    // the center ray and reticle sit on the eye ray before the ring settles.
+    u.reticle.value.copy(u.center.value).lerp(this.mid,smooth(clamp((p.ads-.33)/.31,0,1)))
+    this.zoom.fov=2*Math.atan(2*radius*Math.tan(prefs.fov*Math.PI/360)/opticalPhase(p.ads)[4])*180/Math.PI
+    this.zoom.updateProjectionMatrix()
+    const mat=this.zoom.projectionMatrix
+    mat.elements[8]=(u.center.value.x-u.reticle.value.x)/u.radius.value.x
+    mat.elements[9]=(u.center.value.y-u.reticle.value.y)/u.radius.value.y
+    this.zoom.projectionMatrixInverse.copy(mat).invert()
+    r.setRenderTarget(this.scope);r.clear();r.render(scene,this.zoom);r.setRenderTarget(null)
     r.render(this.lens,this.plane)
    }
   }
