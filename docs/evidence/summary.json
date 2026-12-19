@@ -1,0 +1,634 @@
+{
+  "accelerate": {
+    "ticks": 174,
+    "peak": 6.25,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -5.714241396874974,
+      0,
+      -7.13,
+      0,
+      35
+    ],
+    "metres": 5.285758603125026,
+    "contacts": [
+      [
+        43,
+        "step"
+      ],
+      [
+        75,
+        "step"
+      ],
+      [
+        105,
+        "step"
+      ]
+    ]
+  },
+  "reverse": {
+    "ticks": 162,
+    "peak": 6.25,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -7.963822480624968,
+      0,
+      -7.13,
+      0,
+      35
+    ],
+    "metres": 3.036177519375032,
+    "contacts": [
+      [
+        43,
+        "step"
+      ],
+      [
+        75,
+        "step"
+      ],
+      [
+        128,
+        "step"
+      ]
+    ]
+  },
+  "strafe": {
+    "ticks": 199,
+    "peak": 6.25,
+    "firstAim": 0,
+    "settle": 23,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -8.560004423607573,
+      0,
+      -7.13,
+      0,
+      35
+    ],
+    "metres": 1.860004423607573,
+    "contacts": [
+      [
+        74,
+        "step"
+      ],
+      [
+        144,
+        "step"
+      ],
+      [
+        176,
+        "step"
+      ]
+    ]
+  },
+  "left-turn": {
+    "ticks": 140,
+    "peak": 6.250000000000001,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -9.360000001509066,
+      0,
+      -4.6480468280007265,
+      0,
+      35
+    ],
+    "metres": 5.684191496541743,
+    "contacts": [
+      [
+        43,
+        "step"
+      ],
+      [
+        75,
+        "step"
+      ],
+      [
+        106,
+        "step"
+      ]
+    ]
+  },
+  "rush-burst": {
+    "ticks": 170,
+    "peak": 6.25,
+    "firstAim": 65,
+    "settle": 88,
+    "shots": [
+      77,
+      88,
+      98,
+      108,
+      119,
+      129,
+      139
+    ],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -5.809927991124218,
+      0,
+      -7.13,
+      0,
+      28
+    ],
+    "metres": 5.190072008875782,
+    "contacts": [
+      [
+        43,
+        "step"
+      ],
+      [
+        74,
+        "step"
+      ],
+      [
+        77,
+        "shot"
+      ],
+      [
+        88,
+        "shot"
+      ],
+      [
+        98,
+        "shot"
+      ],
+      [
+        108,
+        "shot"
+      ],
+      [
+        119,
+        "shot"
+      ],
+      [
+        129,
+        "shot"
+      ],
+      [
+        139,
+        "shot"
+      ],
+      [
+        144,
+        "step"
+      ]
+    ]
+  },
+  "slide": {
+    "ticks": 138,
+    "peak": 8.379933945884012,
+    "firstAim": 55,
+    "settle": 78,
+    "shots": [
+      85
+    ],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      3.7150000001388888,
+      0,
+      7.76,
+      0,
+      34
+    ],
+    "metres": 4.084999999861111,
+    "contacts": [
+      [
+        43,
+        "step"
+      ],
+      [
+        49,
+        "slide"
+      ],
+      [
+        85,
+        "shot"
+      ]
+    ]
+  },
+  "dive": {
+    "ticks": 161,
+    "peak": 7.1887500000000015,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -12.271932044996953,
+      0,
+      -8.804888901686402,
+      2,
+      35
+    ],
+    "metres": 2.964840121296942,
+    "contacts": [
+      [
+        32,
+        "dive"
+      ],
+      [
+        90,
+        "land"
+      ]
+    ]
+  },
+  "crawl": {
+    "ticks": 180,
+    "peak": 0,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      10.33,
+      0,
+      7.12,
+      2,
+      35
+    ],
+    "metres": 0,
+    "contacts": []
+  },
+  "aperture": {
+    "ticks": 92,
+    "peak": 0,
+    "firstAim": 0,
+    "settle": 23,
+    "shots": [
+      61
+    ],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      5.65,
+      0,
+      7.74,
+      2,
+      34
+    ],
+    "metres": 0,
+    "contacts": [
+      [
+        61,
+        "shot"
+      ]
+    ]
+  },
+  "balcony": {
+    "ticks": 234,
+    "peak": 6.25,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      5.329919015624981,
+      -0.045,
+      11.49,
+      0,
+      35
+    ],
+    "metres": 11.539919015624982,
+    "contacts": [
+      [
+        43,
+        "step"
+      ],
+      [
+        134,
+        "land"
+      ],
+      [
+        214,
+        "land"
+      ],
+      [
+        219,
+        "step"
+      ]
+    ]
+  },
+  "mantle": {
+    "ticks": 90,
+    "peak": 0,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -7,
+      0.99,
+      -5.574999999999999,
+      0,
+      35
+    ],
+    "metres": 0.8650000000000011,
+    "contacts": []
+  },
+  "blocked": {
+    "ticks": 40,
+    "peak": 0,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -7.94,
+      0.8249999999999992,
+      1.56,
+      0,
+      35
+    ],
+    "metres": 0,
+    "contacts": []
+  },
+  "scope": {
+    "ticks": 120,
+    "peak": 0,
+    "firstAim": 8,
+    "settle": 52,
+    "shots": [],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -8,
+      -0.045,
+      11.49,
+      0,
+      5
+    ],
+    "metres": 0,
+    "contacts": []
+  },
+  "bolt": {
+    "ticks": 194,
+    "peak": 0,
+    "firstAim": 0,
+    "settle": 44,
+    "shots": [
+      60,
+      189
+    ],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -8,
+      -0.045,
+      11.49,
+      0,
+      3
+    ],
+    "metres": 0,
+    "contacts": [
+      [
+        60,
+        "shot"
+      ],
+      [
+        126,
+        "bolt"
+      ],
+      [
+        189,
+        "shot"
+      ]
+    ]
+  },
+  "burst": {
+    "ticks": 212,
+    "peak": 0,
+    "firstAim": 0,
+    "settle": 23,
+    "shots": [
+      38,
+      49,
+      59,
+      69,
+      80,
+      90,
+      100,
+      110,
+      121,
+      131,
+      141,
+      152,
+      162,
+      172,
+      182
+    ],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -11,
+      0,
+      -7.13,
+      0,
+      20
+    ],
+    "metres": 0,
+    "contacts": [
+      [
+        38,
+        "shot"
+      ],
+      [
+        49,
+        "shot"
+      ],
+      [
+        59,
+        "shot"
+      ],
+      [
+        69,
+        "shot"
+      ],
+      [
+        80,
+        "shot"
+      ],
+      [
+        90,
+        "shot"
+      ],
+      [
+        100,
+        "shot"
+      ],
+      [
+        110,
+        "shot"
+      ],
+      [
+        121,
+        "shot"
+      ],
+      [
+        131,
+        "shot"
+      ],
+      [
+        141,
+        "shot"
+      ],
+      [
+        152,
+        "shot"
+      ],
+      [
+        162,
+        "shot"
+      ],
+      [
+        172,
+        "shot"
+      ],
+      [
+        182,
+        "shot"
+      ]
+    ]
+  },
+  "reload": {
+    "ticks": 256,
+    "peak": 0,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": 147,
+    "aligned": 0,
+    "end": [
+      -11,
+      0,
+      -7.13,
+      0,
+      35
+    ],
+    "metres": 0,
+    "contacts": [
+      [
+        12,
+        "reload"
+      ],
+      [
+        147,
+        "seat"
+      ]
+    ]
+  },
+  "empty": {
+    "ticks": 275,
+    "peak": 0,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [],
+    "seat": 147,
+    "aligned": 0,
+    "end": [
+      -11,
+      0,
+      -7.13,
+      0,
+      35
+    ],
+    "metres": 0,
+    "contacts": [
+      [
+        12,
+        "reload"
+      ],
+      [
+        147,
+        "seat"
+      ],
+      [
+        251,
+        "bolt"
+      ]
+    ]
+  },
+  "cancel": {
+    "ticks": 180,
+    "peak": 0,
+    "firstAim": -1,
+    "settle": -1,
+    "shots": [
+      94
+    ],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -11,
+      0,
+      -7.13,
+      0,
+      11
+    ],
+    "metres": 0,
+    "contacts": [
+      [
+        9,
+        "reload"
+      ],
+      [
+        94,
+        "shot"
+      ]
+    ]
+  },
+  "swap": {
+    "ticks": 165,
+    "peak": 6.25,
+    "firstAim": 84,
+    "settle": 101,
+    "shots": [
+      134
+    ],
+    "seat": -1,
+    "aligned": 0,
+    "end": [
+      -8.005905771874977,
+      0,
+      -7.13,
+      0,
+      11
+    ],
+    "metres": 2.9940942281250233,
+    "contacts": [
+      [
+        39,
+        "swap"
+      ],
+      [
+        43,
+        "step"
+      ],
+      [
+        134,
+        "shot"
+      ]
+    ]
+  }
+}

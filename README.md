@@ -1,7 +1,54 @@
-# Fps-shooter
-## Parallax
-Local first-person team deathmatch. Use Node 22.12+ with npm. Install with `npm ci` and run `npm start`. Open http://127.0.0.1:5173 in a WebGL2 desktop browser.
+# Parallax
 
-Click Play for a bot match, or Join Server in two tabs for the same server room. WASD to move, Shift to sprint, C tap or hold for slide or dive, Ctrl for prone, Space to jump or climb, R to reload, 1–3 to switch, G to throw. Mouse to aim and fire. Tab for scores. Esc for pause and settings. Server play continues while the menu is open.
+A first-person team deathmatch in two apartments across a courtyard. Cut through the kitchens, fight across the tiled roofs, or take the two jumps between the rear balconies. The apartments and the three weapons were built in Three.js using the supplied Stakeout field guide and gameplay recordings as references. Their dimensions and timings are estimates.
 
-Production uses `npm run build` followed by `npm run serve` on the same port.
+![Opening view with HUD, teammate and Kestrel carbine in the living room](docs/evidence/living.jpg)
+
+## Play locally
+
+Use Node.js 22.12 or newer, npm, and a desktop browser with WebGL 2, pointer lock, keyboard, and mouse. Hardware acceleration is strongly recommended. Install dependencies once with an internet connection. The game serves its own assets and sound.
+
+```sh
+git clone --branch astra/stakeout-fps https://github.com/shahrdazri-ctrl/Fps-shooter.git
+cd Fps-shooter
+npm ci
+npm start
+```
+
+Open [127.0.0.1:5173](http://127.0.0.1:5173) and click **Play**. The click captures the mouse and starts audio. Play runs the match in this tab. The default is six per team, first to 50, with a six-minute limit and automatic respawn. Settings changes to team size and score apply to the next new local match. Use Esc and **Leave** to return to the title screen. Select **New round** to restart.
+
+At the default spawn, turn left toward the dining arch. Keep moving through the checkerboard kitchen. Turn right to look along the counter toward the landing. Try a sideways slide across the opening and aim while moving. For the balcony, return past the TV, pass through the double doors by the rug, and cross the bedroom. Keep sprinting as you jump to the scaffold, then jump again to reach the other apartment.
+
+| Action | Default input |
+| --- | --- |
+| Move, look | W A S D, mouse |
+| Sprint in any direction | Left Shift |
+| Crouch or stand, slide at speed | Tap C |
+| Prone, dive at speed | Hold C |
+| Dedicated slide, dive, prone toggle | X, V, Left Ctrl |
+| Stand, jump or mantle low cover | Space |
+| Fire, aim | Left, right mouse button |
+| Reload, throw grenade | R, G |
+| Automatic carbine, scoped bolt rifle, pistol | 1, 2, 3 or wheel |
+| Scoreboard, release mouse | Tab, Esc |
+
+Use **Settings** for key bindings, sensitivity, aimed sensitivity, aim and sprint toggles, camera motion, flash intensity, volume, vertical field of view, minimap and graphics. Low reduces the render budget to 291,600 pixels and simplifies the character and gun materials. Balanced targets up to 2,073,600 pixels. High adds experimental voxel ray shadows. All presets use the baked lighting. Turn on hardware acceleration and try Low if the frame rate is poor.
+
+## Play with another client
+
+Start one server. Open the same URL in two separate browser windows or profiles and click **Join server** in each. The first two clients are opponents. A bot takes over a departed player's slot. Esc leaves the network match running. Use **Leave** to disconnect. A client can start another round after the score or time limit.
+
+For a short two-player session, stop the dev server and run the following from the project directory. The environment variable syntax is for a POSIX shell.
+
+```sh
+npm run build
+TEAM_SIZE=1 SCORE_LIMIT=2 npm run serve
+```
+
+For the standard production build and full teams use `npm run build && npm run serve`. By default the server binds to loopback on port 5173. Set `HOST` to a trusted LAN interface and `PORT` to change the listener. Connect both clients to the same host and port. Use a secure origin where required for browser features. The Node process serves both the build and the authoritative WebSocket match at `/match`. A static host alone can run local play. This is one in-memory room for trusted play, without accounts, matchmaking or persistent stats. Two automated browser clients have been exercised. A session with two people remains untested.
+
+## Inspect the build
+
+Run `npm run typecheck && npm run lint && npm test && npm run build`. Launch with `npm start` for the development camera. While playing, F2 enters or exits free flight. Use the number keys for the first ten cameras, Space and C for height, and F3 for collision geometry. Production does not expose the inspection controls.
+
+See the [map](docs/map.md), [tuning](docs/tuning.md), [test record and limitations](docs/validation.md), [reference coverage](docs/reference/coverage.csv) and [asset notes](ASSETS.md). The primary limitations are incomplete full-detail source review, estimated layout outside the opening view, procedural character animation, and graphics performance on software rendering.

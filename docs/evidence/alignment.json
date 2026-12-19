@@ -1,0 +1,20 @@
+[
+  {
+    "weapon": 0,
+    "opticPx": 0,
+    "hitPx": 4.274247059255143e-14,
+    "material": "plaster"
+  },
+  {
+    "weapon": 1,
+    "opticPx": 0,
+    "hitPx": 4.539325383362652e-14,
+    "material": "plaster"
+  },
+  {
+    "weapon": 2,
+    "opticPx": 0,
+    "hitPx": 4.274247059255143e-14,
+    "material": "plaster"
+  }
+]

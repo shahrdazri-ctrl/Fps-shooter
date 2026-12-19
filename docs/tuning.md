@@ -1,0 +1,44 @@
+# Tuning notebook
+
+See [events](reference/events.csv) for measurements, [review](reference/review.csv) for sequence notes, [coverage](reference/coverage.csv) for gaps and [sim/tuning.ts](../sim/tuning.ts) for the live parameters. An index in a viewer note refers only to a viewer grid. The PTS columns stay blank for those rows. Observed values are readings, inferred values translate observations into a model, and chosen values are design decisions.
+
+## Scope
+
+V0 shows a green rifle coming out of motion on a balcony. In the viewer, the optic is already moving laterally before 43.88 s. At 43.71 s the housing centre is near (0.907,0.785) in normalized screen space, with a diameter around 0.264 of screen height. At 43.81 s the centre is near (0.747,0.730), but the housing is still small. Around 43.84–43.88 s growth becomes clearer. By 44.08 s the centre is near (0.554,0.528) with diameter 0.528. Around 44.21 s the housing first approaches a plateau at (0.506,0.500) and 1.02 screen heights. Damage and discharge later obscure it. The earlier lateral move could include sprint recovery. The visible rise is an estimated 0.37 s with substantial uncertainty about the input edge. The mid-rise diameter nearly doubles in about 0.13 s. Using the full image scale as camera zoom would move the walls too.
+
+The chosen bolt-rifle rise is 0.370 s. The 120 Hz trace reaches full aim on the 45th tick of held aim (0.375 s). The rear ring is transformed in perspective using a separate viewmodel camera. A secondary camera supplies the magnified lens image. Background and lens magnification are separate choices. A sight does not replace the world camera. [Opening carry](evidence/opening.jpg), [high carry](evidence/sprint.jpg) and [carbine sight](evidence/sight.jpg) show three poses. The opening housing moved from approximately (540,237) with diameter 99 px to (528,217) with diameter 74 px, compared to (528,216) and 76 px in V0. The sprint thumb moved from approximately (410,102) to (455,86) versus (486,115) at V0 1.335 s. Sprint hand error still exceeds the 3% goal.
+
+V0 reload candidates 5345–5415, 6485–6553, 9151–9215 and 9460–9530 span roughly 2.14–2.34 s. These small images time a change of silhouette. The precise ammo-transfer moment is unknown. The rifle uses a 2.4 s reload with a 1.63 s seat and an extra 0.26 s chamber step when empty. Those subdivisions are chosen.
+
+## Automatic fire
+
+| V1 display index | PTS seconds | HUD | Observation |
+| --- | --- | --- | --- |
+| 3399 | 113.300000 | 35 | Damage already visible |
+| 3400 | 113.333333 | 34 | Flash |
+| 3402 | 113.400000 | 33 | Flash |
+| 3403 | 113.433333 | 33 | Medal and score, no decrement |
+| 3405 | 113.500000 | 32 | Flash |
+| 3407 | 113.566667 | 31 | Fire continues |
+| 3410 | 113.666667 | 30 | Fire continues |
+
+At 30 fps, four intervals in ten displayed frames give 720 rpm. Extending the run to the HUD changes between 3377 and 3413 gives 14 intervals in 36 frames, or 700 rpm. A one-frame endpoint error alone would give roughly 681–720 rpm. For an audio cross-check, take the first difference of the 16 kHz mono samples from 112.70 to 113.73 s, form 1 ms RMS bins, subtract their mean and compute autocorrelation. The strongest lag between 56 and 114 ms is 86 ms (r ≈ 0.307), closely followed by 83 ms (r ≈ 0.294). Mixed combat audio makes this weak evidence. The carbine changed from 720 to 700 rpm. The trace accepts 15 shots from tick 38 to 182 inclusive, exactly 14 intervals in 1.20 s.
+
+The model carries fractional shot debt across consecutive shots in a burst. The first shot is immediate once ready. Trigger edges are buffered for 150 ms and semi-auto needs another press. A nonempty reload can be interrupted. Transfer is atomic at insertion. Swapping after an empty insertion preserves the requirement to chamber. Score and death notifications use separate events. The chosen 35-round capacity is a shorter gameplay magazine. V1 has more than 35 rounds earlier in the same burst.
+
+## Controller and loadout
+
+| Setting | Value | Basis |
+| --- | --- | --- |
+| Simulation | 120 Hz | Chosen to keep individual steps short and fractional cycles accurate. Render cadence does not select the tick size. |
+| Collider and eyes | 0.32 m radius, heights 1.80 / 1.24 / 0.70, eyes 1.62 / 1.07 / 0.52 m | Inferred human scale for standing, crouching and prone. V2 281.20 s has a give-up prompt and cannot calibrate prone. V6 361.10 s also has uncertain posture. |
+| Walking and sprint | 3.55 and 6.25 m/s, crawl 1.21 m/s, crouch 2.34 m/s | Chosen for short cross-room engagements. Rifle factor 0.93. Full aim factor 0.58. The V0 reverse thresholds still need a calibrated input match. |
+| Acceleration and stopping | 29 and 36 m/s² | Chosen to allow reversal over a short kitchen approach. Velocity is capped along the input vector. |
+| Footfall travel | 1.63 m sprint, 1.27 walk, 0.79 low | Chosen distances drive both sound and stride. |
+| Slide | 8.46 m/s entry, 0.54 s, drag 1.38/s | Chosen for entry through the low passage and sideways cover changes. Eye follows an analytic damped step with rate 34/s. |
+| Dive and jump | 7.2 m/s dive with 4.45 m/s up, 5.55 m/s jump, 18 m/s² gravity | Chosen for the roof and double jump. Low landing and failed leaps are tested. |
+| Weapon timing | Carbine aim 196 ms, insert 1.12 s, reload 1.73 s. Pistol aim 147 ms, insert 0.82 s, reload 1.31 s. Swap 380 ms, nominal sprint recovery 106 ms. | Chosen for readable hand motion and responsiveness. No same-weapon timing validation for these values. |
+| Damage and spread | Carbine 27, bolt 112, pistol 39 before hit modifiers. Hip spreads 0.041, 0.075 and 0.032 radians. | Chosen against 100 HP. Hit tracing checks the muzzle against nearby cover. First shot kick exceeds follow-up kick. Spring constants and kick strengths are playtest settings. |
+| Sound | Filtered noise and oscillators, pan, distance and occlusion filtering, limiter | Chosen synthesis. Supplies shot, mechanism, movement, surface and hit cues. No copied audio. |
+
+The accompanying [test record](validation.md) explains the deterministic traces and their limitations. No model weights were trained.

@@ -1,0 +1,65 @@
+# Build and test record
+
+## Reproduce
+
+Use the clean checkout commands in the [README](../README.md). The core checks run with the pinned npm tree. The supplemental browser scripts require Chromium. Set `CHROME` to its executable path if it differs from `/usr/bin/chromium`. Use a writable scratch directory. The recording tool also needs ffmpeg.
+
+```sh
+npm ci
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npx tsx tools/sustain.ts
+npx tsx tools/survey.ts .cache/survey
+npm start
+```
+
+With the development server running, open another terminal in the checkout. The test tools default to loopback port 5173. The diagnostic interface exists in development or builds explicitly instrumented with `VITE_TEST=1`. A normal production build omits it.
+
+```sh
+node tools/browser.mjs
+WIDTH=640 HEIGHT=360 node tools/compare.mjs .cache/views
+node tools/trace.mjs .cache/traces
+DURATION=600 node tools/profile.mjs .cache/bench
+```
+
+For a separate two-client test, stop the development server and run `VITE_TEST=1 npm run build && TEAM_SIZE=1 SCORE_LIMIT=2 PORT=5184 npm run serve`, then `URL=http://127.0.0.1:5184 node tools/duel.mjs` in a second shell. Run `npm run build` again to restore a standard production bundle.
+
+## What ran
+
+At `5f11f6d`, TypeScript, ESLint, all 18 tests and Vite production bundling passed on Linux with Node 24.22.3. Vite warned about a single 609 kB JavaScript chunk including Three.js. Lighting and textures are local. The real-input browser smoke used Chromium pointer lock, movement, slide, aiming, firing and reloading. This verifies input plumbing on the test host. Hardware-accelerated feel and a session with two people remain untested.
+
+Two independent Chromium contexts connected to a common authoritative server in a short duel. Both saw movement, a lethal burst, reload, respawn, score, restart, a bot fill on disconnect and a reconnect. The test matched 122 common server ticks and ten confirmed shot IDs in one run. It drives instrumented clients with rendering paused to isolate message delivery. It does not measure internet latency.
+
+[Trace summary](evidence/summary.json), [3,182 individual ticks](evidence/ticks.csv.gz) and [alignment check](evidence/alignment.json) come from scripted commands through the actual game and rig. The 19 traces include acceleration, reversal, strafe, running turn, sprint into burst, slide, dive, crawl, aperture, balcony, mantle, blocked jump, scope, bolt, burst, partial and empty reload, cancel and swap. U/V use top-left image origin and unit width/height. Coordinates can leave the screen. In a zero-spread test at 640 × 360, projected optic and hit errors were below 0.001 pixel on all three weapons. This is a geometric test at settled aim. A render-rate regression runs the same fixed commands at 30, 60, 120 and 144 fps and checks matching motion, stance, ammo and 24 shots over two seconds.
+
+## Before and after
+
+| Failure | Change | Repeat result |
+| --- | --- | --- |
+| Bots stepped off gaps during a 600 s simulation, with 48 falls in 336 deaths | Added braking and then a jump-alignment phase. Braking alone still gave 68 falls in 473 deaths. | Before the dining change, 0 falls in 286 deaths. After the change, 0 falls in 472 deaths, no invalid grounded positions, five rounds completed and 15 named areas visited. |
+| Entering a slide changed the eye by about 1 m in one tick | A critically damped eye follows stance, subject to overhead clearance. | First tick near 0.037 m, later increments under 0.115 m in the test. The low passage still prevents standing. |
+| A boot hovered around 0.13 m on the step test | Sampled each support point and solved the leg chain against it. | Slope and step tests passed. Moving foot slip remains possible. |
+| An empty reload could evade the final chamber step during a switch | Stored chamber state per weapon and restored it on return. | Pre-insert and post-insert cases pass. |
+| A single 720 rpm estimate depended on only four shot intervals | Extended the readout sequence and checked mixed audio. | 700 rpm measured and simulated over 14 intervals. See [tuning](tuning.md). |
+| Salon looked straight into the kitchen | Fit the furnished wall, relocated the opening and separated dining. | TV error fell from roughly 21 px to 3 px. The [survey](map.md) details the remaining geometry uncertainty. |
+
+## Rendering and cost
+
+This host reports AMD EPYC 9V74 with a four-CPU quota, 16 GiB and no exposed GPU device. Headless Chromium 156 on Linux used ANGLE Vulkan SwiftShader Subzero. Software results fall far short of the 16.67 ms target. A hardware GPU projection would be speculative. The automated camera follows a seeded bot in a 12-character game. Gameplay advances to the benchmark clock even during stalls. Timing starts after a five-second warm-up. The player's interactive loop caps accumulated time to avoid a spiral during a stall.
+
+| Build and preset | Drawing buffer | Seconds / frames | Median / p95 / p99 ms | Over 50 ms | Mean calls / triangles | Sampled JS heap MiB |
+| --- | --- | --- | --- | --- | --- | --- |
+| e9e9c39 Balanced | 1920 × 1080 | 600.2 / 279 | 2054.9 / 3429.2 / 4447.6 | 279 | 228 / 104418 | 36–41 |
+| 5f11f6d Low | 720 × 405 | 121.0 / 464 | 233.6 / 489.0 / 825.9 | 464 | 79 / 99129 | 60 then 34–38 |
+| 5f11f6d Balanced | 1920 × 1080 | 120.6 / 86 | 1283.2 / 2376.6 / 2929.7 | 86 | 110 / 100479 | 60 then 34–39 |
+| 5f11f6d High | 1920 × 1080 | 121.1 / 64 | 1804.6 / 3281.0 / 3958.1 | 64 | 117 / 101343 | 44–63 |
+
+The ten-minute run covered both sides, court and exterior, four completed rounds, 4,072 shot events and 353 downs. Other work ran on the shared CPU during parts of the tests. The second set ran one graphics preset at a time with an instrumented production build. Cameras, number of visible characters and processor contention varied. The results are descriptive. The 600 s headless simulation after the layout change took 0.043 / 0.377 / 2.065 ms per tick at median / p95 / p99, excluding graphics and networking.
+
+The renderer rasterizes geometry. Offline CPU tracing supplies shadow and ambient-visibility charts plus a diffuse irradiance grid. At this checkpoint the bake traversed 712 proxy solids for 915 charts at 2048 × 1180. The probe lattice is 31 × 25 × 3. Probe interpolation can leak across thin partitions. Static High shadows add a screen-fragment ray through an 8-cells-per-metre occupancy field, up to 20 voxel transitions near the camera. These rays approximate directional occlusion. There is no hardware RT or per-frame multi-bounce GI. Specular accents approximate reflected light. See [direct](evidence/direct.jpg), [indirect](evidence/indirect.jpg), [High combined](evidence/rays.jpg) and [ordinary gameplay](evidence/living.jpg). The layer tests isolate the apartment materials, while unlit effects and sky have their own paths.
+
+## Outstanding gaps
+
+The full-detail frame review is incomplete, especially for viewer-only recordings. Scale, reverse-route distances, viewmodel hand contacts and hallway connectivity need further verification. The fitted opening does not certify the rest of the map. Materials, sound and faces are procedurally approximated. Thin trim, rapid movement, high-latency peers and time spent in unsupported browser states may expose errors beyond the tests. No real GPU or human multiplayer performance measurement was available.
