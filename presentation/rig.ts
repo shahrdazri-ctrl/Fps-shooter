@@ -1,6 +1,7 @@
 import {barrel} from '../sim/barrel.ts'
 import * as T from 'three'
-import {material,mesh,shape,bulb,tube,batch,metal,silver,bronze,dark,rubber,glove,flesh} from './model.ts'
+import {material,mesh,shape,bulb,tube,batch,metal,silver,bronze,dark,rubber} from './model.ts'
+import {arm,grasp,solveArm} from './arm.ts'
 import {compact} from './compact.ts'
 import {clamp} from '../physics/world.ts'
 import {smooth,delta,plant,type Player} from '../sim/controller.ts'
@@ -86,55 +87,15 @@ function weapon(i:number){
  for(const g of [mag,slide,trigger,root])batch(g)
  const rear=v(0,h,rifle?.119:handgun?.035:.016)
  const front=v(0,h,rifle?-.179:handgun?-.133:-.032)
- const grip=v(.009,-.083,.021)
- const support=handgun?v(-.013,-.083,-.008):rifle?v(-.008,-.047,-.298):v(-.002,-.086,-.275)
+ const grip=v(0,-.083,.024)
+ const support=handgun?v(-.026,-.093,-.023):rifle?v(-.004,-.029,-.298):v(-.002,-.086,-.275)
  return {root,slide,mag,trigger,muzzle,h,magZ,rear,front,grip,support}
 }
-// Weighted sleeve with three bones, including the wrist cuff. Local +Y points toward the palm.
-function sleeve(){
- const geometry=new T.CylinderGeometry(1,1,1,20,30,true)
- geometry.translate(0,.5,0)
- const pos=geometry.attributes.position,indices:number[]=[],weights:number[]=[]
- for(let i=0;i<pos.count;i++){
-  const t=pos.getY(i),w=smooth(clamp((t-.21)*1.68,0,1)),end=smooth(clamp((t-.78)*4.55,0,1))
-  const r=.071-.032*t+Math.sin(t*47)*.0035+Math.sin(t*73+pos.getX(i)*4)*.0018
-  pos.setXYZ(i,pos.getX(i)*r,t,pos.getZ(i)*r*.88)
-  indices.push(0,1,2,0);weights.push((1-w)*(1-end),w*(1-end),end,0)
- }
- geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4))
- geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
- geometry.computeVertexNormals()
- const bones=[new T.Bone(),new T.Bone(),new T.Bone()]
- bones[0].add(bones[1]);bones[1].add(bones[2]);bones[1].position.y=.52;bones[2].position.y=.39
- const m=new T.SkinnedMesh(geometry,rubber);m.add(bones[0]);m.bind(new T.Skeleton(bones))
- m.frustumCulled=false
- return {m,bones}
-}
-function hand(side:number){
- const palm=new T.Group()
- bulb(palm,glove,.033*side,0,.002,.027,.052,.057)
- shape(palm,rubber,.052*side,0,.009,.018,.068,.083,.009)
- for(let i=0;i<4;i++){
-  const z=.033-i*.022
-  bulb(palm,dark,.051*side,.021,z,.014,.019,.012)
-  bulb(palm,glove,.031*side,.04,z,.016,.023,.0117).rotation.z=side*.57
-  bulb(palm,i===3?flesh:rubber,.005*side,.057,z,.026,.012,.011)
-  bulb(palm,glove,-.019*side,.047,z,.011,.017,.011).rotation.z=-side*.46
-  shape(palm,bronze,.061*side,-.008,z,.002,.014,.002,.0004)
- }
- bulb(palm,glove,-.028*side,-.017,.02,.016,.026,.037).rotation.x=.62
- bulb(palm,rubber,-.036*side,.001,.045,.015,.023,.019)
- bulb(palm,glove,.015*side,-.042,.042,.041,.034,.038)
- for(let i=0;i<4;i++)tube(palm,i===2?glove:rubber,.024*side,-.05,.062+i*.009,.045-i*.001,.013).rotation.x=2.08
- batch(palm)
- return palm
-}
-const up=v(0,1,0)
 export class ViewRig {
  scene=new T.Scene()
  camera=new T.PerspectiveCamera(56,1,.012,5)
  items=guns.map((_,i)=>weapon(i))
- arms=[-1,1].map(side=>({side,palm:hand(side),...sleeve()}))
+ arms=[-1,1].map(arm)
  fill=new T.HemisphereLight(0xe6edf5,0x926952,1.7)
  flash=new T.PointLight(0xff9753,0,1.7)
  flare=new T.Group()
@@ -159,7 +120,7 @@ export class ViewRig {
   const a=smooth(p.ads),free=1-a
   const speed=Math.min(1,Math.hypot(p.vx,p.vz)/5)*(p.ground?1:.15)
   const stride=p.stride
-  const r=p.reload/(g.reload+(p.empty?.26:0))
+  const r=clamp(p.reload/(g.reload+(p.empty?.26:0)),0,1)
   const reload=Math.sin(Math.PI*r)**.7
   const away=clamp((p.reload-.24)/.28,0,1)*(1-clamp((p.reload-g.insert+.31)/.31,0,1))
   const mag=smooth(clamp(p.reload/.32,0,1))*smooth(clamp((g.insert+.36-p.reload)/.36,0,1))
@@ -215,8 +176,8 @@ export class ViewRig {
    // The support wrist crests close to each audible step. Keep the
    // heavier rifle's vertical travel distinct from the one-handed sidearm.
    const wave=Math.cos(2*stride+.23)*.86+Math.cos(4*stride-.21)*.14
-   const lift=wave*(i===1?.059:i===0?.038:.029)-.008*Math.cos(stride)
-   const drift=Math.cos(stride+.28)*(i===1?.039:.026)
+   const lift=wave*(i===1?.054:i===0?.038:.029)-.008*Math.cos(stride)
+   const drift=Math.cos(stride+.28)*(i===1?.079:.026)
    w.root.position.lerp(v(h.x+inert*(drift*speed+this.lag.x)-dir*.01,
     h.y+inert*(lift*speed+this.lag.y),h.z+motion*.008*Math.sin(stride)),high)
    const carry=new T.Quaternion().setFromEuler(new T.Euler(h.pitch,h.yaw+dir*.085,h.roll+.041*Math.cos(stride)*motion,'YXZ'))
@@ -237,13 +198,34 @@ export class ViewRig {
   this.flash.intensity=flash*1.2;this.flare.visible=flash>.03;this.flare.scale.setScalar(flash)
   this.lens.copy(w.rear).applyMatrix4(w.root.matrixWorld).project(this.camera)
   for(const arm of this.arms){
-   const {side:s,palm,m,bones}=arm,left=s<0
+   const {side:s,palm}=arm,left=s<0
    const grip=(left?w.support:w.grip).clone()
-   if(left)grip.lerp(v(w.mag.position.x-.008,w.mag.position.y-.085,w.magZ),mag)
+   if(left){
+    grip.lerp(v(-.003,-.081,0).applyQuaternion(w.mag.quaternion).add(w.mag.position),mag)
+   }
    else grip.lerp(v(.078,-.013,-.017+w.slide.position.z),bolt)
    palm.position.copy(grip.applyMatrix4(w.root.matrixWorld))
    palm.quaternion.copy(w.root.quaternion)
-   palm.rotateX(left&&i===1?-1.11*(1-mag)-.12:.05);palm.rotateZ(left&&i===1?.53*(1-mag):.09)
+   const rifle=left&&scope?1-mag:0
+   let relax=0
+   palm.scale.setScalar(retract)
+   if(left){
+    if(scope)palm.rotateZ(1.44).rotateX(-1.36)
+    else if(i===2)palm.rotateZ(.62).rotateX(-.35)
+    else palm.rotateX(-.11)
+    palm.quaternion.slerp(w.root.quaternion.clone().multiply(w.mag.quaternion),mag)
+   }else{
+    palm.rotateX(-.27)
+    relax=.46*bolt
+   }
+   if(left&&i===0&&high>0){
+    // V1 6869. The off hand releases the vertical handle and drives
+    // opposite the carry before returning to the same contact.
+    const drop=smooth(clamp(high*1.28,0,1))
+    relax=.85*drop
+    palm.position.lerp(v(-.155,-.258-.057*Math.sin(stride),-.42-.085*Math.cos(stride)).multiplyScalar(retract),drop)
+    palm.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(.27,.07,.61)),drop)
+   }
    if(left&&p.mantle&&world){
     const q=plant(p.mantle)
     const at=world.worldToLocal(v(q.x,q.y,q.z))
@@ -253,16 +235,12 @@ export class ViewRig {
     at.x*=factor;at.y*=factor
     const reach=q.weight*clamp((-at.z-.03)/.12,0,1)
     at.clampLength(0,.58)
+    relax=reach;palm.scale.lerp(v(1,1,1),reach)
     palm.position.lerp(at,reach)
-    palm.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-1.56,.07,.12)),reach)
+    palm.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(.09,.07,-1.57)),reach)
    }
-   const wrist=v(.023*s,-.052,.054).applyQuaternion(palm.quaternion).add(palm.position)
-   const shoulder=v(.21*s,-.223,.124),pole=v(.67*s,-1,.25),dir=wrist.clone().sub(shoulder)
-   const l=dir.length();dir.normalize();pole.addScaledVector(dir,-pole.dot(dir)).normalize()
-   const elbow=shoulder.clone().lerp(wrist,.52).addScaledVector(pole,Math.sqrt(Math.max(.009,.38**2-l*l/4)))
-   const d=wrist.clone().sub(elbow)
-   m.position.copy(elbow);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize())
-   bones[1].rotation.z=s*(.023+.024*mag);bones[2].rotation.x=-.045+.06*reload
+   grasp(arm,relax,rifle,shot,left&&i===2?1-mag:0)
+   solveArm(arm,low,bolt,tuck)
   }
  }
 }

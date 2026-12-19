@@ -33,7 +33,7 @@ export const scopeCurve=[
 
 // Local YXZ high carries, indexed by weapon. The bolt rifle exposes its left side.
 export const highCarry=[
- {x:.176,y:-.161,z:-.35,pitch:.41,yaw:.92,roll:-.32},
- {x:.284,y:-.186,z:-.455,pitch:1.429,yaw:.72,roll:-.08},
+ {x:.282,y:-.226,z:-.396,pitch:1.173,yaw:.65,roll:-.19},
+ {x:.320,y:-.268,z:-.455,pitch:1.429,yaw:.72,roll:-.08},
  {x:.113,y:-.199,z:-.38,pitch:.46,yaw:.56,roll:-.16}
 ]

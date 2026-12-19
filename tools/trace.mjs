@@ -59,8 +59,8 @@ try{
      const actual=q.clone().project(rig.camera)
      contactError.push(Math.hypot((actual.x-mark.x)*320,(actual.y-mark.y)*180))
     }
-    const wrist=q.clone().set(-.023,-.052,.054).applyQuaternion(left.palm.quaternion).add(q)
-    const band=wrist.lerp(left.m.position,.19)
+    const wrist=left.wrist.clone()
+    const band=wrist.lerp(left.elbow,.19)
     const mag=weapon.mag.getWorldPosition(vector)
     const uv=project(mag)
     const phase=p.mantle?'mantle':p.dive?'dive':p.slide?'slide':p.ground?p.sprint?'sprint':'supported':'air'
