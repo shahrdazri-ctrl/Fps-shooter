@@ -101,7 +101,7 @@ function run(now:number){
   c.rotation.set(look.pitch,-look.yaw,0,'YXZ');c.translateZ(-k*u.z);c.translateX(k*u.x)
   c.position.y+=k*(+held.has('Jump')-+held.has('Crouch'))
  }
- if(!active){p.yaw=1.18;p.pitch=-.038}
+ if(!active){p.yaw=1.998;p.pitch=-.038}
  render.draw(s,p,now/1000,seconds,free)
  drawHUD(s,p,seconds,events,active&&locked&&!free?(remote?'LIVE  /  '+s.tick:'LOCAL  /  TDM'):'')
  if(free&&locked){

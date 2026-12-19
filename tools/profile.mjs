@@ -14,7 +14,7 @@ await page.exposeFunction('checkpoint',obj=>{
 try{
  await page.goto(process.env.URL||'http://127.0.0.1:5173')
  await page.waitForFunction(()=>window.parallax)
- await page.evaluate(async seconds=>{
+ await page.evaluate(async ({seconds,only})=>{
   const a=window.parallax
   a.freeze(true);await a.lightmap
   const r=a.render,m=a.local(),renderer=r.renderer,gl=renderer.getContext()
@@ -22,7 +22,8 @@ try{
   const hardware=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)
   const animate=()=>new Promise(resolve=>requestAnimationFrame(resolve))
   const inputs=new Map()
-  for(const [quality,span] of [['Balanced',seconds],['Low',Math.min(90,seconds)],['High • ray shadows',Math.min(90,seconds)]]){
+  for(const [quality,span] of [['Balanced',seconds],['Low',only?seconds:Math.min(90,seconds)],['High • ray shadows',only?seconds:Math.min(90,seconds)]]){
+   if(only&&!only.includes(quality.split(' ')[0]))continue
    a.prefs.quality=quality;r.resize()
    m.seed=9742;m.restart();m.state.players[0].bot=true
    const raw=[],heap=[],regions={},start=performance.now()
@@ -61,5 +62,5 @@ try{
    }
    await report()
   }
- },Number(process.env.DURATION)||600)
+ },{seconds:Number(process.env.DURATION)||600,only:process.env.ONLY})
 }finally{await b.close()}

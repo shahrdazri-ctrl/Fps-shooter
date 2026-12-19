@@ -92,14 +92,14 @@ test('stairs blocked by cabinet, dive lands low, valid mantle clears edge',()=>{
  assert.ok(mantle(p,0,1))
  drive(p,0,-1,56,0,K.jump)
  assert.ok(p.y>.9&&p.ground,JSON.stringify(p))
- p=start(-8.64,.565)
+ p=start(-7.94,1.56)
  assert.equal(mantle(p,1,0),null)
 })
 test('swept high speed corner, four-way movement, brake and reversal',()=>{
- const p=start(-10,-2.2)
+ const p=start(-10,.57)
  p.vx=840;p.vz=-13
  travel(p,dt)
- assert.ok(p.x< -9.16&&p.x> -9.19)
+ assert.ok(p.x< -8.55&&p.x> -8.59)
  const q=start(0,-7)
  drive(q,1,1,13,K.run)
  assert.ok(Math.hypot(q.vx,q.vz)<6.26)

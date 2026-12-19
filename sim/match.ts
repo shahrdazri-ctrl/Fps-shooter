@@ -6,7 +6,7 @@ import {brain,buildNav,decide,dist,line,nearest,type Brain} from './nav.ts'
 export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,to?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string}
 type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
-const spawns=[[-12.02,2.22],[-10.32,-3.4],[-12.1,-6.43],[-8.85,-8.37],[-11.43,-1.73],[-7.45,3.52],[-6.82,6.15],[-9.45,8.95],[-4.12,7.22],[-11.76,11.1],[-9.75,5.37],[-6.57,-7.13],[-4.2,2.2]]
+const spawns=[[-12.97,-.02],[-10.32,-3.4],[-12.1,-6.43],[-8.85,-8.37],[-11.43,-2.87],[-6.53,3.52],[-6.82,6.15],[-9.45,8.95],[-4.12,7.22],[-11.76,11.1],[-9.75,5.37],[-6.57,-7.13],[-4.2,2.2]]
 function sphere(o:XYZ,d:XYZ,c:XYZ,r:number){
  const x=c.x-o.x,y=c.y-o.y,z=c.z-o.z,t=x*d.x+y*d.y+z*d.z
  const det=t*t-x*x-y*y-z*z+r*r
@@ -71,8 +71,8 @@ export class Match {
    if(weight>best){best=weight;winner=v}
   }
   if(!winner)throw Error('No supported spawn')
-  const yaw=winner.x<0?(winner.z===2.22?.872:1.53):-1.53
-  Object.assign(p,player(p.id),winner,{life:p.life+1,bot:p.bot,frags:p.frags,deaths:p.deaths,yaw,bodyYaw:yaw,hp:this.config.hp})
+  const yaw=winner.x<0?(winner.z===-.02?1.998:1.53):-1.53
+  Object.assign(p,player(p.id),winner,{life:p.life+1,bot:p.bot,frags:p.frags,deaths:p.deaths,yaw,pitch:winner.z===-.02?-.038:0,bodyYaw:yaw,hp:this.config.hp})
   this.brains[p.id]=brain()
   this.recent.push({point:winner,time:s.tick});this.recent=this.recent.slice(-26)
  }
