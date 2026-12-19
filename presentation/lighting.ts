@@ -79,7 +79,8 @@ export function shade(m:T.MeshBasicMaterial,name:string){
     r=data.z;
    }
   #endif
-  vec3 sunD=normalize(vec3(-.79,.68,.47));
+  bool watch=pos.x>16.3&&pos.x<23.&&pos.z> -4.59&&pos.z<7.74;
+  vec3 sunD=normalize(watch?vec3(.936,.671,-.043):vec3(-.79,.68,.47));
   vec3 skyC=vec3(.72,.828,1.);
   vec3 warm=vec3(1.,.701,.436);
   vec3 sun=vec3(1.,.83,.63);
@@ -90,7 +91,7 @@ export function shade(m:T.MeshBasicMaterial,name:string){
     occ=t.b;
     float sky=t.g*t.g*1.62;
     lamp=t.r*t.r*3.95;
-    solar=t.a;
+    solar=t.a*(watch?2.39:1.);
     vec3 light=warm*lamp+skyC*(.068+sky*1.37)+sun*solar*2.38;
     light*=.335+.665*occ;
     d*=mix(vec3(.59,.53,.47),light,atlasReady);

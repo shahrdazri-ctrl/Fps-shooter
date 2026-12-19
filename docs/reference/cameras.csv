@@ -49,3 +49,7 @@ index,name,x_m,eye_y_m,z_m,yaw_rad,pitch_rad,vfov_override_deg
 47,Washroom sill,-12.45,1.45,-7.916,0.012,-0.161,57.481695
 48,Washroom reverse,-12.425,1.477,-12.054,3.065,-0.069,57.481695
 49,Landing through coats,-6.536,1.55,-6.516,1.636,-0.097,default
+50,Kitchen from breach,16.716,1.561,2.967,0.61167,-0.18082,47.703327
+51,Watch from breach,16.92,1.52,2.047,1.379,-0.3,55.517081
+52,Watch to balcony,17.925,1.567,3.001,2.5896,-0.22118,59.2431
+53,Floral return,7.625,1.403,1.859,3.106,-0.373,57.481695

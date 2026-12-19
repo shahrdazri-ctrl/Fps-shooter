@@ -37,14 +37,24 @@ export function surface(name:string){
    if(name==='tile'){c.save();c.translate(x,y);c.rotate(.7854);rect(-5,-5,10,10,'#65483a');c.restore()}
   }
  }else if(name==='stripe'||name==='damask'){
+  const thin=name==='stripe'
   for(let i=0;i<8;i++){
-   if(name==='stripe'){rect(i*64,0,32,n,'#9e732e3a');rect(i*64+1,0,2,n,'#fffaddb0')}
-   for(let j=-1;j<=8;j++){
-    c.save();c.translate(i*64+16,j*64+(i%2)*32)
-    c.strokeStyle='#4c342a42';c.lineWidth=1.65
-    c.beginPath();c.moveTo(0,-31);c.bezierCurveTo(34,-11,17,5,0,30);c.bezierCurveTo(-17,5,-34,-11,0,-31);c.stroke()
+   const a=i*64
+   rect(a,0,15,n,thin?'#70b8ad77':'#64503739')
+   rect(a,0,2,n,'#47341f38');rect(a+13,0,2,n,'#fff3dd98')
+   for(let j=-1;j<=5;j++){
+    const b=j*128+(i%2)*64
+    c.save();c.translate(a+39,b)
+    c.strokeStyle='#68713abb';c.lineWidth=1.6
+    c.beginPath();c.moveTo(-8,23);c.quadraticCurveTo(8,7,-2,-6);c.stroke()
+    for(const side of [-1,1]){
+     c.fillStyle='#557947bd'
+     c.beginPath();c.ellipse(side*7,side*4+9,3.2,8,side*.91,0,6.29);c.fill()
+    }
     for(let k=0;k<6;k++){
-     c.rotate(1.047);c.fillStyle=name==='stripe'?'#a64d4da1':'#fffbe743';c.beginPath();c.ellipse(0,6,3.6,6,.3,0,6.29);c.fill()
+     c.rotate(1.047)
+     c.fillStyle=thin?'#d74b709f':'#ff635a93';c.beginPath();c.ellipse(0,6,4,5,.3,0,6.29);c.fill()
+     c.fillStyle='#fff1c298';c.beginPath();c.ellipse(0,7,1.3,1,.3,0,6.29);c.fill()
     }
     c.restore()
    }

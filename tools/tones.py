@@ -24,6 +24,20 @@ cases=[
 ('48',root/'v4ref1860.png','V4-1860',[
  ('door',475,112,580,214),('switch wall',90,115,153,153),('far arch',322,90,389,112),
  ('foyer',256,228,290,242)])]
+if '--watch' in sys.argv:
+    cases=[
+    ('50',root/'v4ref6581.png','V4-6581',[
+     ('upper landing',173,53,258,113),('window',478,48,533,95),('floor by rack',467,209,500,238),
+     ('equipment',545,110,631,149),('ladder wall',71,26,118,108)]),
+    ('51',root/'v4ref6585.png','V4-6585',[
+     ('left screen',172,71,205,98),('file drawers',327,61,383,151),('rack',280,64,320,153),
+     ('ceiling return',326,6,394,50),('right wall',596,13,636,69),('window two',500,9,551,63),
+     ('light on floor',127,229,164,238),('floor shadow',153,261,210,279),('floor right',535,307,626,342)]),
+    ('52',root/'v4ref6600.png','V4-6600',[
+     ('board left',228,75,273,134),('skyline',390,77,436,135),('right wall',496,27,531,106),
+     ('floor light',137,286,184,302),('wall at floor',112,146,145,178)]),
+    ('53',root/'v4ref6420.png','V4-6420',[
+     ('duct',399,111,495,170),('floor low',154,321,205,348),('left wall',80,26,135,65)])]
 def patch(image,x,y,w,h):
     return np.median(image[y:h,x:w,::-1].reshape((-1,3)),axis=0).astype(int)
 def fmt(m):return ' '.join(map(str,m))

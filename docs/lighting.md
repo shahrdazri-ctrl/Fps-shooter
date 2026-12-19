@@ -34,3 +34,5 @@ COUNT=16 node tools/lightcheck.mjs .cache/shadows
 ```
 
 The second tool renders the identical camera on the same simulation tick. It toggles local probes in the kitchen, switches between Balanced and High in the salon and reads the completed pixel buffer. It checks history after a lateral translation, fast turn, respawn, weapon change and new round. Times include driver synchronization via one pixel readback per frame. This isolates rendering with no weapon or bots in view. Use the gameplay run for full frame timing.
+
+The east workroom has an art-directed directional source from the long bank of windows to represent reflected daylight. It uses the normalized direction (0.936, 0.671, −0.043) and gain 2.39 with the same geometry tests for receiver visibility, first bounce and the specular lobe. The exterior reflector itself is assumed. Twelve jittered direct samples give the two bands of light a small penumbra. The change improved the bright bands while making part of the floor by the rack too bright.

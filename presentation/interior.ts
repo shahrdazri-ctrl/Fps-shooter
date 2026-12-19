@@ -1,3 +1,4 @@
+import {watchRoom,personalEffects} from './watch.ts'
 import {entrance,galley} from './entrance.ts'
 import {runners} from '../map/footing.ts'
 import type {Scenery} from './world.ts'
@@ -44,7 +45,7 @@ export function decorate(world:Scenery){
   ball(x,y-.144,z,.174,.137,.174,0xffdc89,'lit')
  }
  for(const [x,y,z] of lamps){
-  if(x===-20.31||x===19.77||x===.44||x===-19.91)chandelier(x,y-.079,z)
+  if(x===-20.31||x===19.77||x===19.49||x===.44||x===-19.91)chandelier(x,y-.079,z)
   else if(y>2){rod(x,(y+H)/2,z,.023,H-y);rod(x,y+.03,z,.24,.066,0x513d27);ball(x,y-.041,z,.298,.206,.298,0xffe2a4,'lit')}
  }
  // Gilded fillet around two oil paintings. Use a lighter landscape in the gallery.
@@ -56,12 +57,12 @@ export function decorate(world:Scenery){
  for(const p of portals)if((p.style==='glass'||p.style==='shutter')&&!p.id.includes('light')){
   const a=p.axis==='x',exterior=Math.abs(p.at)>9,e=p.at>0?-1:1
   const shift=exterior?e:-e,plane=p.at+shift*.24
-  const col=p.style==='shutter'?0xc78d31:p.id.startsWith('W')?0xb8a289:0xa8994d
+  const col=p.style==='shutter'?0xc78d31:p.id.startsWith('W')?0xb8a289:0xa69968
   if(a)box(plane,2.842,p.c,.077,.077,p.width+.75,gold)
   else box(p.c,2.842,plane,p.width+.75,.077,.077,gold)
   for(const sign of [-1,1])for(let j=0;j<7;j++){
    const fold=Math.sin(j*2.43)*.048
-   const gather=p.id.startsWith('W')||p.style==='shutter'
+   const gather=p.id.startsWith('W')||p.id.startsWith('E')||p.style==='shutter'
    const q=p.c+sign*(p.width/2+.34-j*.081)
    const angle=gather?(.057+.033*j)*sign:0
    for(const [y,h,inset,bend] of [[2.068,1.61,.21,-1],[.691,1.33,.171,1]]){
@@ -350,36 +351,14 @@ export function decorate(world:Scenery){
  shade(-3.6,.953,-5.15)
  for(let j=0;j<24;j++)ball(2+rnd()*.78,1.257+rnd()*.83,-4.716,.012+rnd()*.086,.054,.025,0x4a2d22)
  // Surveillance room and damaged masonry
- box(19.49,.782,-.33,2.502,.056,1.09,0x66503a,'wood')
- for(const x of [18.895,19.77]){
-  box(x,1.014,-.429,.095,.449,.067,black)
-  box(x,1.321,-.429,.749,.487,.109,black)
-  box(x,1.321,-.359,.662,.412,.035,0x416461,'iron')
-  for(let i=0;i<7;i++)box(x-.22+rnd()*.118,1.44-i*.038,-.333,.18+rnd()*.23,.009,.015,0x99ceb7)
-  box(x,.832,-.015,.58,.048,.229,black)
- }
+ watchRoom(world)
  for(let j=0;j<7;j++){
-  box(21.787,.24+j*.27,-1.832,1.405,.212,.06,0x262c2a,'iron')
-  box(21.609,.234+j*.27,-1.788,.743,.087,.018,0x605b4f)
-  for(let k=0;k<3;k++)box(22.149+k*.064,.283+j*.27,-1.79,.027,.033,.016,k%2?0xff8233:0x95cd7c,'lit')
   box(6.286,.129+j*.186,-2.872,.082,.169,1.927,0x63685f,'iron')
   box(6.35,.129+j*.186,-2.872,.079,.043,.46,0x928575)
  }
- box(22.83,1.77,8.469,.093,1.368,2.392,0xf4ede0)
- for(let j=0;j<12;j++){
-  box(22.738-j*.001,1.457+rnd()*.739,7.464+rnd()*1.968,.021,.257,.187,j%3?0xf2cda1:0xa36247,'art',0,rnd()*.42)
- }
- for(const z of [3.55,6.42]){
-  for(let j=0;j<3;j++){
-   const t=j*2.094
-   box(22.09+Math.cos(t)*.178,.682,z+Math.sin(t)*.178,.046,1.418,.044,0x393637,'iron',-t,0,.266)
-  }
-  box(22.09,1.428,z,.538,.226,.198,0x252428)
-  rod(21.804,1.432,z,.126,.24,black,0,Math.PI/2)
- }
- for(let j=0;j<25;j++)box(19.961+j*.065,.023,.256+Math.sin(j*.35)*.139,.082,.017,.026,black,'plain',Math.sin(j))
+ for(let j=0;j<61;j++)rnd()
  for(const s of [-1,1]){
-  for(let j=0;j<13;j++)box(16.417,.107+j*.187,2.803+s*(1.121-rnd()*.101),.354+rnd()*.042,.18,.174,0x79503e,'plaster',.07)
+  for(let j=0;j<13;j++)box(16.417,.107+j*.187,2.803+s*(1.154-rnd()*.087),.354+rnd()*.042,.18,.174,0x79503e,'plaster',.07)
   box(16.847,1.399,.579+s*.237,.065,2.838,.097,0xbc311e,'iron',0,0,.164)
   box(17.23,.52,5.73+s*.883,.099,1.06,.238,ivory,'tile')
  }
@@ -401,7 +380,7 @@ export function decorate(world:Scenery){
  box(-6.38,1.321,5.531,1.036,1.837,.058,black)
  for(let j=0;j<5;j++)box(-6.81+j*.192,1.395,5.573,.181,1.312,.101,[0x827751,0x764033,0x444048][j%3],'cloth')
  box(-6.184,.719,5.501,.73,.039,.124,ivory)
- plant(-8.46,1.12,9.51,.65)
+ personalEffects(world)
  // Office and eastern bedroom
  for(const [x,z] of [[1.878,5.12],[-9.528,-1.81]]){
   shade(x,.778,z,.928)

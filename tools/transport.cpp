@@ -73,6 +73,7 @@ int main(){
  if(!cin)return 1;
  build(0,boxes.size());
  vector<unsigned char> data(width*height*4);
+ const V east=norm({.936f,.671f,-.043f});
  const V sun=norm({-.79f,.68f,.47f});
  #pragma omp parallel for schedule(dynamic,1)
  for(int index=0;index<rects;index++){
@@ -96,7 +97,11 @@ int main(){
     }
     glow+=l.power*3.04f*light/n/(.93f+power);
    }
-   const float exposure=dot(f.n,sun);
+   // Art-directed bank of light coming back from the facing facade.
+   // Keep the direction coherent within the room. Test full visibility.
+   const bool watch=o.x>16.3f&&o.x<23.f&&o.z>-4.59f&&o.z<7.74f;
+   V key=watch?east:sun;
+   const float exposure=dot(f.n,key);
    for(int j=0;j<samples;j++){
     const float z=(j+.5f)/samples*2-1,r=sqrtf(max(0.f,1.f-z*z)),t=j*2.3999632f+randSigned()*.14f;
     // Cosine distribution from normalized sum of normal and a uniform sphere point.
@@ -105,7 +110,7 @@ int main(){
      ambient++;
      if(!blocked(o,d,20.f))sky+=max(.12f,1.f+d.y);
     }
-    if(exposure>0&&j<12&&!blocked(o,sun+random3()*.054f,23))day+=exposure;
+    if(exposure>0&&j<12&&!blocked(o,key+random3()*(watch?.014f:.054f),23))day+=exposure;
    }
    data[k]=quantize(sqrtf(glow*.27f));
    data[k+1]=quantize(sqrtf(sky/samples*.65f));

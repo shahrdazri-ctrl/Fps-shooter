@@ -19,10 +19,10 @@ Wterrace,french,z,10,-19.62,2.44,0,2.68
 window one,shutter,z,10,-15.01,1.45,0.81,2.68
 window two,shutter,z,10,-10.54,1.45,0.81,2.68
 Wgarden,french,z,10,-5.85,2.55,0,2.68
-Epicture window,glass,x,23,-0.6,2.52,0.64,2.84
-Eshade,glass,x,23,3.65,1.82,0.59,2.83
+Epicture window,glass,x,23,-0.66,2.38,0.64,2.84
+Eshade,glass,x,23,3.91,1.59,0.59,2.83
 Eshade2,glass,x,23,6.46,1.82,0.59,2.83
-Ecook,arch,z,-4.6,19.47,2.64,0,2.65
+Ecook,arch,z,-4.6,19.842,3.384,0,2.75
 Eservice,arch,x,14,-7.22,3.49,0,2.95
 entry east,door,z,-4.6,12.3,2.08,0,2.59
 Elane,arch,x,5,-7.02,2.12,0,2.63

@@ -133,8 +133,9 @@ V incoming(V o,V d,Stream &rng,float&distance,bool reflect=false){
   float scale=l.power*3.2f*dot(v,f.n)/(sqrtf(ds+.006f)*(.93f+ds));
   if(scale>.002f&&open(p,v,max(.0f,1-.24f/sqrtf(ds))))light=light+l.c*scale;
  }
- const float exposure=dot(f.n,sun);
- if(exposure>0&&open(p,sun,30))light=light+solar*exposure;
+ const V key=p.x>16.3f&&p.x<23.f&&p.z>-4.59f&&p.z<7.74f?unit({.936f,.671f,-.043f}):sun;
+ const float exposure=dot(f.n,key);
+ if(exposure>0&&open(p,key,30))light=light+solar*(exposure*(key.x>0?2.39f:1.f));
  const V skyRay=unit(f.n+rng.direction());
  if(open(p,skyRay,25))light=light+sky(skyRay);
  return light*f.c*f.rho;

@@ -111,7 +111,6 @@ cover('radiator',-12.75,9.68,1.61,.81,.29,cream,'iron')
 cover('Wmattress',-4.95,6.55,2.78,.64,1.87,0xa49274,'cloth')
 cover('Wcloset',-6.38,5.13,1.12,2.43,.76)
 cover('Wnightstand',-3.94,7.81,.7,.72,.58)
-cover('Wchest',-8.47,9.49,.83,1.12,.74)
 cover('Woffice desk',-8.82,-1.74,2.5,.76,1.12)
 cover('Woffice files',-5.81,-2.45,.83,1.38,2.08,0x67685e,'iron')
 cover('Wentry shelf',-9.395,-9.702,1.167,1.961,.375,cream,'enamel')
@@ -127,17 +126,19 @@ export const WEST_STAGE=-12.75,WEST_DECK=.805
 export const westLips=[-16.4,-9.1]
 for(const x of westLips)cover('Planter '+x,x,11.093,.64,.519,1.736,0x369c92,'iron',.531)
 deck('West scaffold',WEST_STAGE,10.958,3.34,1.57,'wood',0x9d8467,WEST_DECK)
-const rose=0xc89c93,paper=0xe0c19a
+const rose=0xcdac94,paper=0xe0c7a2
 deck('Esalon',14,0,18,9.2,'parquet',0xa06c48)
 deck('Ekitchen',18.5,-7.3,9,5.4,'tile',cream)
 deck('Efoyer',9.5,-7.3,9,5.4,'parquet',0x9d6d46)
 deck('Ebed',.675,7.3,7.95,5.4,'parquet',oak)
 deck('Ehall',13.825,7.3,18.35,5.4,'wood',0x845637)
-box('Eceiling',14,H+.11,0,18,.22,20,'plaster',0xf8ebd5,'ceiling')
+box('Eceiling',10.7,H+.11,0,11.4,.22,20,'plaster',0x978573,'ceiling')
+box('Ewatch ceiling',19.7,H+.11,2.7,6.6,.22,14.6,'plaster',0xcbac8d,'ceiling')
+box('Ekitchen ceiling',19.7,H+.11,-7.3,6.6,.22,5.4,'plaster',0xe6d6bf,'ceiling')
 box('Ebed ceiling',.85,H+.11,7.3,8.3,.22,5.4,'plaster',0xd7bfa0,'ceiling')
-partition('Eouter','x',23,-4.6,10,green,[['Epicture window',-.6,2.52,2.84,.64,'glass'],['Eshade',3.65,1.82,2.83,.59,'glass'],['Eshade2',6.46,1.82,2.83,.59,'glass']],'damask')
+partition('Eouter','x',23,-4.6,10,green,[['Epicture window',-.66,2.38,2.84,.64,'glass'],['Eshade',3.91,1.59,2.83,.59,'glass'],['Eshade2',6.46,1.82,2.83,.59,'glass']],'damask')
 partition('Ekitchen side','x',23,-10,-4.6,cream)
-partition('Ekitchen arch','z',-4.6,14,23,green,[['Ecook',19.47,2.64,2.65,0,'arch']],'damask')
+partition('Ekitchen arch','z',-4.6,14,23,green,[['Ecook',19.842,3.384,2.75,0,'arch']],'damask')
 partition('Eservice','x',14,-10,-4.6,green,[['Eservice',-7.22,3.49,2.95,0,'arch']])
 partition('Eentry','z',-4.6,5,14,0x937266,[['entry east',12.3,2.08,2.59]])
 partition('Epass','x',5,-10,-4.6,cream,[['Elane',-7.02,2.12,2.63,0,'arch']])
@@ -147,10 +148,10 @@ partition('Ebedroom','x',4.65,4.6,10,paper,[['Esleep',8.8,1.41,2.44],['east craw
 partition('Ebed outside','z',10,-3.3,4.65,paper,[['Egarden',1.933,2.53,2.7,0,'french'],['Ebed light',-1.98,1.41,2.55,1,'shutter']],'stripe')
 partition('Ehall outside','z',10,4.65,16.4,pink,[['hall blind',7.52,1.41,2.55,1,'shutter'],['hall blind 2',12.9,1.41,2.55,1,'shutter']])
 partition('Esalon outside','z',10,16.4,23,green,[['watch balcony',19.67,2.48,2.7,0,'french']],'damask')
-partition('darkroom north','z',-1.43,5,10.65,rose,[['Ethrow',8.45,.71,2.99,2.49,'vent']],'damask')
-partition('darkroom east','x',10.65,-1.43,4.6,rose,[['Estudy door',2.59,1.83,2.53]],'damask')
-partition('darkroom south','z',4.6,7.37,10.65,rose,[['Ehall',9.14,1.72,2.45]],'damask')
-partition('darkroom crawl','z',4.6,4.65,7.37,rose,[['dark crawl',6.6,1.34,1.19,0,'crawl']],'damask')
+partition('darkroom north','z',-1.43,5,10.65,rose,[['Ethrow',8.45,.71,2.99,2.49,'vent']],'stripe')
+partition('darkroom east','x',10.65,-1.43,4.6,rose,[['Estudy door',2.59,1.83,2.53]],'stripe')
+partition('darkroom south','z',4.6,7.37,10.65,rose,[['Ehall',9.14,1.72,2.45]],'stripe')
+partition('darkroom crawl','z',4.6,4.65,7.37,rose,[['dark crawl',6.6,1.34,1.19,0,'crawl']],'stripe')
 partition('duct return','x',7.37,4.6,6.99,cream)
 partition('duct back','z',6.99,4.65,7.37,cream)
 box('duct inside corner',5.29,H/2,5.125,1.28,H,.85,'plaster',0x90877c)
@@ -215,8 +216,22 @@ cover('blocked stair',0,-9.35,1.79,1.56,.71,0x624631,'wood',.78)
 cover('console',-3.45,-5.05,2.2,.91,.64)
 for(const s of [-1,1])deck('roof'+s,0,3.64*s,9.97,1.84,'roof',0xc75e36,-.134,s*.182)
 deck('scaffold',CROSS,11.24,2.52,1.72,'wood',0xa18163,-.1)
-cover('comms',21.9,-2.5,1.67,2.17,1.29,0x41443c,'iron')
-cover('watch',19.48,-.33,2.44,.76,1,0x775043)
+// V4 6584–6590. The long side of each workstation runs along
+// the bright wall. Preserve the usable ground under the table.
+export const stations=[[-4.268,.429],[2.063,3.51]]
+export const terminals=[-3.745,-3.057,-1.147,2.41,3.029]
+cover('comms',22.199,1.243,1.011,1.547,1.558,0x393836,'iron')
+for(const [i,[low,high]] of stations.entries()){
+ cover('watch'+i,22.208,(low+high)/2,.914,.071,high-low,0x82725a,'wood',.771)
+ for(const x of [21.82,22.577])for(const z of [low+.069,high-.069])
+  cover('watch leg '+x+' '+z,x,z,.064,.771,.061,0x39342d,'iron')
+}
+for(const z of terminals)cover('terminal '+z,22.307,z,.448,.446,.516,0xafab98,'enamel',.842)
+for(const z of [-2.305,-.292])cover('work files '+z,22.291,z,.703,.628,.537,0x524f46,'iron')
+cover('whiteboard',21.773,7.568,1.998,1.565,.085,0xe9dfd5,'enamel',.614)
+for(const x of [20.89,22.656])cover('board foot '+x,x,7.568,.047,.614,.052,0x665d55,'iron')
+cover('stereo',-8.659,9.082,.552,.829,1.384,0x543834)
+cover('office amp',-7.154,-4.132,1.76,.809,.585,0x43342f)
 cover('hearth',16.875,5.73,.65,1.19,2.05,0x937d66,'tile')
 cover('drawers',5.85,-2.87,.83,1.38,2.08,0x67685e,'iron')
 for(const v of portals.filter(v=>v.style==='glass'||v.style==='shutter')){
@@ -272,8 +287,13 @@ export const cameras:[string,number,number,number,number,number][]=[
  ['Green entry',-12.477,1.47,-2.975,.006,-.148],
  ['Washroom sill',-12.45,1.45,-7.916,.012,-.161],
  ['Washroom reverse',-12.425,1.477,-12.054,3.065,-.069],
- ['Landing through coats',-6.536,1.55,-6.516,1.636,-.097]]
+ ['Landing through coats',-6.536,1.55,-6.516,1.636,-.097],
+ ['Kitchen from breach',16.716,1.561,2.967,.61167,-.18082],
+ ['Watch from breach',16.92,1.52,2.047,1.379,-.30],
+ ['Watch to balcony',17.925,1.567,3.001,2.5896,-.22118],
+ ['Floral return',7.625,1.403,1.859,3.106,-.373]]
 // V4 setting inferred from oblique approaches. Photo mode only.
 export function comparisonFov(i:number){
- return i>=46&&i<=48?2*Math.atan(180/328.221)*180/Math.PI:undefined
+ const focal=i===50?407.12:i===51?342:i===52?316.58:i>=46&&i<=48||i===53?328.221:0
+ return focal?2*Math.atan(180/focal)*180/Math.PI:undefined
 }
