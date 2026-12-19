@@ -270,3 +270,24 @@ With acknowledgements, the two-seat rerun had 275 common samples and seven shot 
 In the isolated live rerun all 91 and 84 received states matched the journal. Both browsers agreed on all 13 shared ticks, the entire 876-event stream and the 10–17 finish at tick 3,600. They issued 571 and 417 inputs with 162 and 126 movement commands, released the pointer once each before the final score, and drew 53 and 52 locked frames. One window requested a restart. Both observed round 4 after round 3. The browser making the request captured its pointer again and the other window stayed at Resume. This run took about 50 seconds including startup. Both mixers reported zero local misses, with 412 and 310 lower priority layers skipped. This demonstrates synchronization and restart under severe rendering load. It does not demonstrate a smooth match on this machine.
 
 Repeating the paired collection case without the live match acknowledged command 314. All ten previews, flashes and contacts passed. The slowest collected confirmation measured 535.1 ms. [Raw cue times](evidence/network-cues.csv) retain both runs.
+
+## Cover and visibility
+
+The navigation graph now searches up to four ordinary floor links for cover when a bot with a recent visual observation is badly hurt or starts reloading. It checks the head, shoulders and chest against the last position it saw. It can walk behind a wall or get down behind a counter. A noise alone cannot select a hiding place. The bot may still be hit on the way there or by a flanker. A retreat lasts about one second, longer on reload. No special movement or damage rule applies.
+
+`npx tsx tools/shelter.ts` and `SEED=104729 npx tsx tools/shelter.ts` compare ordinary combat steering to this retreat on identical open sightlines. The injured character starts facing a stationary threat with the reaction delay already met. The test suppresses shooting. At 102 ticks, 0.85 s, the sightlines broken were 2 → 143 of 175 in 13 rooms and 1 → 124 of 175 in 12 rooms. The two tests selected 241 standing positions and 26 prone ones, no crouch positions. No invalid or falling endpoint. A separate test starts empty, actually reloads and moves behind a jamb.
+
+| Full simulations | Earlier steering | With retreats |
+|---|---:|---:|
+| Unopposed stalls in six rounds from 9742 | 43 of 36,488 | 43 of 41,740 |
+| Same check from 104729 | 50 of 37,354 | 46 of 41,592 |
+| Longest stall, both groups | 2.1 s | 1.8 s |
+| Falls in those groups | 0 | 0 |
+| 32 races to 20, wins by side | 12–20 | 14–18 |
+| Deaths within two seconds of spawn | 59 of 1,170 | 44 of 1,157 |
+
+Use `npx tsx tools/patrol.ts` with each seed and `COUNT=32 LIMIT=20 npx tsx tools/balance.ts`. The first 100 ms sample after a retreat starts can include travel. Of 3,332 samples taken during retreats, 2,016 were already out of the remembered sightline. A bot was exposed to at least one live enemy in 448 of 1,137 sampled reload poses. The two sides still vary across seeds. The rolls after the initial state can diverge where these decisions affect the match.
+
+The short search increased the cost of sight tests. The game now walks the 2 m grid up to the first obstruction for yes/no visibility. The closest-impact query still handles projectiles. In `npx tsx tools/sight.ts`, 375 of 2,048 lines were clear in both methods. With five warmups and 24 timed batches, median batch time fell from 33.281 to 3.240 ms. Separate regression cases include 12,000 randomly oriented segments and 2,772 grid, vertical, corner and zero-length queries.
+
+The six-round check at seed 104729 produced identical counts, location rankings and occupancy totals before and after this optimization. In a 72,000 tick `npx tsx tools/sustain.ts` check both versions visited 23 areas and completed six rounds, 5,629 shots and 576 deaths with zero falls and zero invalid grounded positions. Tick cost in ms at median / p95 / p99 measured 0.149 / 2.126 / 8.272 before and 0.100 / 0.820 / 2.207 after. Other jobs were active during both traces. These CPU times exclude rendering.

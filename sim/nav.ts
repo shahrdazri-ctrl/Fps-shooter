@@ -1,13 +1,10 @@
-import {CROSS,WEST_STAGE,VISIBLE,stairs,steps} from '../map/measurements.ts'
-import {support,clear,ray,clamp,type XYZ} from '../physics/world.ts'
+import {CROSS,WEST_STAGE,stairs,steps} from '../map/measurements.ts'
+import {support,clear,visible,clamp,type XYZ} from '../physics/world.ts'
 import {eye,delta,type Player} from './controller.ts'
 import {K,idle,type Input} from './tuning.ts'
 type Node=XYZ&{key:number,posture:number,links:Node[]}
 export const dist=(a:XYZ,b:XYZ)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
-export function line(a:XYZ,b:XYZ){
- const n=dist(a,b)||1
- return !ray(a,{x:(b.x-a.x)/n,y:(b.y-a.y)/n,z:(b.z-a.z)/n},n,VISIBLE)
-}
+export const line=visible
 const graph=new Map<number,Node>()
 const code=(x:number,z:number)=>Math.round(x*2)*100+Math.round(z*2)
 export function buildNav(){
@@ -57,7 +54,44 @@ export function path(start:XYZ,target:XYZ){
  }
  return out.reverse()
 }
-export function brain(){return {phase:0,variant:-1,leap:0,bridge:0,engage:0,flank:0,target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
+// Use the last observed position only. Check shoulder points too, so
+// narrow trim in front of the centre ray is not treated as hard cover.
+type Shelter={spot:Node,stance:number,route:Node[],threat:XYZ}
+function screened(a:XYZ,n:XYZ,height:number){
+ const dx=a.x-n.x,dz=a.z-n.z,k=.18/(Math.hypot(dx,dz)||1)
+ for(const side of [0,1,-1])if(line(a,{x:n.x+side*dz*k,y:n.y+height,z:n.z-side*dx*k}))return false
+ return !line(a,{x:n.x,y:n.y+height*.56,z:n.z})
+}
+export function cover(p:Player,threat:XYZ):Shelter|null{
+ const start=nearest(p)
+ if(!start||Math.abs(p.x)<5.5||p.z>9.8||p.y>.25||p.stance===2||dist(threat,p)<4.5)return null
+ const prev=new Map<Node,Node>([[start,start]]),open=[start]
+ let best=Infinity,choice:Shelter|null=null
+ let end=0
+ for(let layer=0;layer<5&&layer<best;layer++){
+  const i=end;end=open.length
+  for(let j=i;j<end;j++){
+   const n=open[j]
+   if(Math.abs(n.x)<5||n.z>9.8)continue
+   const stance=screened(threat,n,1.75)?0:screened(threat,n,1.21)?1:screened(threat,n,.69)?2:-1
+   if(stance!==-1){
+    const cost=layer+stance*.9+Math.min(.5,Math.max(0,dist(p,threat)-dist(n,threat))*.3)
+    if(cost<best){
+     best=cost
+     const route:Node[]=[]
+     for(let m=n;m!==start;m=prev.get(m)!)route.push(m)
+     choice={spot:n,stance,route:route.reverse(),threat}
+    }
+   }
+   for(const next of n.links){
+    if(prev.has(next)||next.posture!==0||Math.abs(n.y-next.y)>.2||dist(n,next)>.77)continue
+    prev.set(next,n);open.push(next)
+   }
+  }
+ }
+ return choice
+}
+export function brain(){return {hide:null as Shelter|null,until:0,retry:0,observedEye:{x:0,y:0,z:0},phase:0,variant:-1,leap:0,bridge:0,engage:0,flank:0,target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
 export type Brain=ReturnType<typeof brain>
 const beats=[[19.5,-7.5],[7.5,1.6],[8.5,9],[19.5,-3],[3.9,3.8],[2.8,-7],[18.6,11.5],[3.3,-9.12]]
 const westBeats=[[-18.5,-7.5],[-7.5,1.6],[-13.5,7.5],[-19.5,5.4],[-3.9,3.8],[-2.8,-7],[-6.5,11.5],[-12.5,-11.21]]
@@ -112,7 +146,7 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
    const bearing=Math.atan2(q.x-p.x,p.z-q.z)
    const hear=q.age<.16&&r<13||q.sprint&&r<5
    if((r<2.8||Math.abs(delta(p.yaw,bearing))<1.32)&&line(o,eye(q))){
-    b.target=q.id;b.last={x:q.x,y:q.y,z:q.z};b.aimY=q.y+q.h*.74
+    b.target=q.id;b.observedEye=eye(q);b.last={x:q.x,y:q.y,z:q.z};b.aimY=q.y+q.h*.74
     b.seen=true;b.past=t;nearest=cost
    }else if(!b.seen&&hear&&t>b.past+.35){
     b.last={x:Math.round(q.x),y:0,z:Math.round(q.z)}
@@ -132,6 +166,36 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
  const phase=t*3+b.phase
  if(p.rounds[p.slot]===0||(!b.seen&&p.rounds[p.slot]<9))press|=K.reload
  const memory=b.past>0&&t-b.past<1.65
+ // Retreat along ordinary ground links only. A missed shot or a sound
+ // through the wall gives no precise target for these sight tests.
+ if(b.hide&&(t>b.until||b.seen&&dist(p,b.last)<3.5)){
+  b.hide=null;b.plan=0
+ }
+ const rearming=!!(p.reload||p.wantReload||(press&K.reload&&p.reserve[p.slot]>0))
+ if(!b.hide&&p.ground&&!p.mantle&&!p.slide&&t>=b.retry&&b.target>=0&&memory&&t-b.past<.43&&t>=b.reaction&&
+   (rearming||p.hurt<.58&&p.hp<=55)){
+  b.hide=cover(p,b.observedEye)
+  b.retry=t+.28
+  if(b.hide){
+   b.route=b.hide.route
+   b.until=t+(rearming?1.67:1.03)+.12*Math.sin(b.phase)
+   b.retry=b.until+1.4
+  }
+ }
+ if(b.hide){
+  const h=b.hide
+  while(b.route.length&&dist(b.route[0],p)<.27)b.route.shift()
+  const v=b.route[0]||h.spot
+  const yaw=p.yaw+clamp(delta(p.yaw,Math.atan2(h.threat.x-p.x,p.z-h.threat.z)),-.057,.057)
+  const pitch=p.pitch*.95
+  // Brake before the corner and avoid a slide on the crouch press.
+  const moving=dist(p,h.spot)>.09
+  const scale=moving?Math.min(4,1/Math.max(.01,dist(v,p))):0
+  const vx=(v.x-p.x)*scale,vz=(v.z-p.z)*scale
+  if(h.stance===2&&p.want!==2&&p.stance!==2&&dist(h.spot,p)<.6)press|=K.prone
+  else if(h.stance===1&&!p.stance&&!p.want&&Math.hypot(p.vx,p.vz)<4)press|=K.low
+  return {...idle,yaw,pitch,press,x:vx*Math.cos(yaw)+vz*Math.sin(yaw),z:vx*Math.sin(yaw)-vz*Math.cos(yaw)}
+ }
  if(t>b.plan){
   const s=(p.team===0?1:-1)*(b.goal%2===0?1:-1)
   const [x,z]=(s<0?westBeats:beats)[(b.variant+Math.floor(b.goal/2))%beats.length]
@@ -201,7 +265,10 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   dx=next.x-p.x;dz=next.z-p.z
   const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d
   yaw+=clamp(delta(yaw,Math.atan2(dx,-dz)),-.054,.054)
-  if(p.stance!==next.posture&&!p.slide&&p.ground&&!p.want!==!next.posture)press|=next.posture===2||p.stance===2?K.prone:K.low
+  if(p.want!==next.posture&&!p.slide&&p.ground){
+   if(next.posture===2||p.want===2)press|=K.prone
+   else if(!next.posture||!p.stance&&Math.hypot(p.vx,p.vz)<4)press|=K.low
+  }
   // A rail is a mantle target. Do not burn the first jump on a
   // ballistic arc that stops against the rail just outside arm's reach.
   if(p.ground&&next.y>p.y+.305&&d<.615)press|=K.jump

@@ -5,7 +5,7 @@ import {room} from '../map/measurements.ts'
 import {dt,rules} from '../sim/tuning.ts'
 const rounds=Number(process.env.COUNT)||6,first=Number(process.env.SEED)||9742
 const graph:Record<string,number>={},areas:Record<string,number>={},block:Record<string,number>={}
-const tally={rounds,first,ticks:0,shots:0,blocked:0,hits:0,reloads:0,open:0,eliminations:0,falls:0,firstTeam:0,secondTeam:0,live:0,free:0,stuck:0,worst:0,crawling:0,crouching:0,cover:0}
+const tally={rounds,first,ticks:0,shots:0,blocked:0,hits:0,reloads:0,open:0,eliminations:0,falls:0,firstTeam:0,secondTeam:0,live:0,free:0,stuck:0,worst:0,crawling:0,crouching:0,cover:0,screened:0,loading:0,exposed:0}
 for(let j=0;j<rounds;j++){
  const m=new Match({...rules,limit:50})
  m.seed=first+j;m.restart()
@@ -42,7 +42,14 @@ for(let j=0;j<rounds;j++){
     areas[place]=(areas[place]||0)+1
     if(p.stance===2&&!p.slide)tally.crawling++
     if(p.stance===1)tally.crouching++
-    if('hide' in b&&b.hide)tally.cover++
+    if(b.hide){
+     tally.cover++
+     if(!line(eye(p),b.hide.threat))tally.screened++
+    }
+    if(p.reload){
+     tally.loading++
+     if(s.players.some(q=>q.team!==p.team&&q.hp>0&&line(eye(q),eye(p))))tally.exposed++
+    }
     if(!b.seen&&!p.reload&&!p.mantle&&!p.slide&&p.ground&&p.age>.2){
      tally.free++
      if(p.life===last.life&&dist(last,p)<.36){

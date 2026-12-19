@@ -1,6 +1,6 @@
 import {frames} from '../map/frames.ts'
 import {cast,contact,distance,tolerance,type Contact} from './capsule.ts'
-import {blocks,BODY,SHOT,type Block} from '../map/measurements.ts'
+import {blocks,BODY,SHOT,VISIBLE,type Block} from '../map/measurements.ts'
 export const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
 export type XYZ={x:number,y:number,z:number}
 export const top=(b:Block,z:number)=>b.y+b.h*.5+clamp(z-b.z,-b.d/2,b.d/2)*b.slope
@@ -15,6 +15,53 @@ for(const b of [...blocks,...frames]){
  if(!bins.has(k))bins.set(k,[])
   bins.get(k)!.push(b)
  })
+}
+// Visibility needs just one occluder. Walk the 2 m grid along the
+// segment rather than testing every block in its enclosing rectangle.
+// Retain the normalized distances and slab tolerances of the impact ray.
+const screens=new Map<number,Block[]>()
+for(const [key,bin] of bins)screens.set(key,bin.filter(b=>b.mask&VISIBLE))
+function blocked(key:number,a:XYZ,dx:number,dy:number,dz:number,n:number){
+ const walls=screens.get(key)
+ if(!walls)return false
+ for(let j=0;j<walls.length;j++){
+  const b=walls[j],c=b.axis?.x??1,s=b.axis?.z??0
+  const x=a.x-b.x,z=a.z-b.z
+  let near=0,far=n
+  for(let i=0;i<3;i++){
+   const u=i===0?x*c+z*s:i===1?a.y-b.y-b.slope*z:z*c-x*s
+   const v=i===0?dx*c+dz*s:i===1?dy-b.slope*dz:dz*c-dx*s
+   const l=(i===0?b.w:i===1?b.h:b.d)*.5
+   if(Math.abs(v)<1e-9){if(Math.abs(u)>l){far=-1;break}continue}
+   const t=(-l-u)/v,end=(l-u)/v
+   near=Math.max(near,Math.min(t,end))
+   far=Math.min(far,Math.max(t,end))
+   if(near>far)break
+  }
+  if(far>=near&&far>1e-7&&near<n)return true
+ }
+ return false
+}
+export function visible(a:XYZ,b:XYZ){
+ const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,n=Math.hypot(x,y,z)||1
+ if(!Number.isFinite(x+y+z))return false
+ const dx=x/n,dy=y/n,dz=z/n
+ let i=Math.floor(a.x*.5),j=Math.floor(a.z*.5)
+ const ei=Math.floor(b.x*.5),ej=Math.floor(b.z*.5)
+ const sx=Math.sign(x),sz=Math.sign(z)
+ let tx=dx?(2*(i+Number(dx>0))-a.x)/dx:Infinity
+ let tz=dz?(2*(j+Number(dz>0))-a.z)/dz:Infinity
+ const ux=2/Math.abs(dx),uz=2/Math.abs(dz)
+ for(;;){
+  if(blocked(i*1000+j,a,dx,dy,dz,n))return false
+  if(i===ei&&j===ej)return true
+  // A corner touch can meet an edge on either intermediate cell.
+  if(i!==ei&&j!==ej&&Math.abs(tx-tz)<1e-8){
+   if(blocked((i+sx)*1000+j,a,dx,dy,dz,n)||blocked(i*1000+j+sz,a,dx,dy,dz,n))return false
+   i+=sx;j+=sz;tx+=ux;tz+=uz
+  }else if(j===ej||i!==ei&&tx<tz){i+=sx;tx+=ux}
+  else{j+=sz;tz+=uz}
+ }
 }
 const visited=new Map<Block,number>()
 let search=0
