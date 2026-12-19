@@ -21,6 +21,7 @@ With the development server running, open another terminal in the checkout. The 
 
 ```sh
 node tools/browser.mjs
+node tools/inputs.mjs .cache/timing.csv
 WIDTH=640 HEIGHT=360 node tools/compare.mjs .cache/views
 node tools/trace.mjs .cache/traces
 DURATION=600 node tools/profile.mjs .cache/bench
@@ -91,3 +92,19 @@ Replaced the straight aperture with a left turn and tested it in both directions
 ### Sliding, sprinting and foot contacts
 
 The 28 tests now check the rifle cadence and the low-to-high profile separately. All passed, along with type checking, lint, production build and 23 browser traces. The new runs in [the compressed trace](evidence/ticks.csv.gz) are `rise`, `gait` and `gait-rifle`. The final four columns are distance phase in radians, projected support wrist band coordinates and world vertical FOV in degrees. [Tuning](tuning.md) separates the trials used for fitting from two checks on other footage. The V0 counter comparison exposed a missing return at the kitchen exit. The clip predates these controller changes.
+
+## Timed input replay
+
+[The 600 rows](evidence/timing.csv.gz) come from the development browser in [inputs.mjs](../tools/inputs.mjs). Chromium acquired pointer lock, then delivered 27 synthetic timestamped DOM events in batches to the game's handlers. One second of gameplay was simulated with the same event times at four presentation rates and with 15 uneven intervals, the longest 123 ms. The test includes a 0.8 ms trigger tap, aim, mouse motion under changing sensitivity, direction changes, crouch, wheel and reload. It also releases pointer lock on a blur with movement and trigger pending.
+
+| Presentation schedule | Different ticks vs 120 Hz before | Different ticks after |
+| --- | ---: | ---: |
+| 30 Hz | 120 | 0 |
+| 60 Hz | 112 | 0 |
+| 120 Hz | 0 | 0 |
+| 144 Hz | 119 | 0 |
+| Stalls | 120 | 0 |
+
+The earlier version at `36bc1a7` buffered press edges, then read the live axes and pointer for every catch-up tick. Its stalled run ended about 0.42 m from the baseline. All revised runs finish at X −9.8712, Z −7.3509 with 34 rounds left in the carbine. These are **simulated schedules**, independent of GPU speed. A separate continuous browser smoke passed real click, movement, aim, fire and reload on SwiftShader, at hundreds of milliseconds per frame.
+
+[Commands](../sim/commands.ts) accumulates mouse deltas once at the simulation boundary using the aim weight and current weapon at tick start. Immediate presentation starts from the last committed direction and previews only later samples. Blur, visibility loss, capture changes and respawn clear queued and held inputs. The sequence number stays monotonic. [The clock](../sim/clock.ts) permits at most 15 catch-up ticks per presentation, tracks dropped time and resets on lock changes. A one-second stall test drops 875 ms. [Render history](../presentation/interpolate.ts) interpolates body position, eye, stride and orientation across the last two simulation ticks. Current ammo and action state remain authoritative. Local look skips interpolation. History resets at life and round changes. Network players interpolate between received snapshots.

@@ -51,6 +51,6 @@ For the standard production build and full teams use `npm run build && npm run s
 
 ## Inspect the build
 
-Run `npm run typecheck && npm run lint && npm test && npm run build`. Launch with `npm start` for the development camera. While playing, F2 enters or exits free flight. Use the number keys for the first ten cameras, Space and C for height, and F3 for collision geometry. Production does not expose the inspection controls.
+Run `npm run typecheck && npm run lint && npm test && npm run build`. Launch with `npm start` for the development camera. While playing, F2 enters or exits free flight. Use the number keys for the first ten cameras, left and right brackets to cycle through the full set, Space and C for height, and F3 for collision geometry. Production does not expose the inspection controls.
 
 See the [map](docs/map.md), [tuning](docs/tuning.md), [test record and limitations](docs/validation.md), [reference coverage](docs/reference/coverage.csv) and [asset notes](ASSETS.md). The primary limitations are incomplete full-detail source review, estimated layout outside the opening view, procedural character animation, and graphics performance on software rendering.

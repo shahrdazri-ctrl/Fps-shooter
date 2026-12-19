@@ -1,3 +1,4 @@
+import {between} from '../presentation/interpolate.ts'
 import {control} from '../sim/controller.ts'
 import {type State,type Event} from '../sim/match.ts'
 import type {Input} from '../sim/tuning.ts'
@@ -42,7 +43,7 @@ export class Remote {
   return {...s,players:s.players.map((p,i)=>{
    const q=prev.players[i]
    if(i===this.id||!q||q.life!==p.life)return p
-   return {...p,x:q.x+(p.x-q.x)*a,y:q.y+(p.y-q.y)*a,z:q.z+(p.z-q.z)*a}
+   return between(q,p,a)
   })}
  }
  close(){this.socket.onclose=null;this.socket.close()}
