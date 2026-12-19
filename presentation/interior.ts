@@ -1,3 +1,4 @@
+import {darkroom} from './darkroom.ts'
 import {stairwell} from './stairwell.ts'
 import {streets} from "./streets.ts"
 import {watchRoom,personalEffects} from './watch.ts'
@@ -400,6 +401,7 @@ export function decorate(world:Scenery){
  box(2.41,1.644,4.742,1.592,.882,.057,0xa86c42,'wood')
  for(let j=0;j<9;j++)box(1.824+rnd()*1.173,1.45+rnd()*.387,4.792+j*.003,.164,.273,.009,j%3?ivory:0xf6ba45,'plain',0,0,rnd()*.48-.24)
  // Photographic workspace and suspended contact prints.
+ darkroom(world)
  box(7.974,.947,-.924,4.412,.078,.821,0x77716b,'iron')
  box(10.11,.948,.623,.871,.073,2.31,0x77716b,'iron')
  box(...runners[5])
