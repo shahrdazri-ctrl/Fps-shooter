@@ -1,8 +1,14 @@
 import * as T from 'three'
-import {batch,shape,bulb,mesh} from './rig.ts'
+import {batch,mesh} from './rig.ts'
 import type {Player} from '../sim/controller.ts'
 import {rules} from '../sim/tuning.ts'
 import {clamp} from '../physics/world.ts'
+function shape(p:T.Object3D,m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number,_radius=0){
+ return mesh(p,new T.BoxGeometry(w,h,d),m,x,y,z)
+}
+function bulb(p:T.Object3D,m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number){
+ const a=mesh(p,new T.SphereGeometry(1,9,6),m,x,y,z);a.scale.set(w,h,d);return a
+}
 const charcoal=new T.MeshStandardMaterial({color:0x202124,roughness:.85}),metal=new T.MeshStandardMaterial({color:0x313339}),web=new T.MeshStandardMaterial({color:0x535441}),mask=new T.MeshStandardMaterial({color:0x101215})
 export class Actor {
  root=new T.Group()
@@ -30,12 +36,12 @@ export class Actor {
  for(let j=0;j<2;j++){
   const s=j?1:-1,l=this.legs[j],a=this.arms[j]
   l.position.x=s*.128
-  mesh(l,new T.CapsuleGeometry(.117,.26,5,9),cloth,0,-.179,0)
+  mesh(l,new T.CapsuleGeometry(.117,.26,3,8),cloth,0,-.179,0)
   shape(l,charcoal,0,-.59,.01,.182,.462,.191,.047)
   shape(l,web,0,-.401,.084,.188,.188,.106,.051)
   shape(l,mask,0,-.841,.057,.194,.179,.3,.042)
   a.position.set(s*.246,.418,0)
-  mesh(a,new T.CapsuleGeometry(.089,.246,4,8),cloth,0,-.151,0)
+  mesh(a,new T.CapsuleGeometry(.089,.246,3,8),cloth,0,-.151,0)
   shape(a,marker,0,-.082,0,.183,.056,.186,.019)
   shape(a,charcoal,-s*.071,-.327,.145,.149,.15,.371,.05).rotation.y=-s*.37
   bulb(a,mask,-s*.105,-.299,.31,.084,.082,.093)

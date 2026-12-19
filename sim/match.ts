@@ -6,7 +6,7 @@ import {brain,buildNav,decide,dist,line,nearest,type Brain} from './nav.ts'
 export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,to?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string}
 type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
-const spawns=[[-11.8,-1.63],[-10.32,-3.4],[-12.1,-6.43],[-8.85,-8.37],[-11,2.62],[-7.45,3.52],[-6.82,6.15],[-9.45,8.95],[-4.12,7.22],[-11.76,11.1],[-9.75,5.37],[-6.57,-7.13],[-4.2,2.2]]
+const spawns=[[-12.02,2.22],[-10.32,-3.4],[-12.1,-6.43],[-8.85,-8.37],[-11.43,-1.73],[-7.45,3.52],[-6.82,6.15],[-9.45,8.95],[-4.12,7.22],[-11.76,11.1],[-9.75,5.37],[-6.57,-7.13],[-4.2,2.2]]
 function sphere(o:XYZ,d:XYZ,c:XYZ,r:number){
  const x=c.x-o.x,y=c.y-o.y,z=c.z-o.z,t=x*d.x+y*d.y+z*d.z
  const det=t*t-x*x-y*y-z*z+r*r
@@ -56,6 +56,8 @@ export class Match {
   for(const v of candidates){
    if(v.y<-.3||!clear(v.x,v.y,v.z,1.8,.35)||!nearest(v))continue
    let weight=this.rnd()*3+(v.x*(p.team?1:-1)>0?4:0)
+   // The duel variant uses mirrored starts facing across the north lane.
+   if(this.config.size===1&&v.x===(p.team?1:-1)*6.57&&v.z===-7.13)weight+=110
    if(!p.life&&v.x===spawns[p.id>>1]?.[0]*(p.team?-1:1)&&v.z===spawns[p.id>>1][1])weight+=75
    for(const q of s.players)if(q.hp>0&&q!==p){
     const d=dist(q,v)
@@ -69,7 +71,7 @@ export class Match {
    if(weight>best){best=weight;winner=v}
   }
   if(!winner)throw Error('No supported spawn')
-  const yaw=(p.team?-1:1)*1.53
+  const yaw=winner.x<0?(winner.z===2.22?.872:1.53):-1.53
   Object.assign(p,player(p.id),winner,{life:p.life+1,bot:p.bot,frags:p.frags,deaths:p.deaths,yaw,bodyYaw:yaw,hp:this.config.hp})
   this.brains[p.id]=brain()
   this.recent.push({point:winner,time:s.tick});this.recent=this.recent.slice(-26)

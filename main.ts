@@ -11,6 +11,7 @@ import {aim} from './sim/controller.ts'
 import {ray} from './physics/world.ts'
 const render=new Render()
 let local=new Match(),remote:Remote|undefined
+let freeze=false
 let active=false,bank=0,then=performance.now(),dropped=0,life=-1,round=-1
 let free=false,finished=false
 const frames:number[]=[]
@@ -61,6 +62,7 @@ function debugKeys(e:KeyboardEvent){
 }
 if(import.meta.env.DEV)window.addEventListener('keydown',debugKeys)
 function run(now:number){
+ if(freeze){requestAnimationFrame(run);return}
  const elapsed=Math.max(0,(now-then)/1000)
  then=now
  if(active&&locked&&frames.length<60000)frames.push(elapsed*1000)
@@ -98,7 +100,7 @@ function run(now:number){
   c.rotation.set(look.pitch,-look.yaw,0,'YXZ');c.translateZ(-k*u.z);c.translateX(k*u.x)
   c.position.y+=k*(+held.has('Jump')-+held.has('Crouch'))
  }
- if(!active){p.yaw=1.78;p.pitch=-.038}
+ if(!active){p.yaw=1.18;p.pitch=-.038}
  render.draw(s,p,now/1000,seconds,free)
  drawHUD(s,p,seconds,events,active&&locked&&!free?(remote?'LIVE  /  '+s.tick:'LOCAL  /  TDM'):'')
  if(free&&locked){
@@ -109,6 +111,6 @@ function run(now:number){
  requestAnimationFrame(run)
 }
 if(import.meta.env.DEV||import.meta.env.VITE_TEST==='1'){
- Object.assign(window,{parallax:{render,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
+ Object.assign(window,{parallax:{render,cameras,drawHUD,freeze:(v:boolean)=>freeze=v,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
 }
 menu();requestAnimationFrame(run)

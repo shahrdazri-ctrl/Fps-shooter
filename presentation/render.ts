@@ -6,6 +6,7 @@ import {game,prefs} from './input.ts'
 import {tracing} from './lighting.ts'
 import {eye,smooth,type Player} from '../sim/controller.ts'
 import type {State,Event} from '../sim/match.ts'
+import {line} from '../sim/nav.ts'
 import {clamp} from '../physics/world.ts'
 export class Render{
  renderer=new T.WebGLRenderer({canvas:game,antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true})
@@ -77,10 +78,17 @@ export class Render{
    c.fov=prefs.fov+3*p.rush-(p.slot===1?11:8)*a
   }
   c.updateProjectionMatrix()
+  const origin=c.position,forward=c.getWorldDirection(new T.Vector3())
   for(const [i,actor] of this.actors.entries()){
    const q=state.players[i]
    actor.root.visible=actor.shadow.visible=!!q&&q.id!==p.id&&!freeCam
-   if(actor.root.visible)actor.update(q)
+   if(actor.root.visible){
+    const dx=q.x-origin.x,dz=q.z-origin.z
+    if(dx*forward.x+dz*forward.z< -1.5||![-.27,0,.27].some(offset=>
+      line(origin,{x:q.x+offset,y:q.y+(offset?q.h*.57:q.h-.12),z:q.z+offset})||
+      line(origin,{x:q.x-offset,y:q.y+.26,z:q.z+offset})))actor.shadow.visible=actor.root.visible=false
+    else actor.update(q)
+   }
    const b=state.bombs[i];this.grenades[i].visible=!!b
    if(b)this.grenades[i].position.copy(b)
   }

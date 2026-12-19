@@ -3,7 +3,7 @@ import {createReadStream,statSync} from 'node:fs'
 import {resolve,extname,sep} from 'node:path'
 import {WebSocketServer,WebSocket} from 'ws'
 import {Match} from '../sim/match.ts'
-import {dt,idle,type Input} from '../sim/tuning.ts'
+import {dt,idle,rules,type Input} from '../sim/tuning.ts'
 const prod=process.argv.includes('--prod')
 const vite=prod?null:await(await import('vite')).createServer({server:{middlewareMode:true,hmr:false},appType:'spa'})
 const root=resolve('dist')
@@ -19,8 +19,12 @@ const server=createServer((req,res)=>{
  }catch{res.writeHead(404);res.end()}
 })
 const ws=new WebSocketServer({server,path:'/match',maxPayload:16000})
-const match=new Match()
-type Client={id:number,ack:number,queue:Input[],last:Input,received:number,life:number}
+function numberSetting(name:string,low:number,high:number,fallback:number){
+ const n=Number(process.env[name])
+ return Number.isInteger(n)&&n>=low&&n<=high?n:fallback
+}
+const match=new Match({...rules,size:numberSetting('TEAM_SIZE',1,6,rules.size),limit:numberSetting('SCORE_LIMIT',1,100,rules.limit),seconds:numberSetting('MATCH_SECONDS',10,3600,rules.seconds)})
+type Client={id:number,ack:number,queue:Input[],last:Input,received:number,life:number,seen:number}
 const clients=new Map<WebSocket,Client>()
 ws.on('connection',socket=>{
  const candidate=match.state.players.find(p=>![...clients.values()].some(c=>c.id===p.id))
@@ -29,7 +33,7 @@ ws.on('connection',socket=>{
  const p=match.state.players[candidate.id]
  p.bot=false
  if(match.state.tick>0)match.spawn(p)
- const c:Client={id:p.id,ack:0,queue:[],last:{...idle,yaw:p.yaw},received:0,life:p.life}
+ const c:Client={id:p.id,ack:0,queue:[],last:{...idle,yaw:p.yaw},received:0,life:p.life,seen:performance.now()}
  clients.set(socket,c)
  socket.send(JSON.stringify({id:p.id,s:match.state,events:[],ack:0}))
  socket.on('message',buf=>{
@@ -42,7 +46,7 @@ ws.on('connection',socket=>{
    if(!Array.isArray(msg.cmds)||msg.round!==match.state.round||msg.life!==match.state.players[c.id].life)return
    for(const u of msg.cmds){
     if(![u.seq,u.x,u.z,u.yaw,u.pitch,u.held,u.press,u.slot].every(Number.isFinite)||!Number.isSafeInteger(u.seq)||u.seq<=c.received||Math.abs(u.yaw)>1e7||Math.abs(u.x)>1||Math.abs(u.z)>1)continue
-    c.received=u.seq
+    c.received=u.seq;c.seen=performance.now()
     if(c.queue.length>=32)c.queue.shift()
     c.queue.push({seq:u.seq,x:u.x,z:u.z,yaw:u.yaw,pitch:u.pitch,held:u.held&1023,press:u.press&1023,slot:Math.trunc(u.slot)})
    }
@@ -64,7 +68,7 @@ setInterval(()=>{
    if(p.life!==c.life||p.hp<=0){c.queue=[];c.last={...idle,yaw:p.yaw};c.life=p.life}
    const u=c.queue.shift()
    if(u){c.last=u;c.ack=u.seq}
-   else c.last={...c.last,slot:-1,press:0,held:now-lastBroadcast>200?0:c.last.held}
+   else c.last={...c.last,slot:-1,press:0,held:now-c.seen>200?0:c.last.held,x:now-c.seen>200?0:c.last.x,z:now-c.seen>200?0:c.last.z}
    inputs.set(c.id,c.last)
   }
   match.step(inputs)

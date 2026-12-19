@@ -13,6 +13,7 @@ export function buildNav(){
  if(graph.size)return
  for(let x=-14;x<=14;x+=.5)for(let z=-10;z<=12;z+=.5){
   const y=support(x,z,1.12,.08),key=code(x,z)
+  if(Math.abs(x)<3.9&&Math.abs(z)<4.6&&Math.abs(z)<3.3&&Math.abs(x)<3.76)continue
   if(y<-.51||!clear(x,y,z,.7,.347))continue
   const posture=clear(x,y,z,1.8,.347)?0:clear(x,y,z,1.24,.347)?1:2
   graph.set(key,{key,x,y,z,posture,links:[]})
@@ -51,9 +52,9 @@ export function path(start:XYZ,target:XYZ){
  }
  return out.reverse()
 }
-export function brain(){return {target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
+export function brain(){return {leap:0,target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
 export type Brain=ReturnType<typeof brain>
-const beats=[[10.5,-7.5],[7.5,1.6],[8.5,9],[7.5,-3],[3.9,3.8],[2.8,-7],[8.6,11.5]]
+const beats=[[10.5,-7.5],[7.5,1.6],[8.5,9],[7.5,-3],[3.9,3.8],[2.8,-7],[8.6,11.5],[3.3,-9.12]]
 export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number):Input{
  const t=tick/120,o=eye(p)
  let press=0,held=0,dx=0,dz=0
@@ -86,10 +87,27 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   b.route=path(p,goal);b.plan=t+.66+rnd()*.38
   b.stuck=dist(b.origin,p)<.23&&!b.seen?b.stuck+1:0
   b.origin={x:p.x,y:p.y,z:p.z}
-  if(b.stuck>1||!b.route.length&&!memory){b.goal+=2;b.stuck=0;press|=K.jump}
+  if(b.stuck>1||!b.route.length&&!memory){b.goal+=2;b.stuck=0;if(Math.abs(p.x)>5.5&&p.z<10)press|=K.jump}
  }
  while(b.route.length&&dist(b.route[0],p)<.32)b.route.shift()
  const next=b.route[0]
+ if(b.leap&&p.ground)b.leap=0
+ const gap=next&&p.z>10.7&&next.z>10.8&&Math.abs(next.x-p.x)>1.72&&Math.abs(p.x)<4
+ if(gap||b.leap){
+  const dir=b.leap||Math.sign(next.x-p.x)
+  const drift=11.49-p.z
+  let steer=clamp(2.4*drift-.27*p.vz,-1,1)
+  if(p.ground&&Math.abs(drift)<.31&&Math.abs(p.vz)<1.65&&p.vx*dir>2.96){
+   press|=K.jump;b.leap=dir
+  }
+  // Align before committing. Use full air control across the missing floor.
+  const along=Math.abs(drift)<.35||b.leap?1:0
+  const yaw=p.yaw+clamp(delta(p.yaw,dir*1.571),-.057,.057)
+  const len=Math.max(1,Math.hypot(along,steer))
+  steer/=len
+  const vx=dir*along/len
+  return {...idle,press,held:b.leap?K.run:0,yaw,pitch:0,x:vx*Math.cos(yaw)+steer*Math.sin(yaw),z:vx*Math.sin(yaw)-steer*Math.cos(yaw)}
+ }
  let yaw=p.yaw,pitch=p.pitch*.92
  if(b.seen&&memory){
   const q=b.last,d=Math.hypot(q.x-p.x,q.z-p.z)
@@ -106,9 +124,23 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d
   yaw+=clamp(delta(yaw,Math.atan2(dx,-dz)),-.054,.054)
   if(p.stance!==next.posture&&!p.slide&&p.ground&&!p.want!==!next.posture)press|=next.posture===2||p.stance===2?K.prone:K.low
-  if(p.ground&&(next.y>p.y+.275||d>1.88))press|=K.jump
+  if(p.ground&&next.y>p.y+.305&&Math.abs(p.x)>5)press|=K.jump
   if(p.id%3!==1||p.z>10)held|=K.run
   if(p.sprint&&p.ground&&p.cool===0&&Math.abs(p.z+7)<.32&&Math.abs(p.x)<4&&rnd()<.006)press|=K.slide
+ }
+ // Look ahead by braking distance when fighting near a ledge.
+ if(p.ground&&Math.abs(p.x)<4.65&&Math.abs(p.z)<4.6){
+  held&=~K.run
+  if(Math.abs(p.x)<3.74&&Math.abs(p.z)>2.74)dz=clamp((Math.sign(p.z)*3.68-p.z)*2.7,-1,1)
+  else if(Math.abs(p.z)<3.27&&Math.abs(p.x)<3.98)dx=Math.sign(p.x)
+ }
+ if(p.ground&&p.z>10&&Math.abs(p.x)<5.5)held&=~K.run
+ if(p.ground&&!(press&K.jump)&&(Math.abs(p.x)<5.5||p.z>10)){
+  const x=p.x+p.vx*.076+dx*.23,z=p.z+p.vz*.076+dz*.23
+  if(support(x,z,p.y+.25,.06)<p.y-1.1){
+   dx=0;dz=0;held&=~K.run
+   if(!b.seen)b.plan=0
+  }
  }
  return {...idle,press,held,yaw,pitch,x:dx*Math.cos(yaw)+dz*Math.sin(yaw),z:dx*Math.sin(yaw)-dz*Math.cos(yaw)}
 }

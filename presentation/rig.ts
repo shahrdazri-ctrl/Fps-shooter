@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {surface} from './fabric.ts'
 import {clamp,ray} from '../physics/world.ts'
 import {aim,eye,smooth,type Player} from '../sim/controller.ts'
-import {guns} from '../sim/tuning.ts'
+import {guns,scopeCurve} from '../sim/tuning.ts'
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const alloy=0x414953,edge=0x677079,brass=0xc78c4d,poly=0x1d222a,wrap=0x30353d,skin=0x985438
 function material(color:number,metal=.22,roughness=.53,cloth=false){
@@ -14,9 +14,9 @@ const metal=material(alloy,.54,.36),silver=material(edge,.51,.41),bronze=materia
 export function mesh(root:T.Object3D,g:T.BufferGeometry,m:T.Material,x:number,y:number,z:number){
  const object=new T.Mesh(g,m);object.position.set(x,y,z);root.add(object);return object
 }
-export const shape=(p:T.Object3D,m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number,r=.005)=>mesh(p,r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d),m,x,y,z)
+export const shape=(p:T.Object3D,m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number,r=.005)=>mesh(p,r&&Math.min(w,h,d)>.006?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m,x,y,z)
 export function bulb(p:T.Object3D,m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number){
- const b=mesh(p,new T.SphereGeometry(1,14,10),m,x,y,z)
+ const b=mesh(p,new T.SphereGeometry(1,10,7),m,x,y,z)
  b.scale.set(w,h,d);return b
 }
 function tube(root:T.Object3D,m:T.Material,x:number,y:number,z:number,r:number,h:number,r2=r,n=16){
@@ -34,7 +34,7 @@ export function batch(group:T.Group){
  }
  for(const [m,gs] of batches)mesh(group,mergeGeometries(gs),m,0,0,0)
 }
-const lensMaterial=new T.MeshBasicMaterial({color:0x294f54})
+const lensMaterial=new T.MeshStandardMaterial({color:0x294953,roughness:.19,metalness:.42})
 function weapon(i:number){
  const root=new T.Group(),slide=new T.Group(),mag=new T.Group(),trigger=new T.Group(),muzzle=new T.Group()
  const rifle=i===1,handgun=i===2
@@ -91,7 +91,7 @@ function weapon(i:number){
   shape(slide,silver,0,.004,-.052,.079,.021,.083)
   shape(slide,metal,.055,.002,-.021,.05,.012,.013)
   bulb(slide,dark,.084,.003,-.021,.013,.014,.014)
-  shape(root,dark,0,.077,-.013,.064,.027,.115)
+  shape(root,dark,0,.073,-.013,.062,.019,.115)
   if(rifle){
    for(const z of [-.143,.006]){
     shape(root,dark,0,.085,z,.053,.068,.031)
@@ -116,7 +116,7 @@ function weapon(i:number){
     const a=j*Math.PI/7
     shape(root,body,.034*Math.cos(a),h+.034*Math.sin(a),-.007,.01,.016,.052,.002).rotation.z=a
    }
-   shape(root,bronze,0,h-.004,-.373,.004,.021,.006,.001)
+   shape(root,bronze,0,h-.009,-.373,.004,.018,.006,.001)
    for(const f of [-1,1])shape(root,metal,.019*f,h-.015,-.373,.006,.04,.01,.002)
   }
  }
@@ -219,6 +219,18 @@ export class ViewRig {
   w.root.rotation.set(.069*shot*free+.55*reload+.16*rush-.36*tuck-.53*swap,
    .156*free+.63*rush+.29*reload+.18*tuck,
    -.055*free-.38*rush-.41*low*free-.72*reload-.23*bolt+.035*speed*inert*Math.cos(stride),'YXZ')
+  if(scope){
+   // Back-project the rear ring and solve root translation against its animated pivot.
+   const phase=p.ads*(scopeCurve.length-1),index=Math.min(scopeCurve.length-2,Math.floor(phase))
+   const [u,vv,diam]=scopeCurve[index].map((k,j)=>k+(scopeCurve[index+1][j]-k)*(phase-index))
+   const scale=2*Math.tan(this.camera.fov*Math.PI/360)
+   const z=.135/(diam*scale)
+   const ring=v(0,w.h,.119).applyQuaternion(w.root.quaternion)
+   const reach=clamp(1.778/this.camera.aspect,.67,1.06)
+   w.root.position.set((u-.5)*this.camera.aspect*z*scale*reach-ring.x+this.lag.x*inert-.068*reload-.032*rush,
+    (.5-vv)*z*scale-ring.y+.063*reload+.012*Math.sin(2*stride)*speed*inert-.069*rush-.053*low*free-.35*(swap+mantle)-.064*tuck,
+    -z-ring.z+.052*shot+.04*rush+.066*tuck-.016*reload)
+  }
   w.mag.position.y=-.039-away*.29;w.mag.position.x=-away*.057
   w.mag.rotation.z=.27*away
   w.slide.position.z=.04*Math.exp(-p.age*47)+.092*bolt
@@ -237,13 +249,13 @@ export class ViewRig {
    palm.quaternion.copy(w.root.quaternion)
    palm.rotateX(left&&i!==2?-1.11*(1-mag)-.12:.05);palm.rotateZ(left?.53*(1-mag):.09)
    if(left&&mantle)palm.position.lerp(v(-.21,-.15,-.51),mantle)
-   const wrist=v(.023*s,-.052,.075).applyQuaternion(palm.quaternion).add(palm.position)
+   const wrist=v(.023*s,-.052,.054).applyQuaternion(palm.quaternion).add(palm.position)
    const shoulder=v(.21*s,-.223,.124),pole=v(.67*s,-1,.25),dir=wrist.clone().sub(shoulder)
    const l=dir.length();dir.normalize();pole.addScaledVector(dir,-pole.dot(dir)).normalize()
    const elbow=shoulder.clone().lerp(wrist,.52).addScaledVector(pole,Math.sqrt(Math.max(.009,.38**2-l*l/4)))
    const d=wrist.clone().sub(elbow)
    m.position.copy(elbow);m.scale.y=d.length();m.quaternion.setFromUnitVectors(up,d.normalize())
-   bones[1].rotation.z=s*(.084+.12*mag);bones[2].rotation.x=-.18+.22*reload
+   bones[1].rotation.z=s*(.023+.024*mag);bones[2].rotation.x=-.045+.06*reload
   }
  }
 }
