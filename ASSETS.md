@@ -4,7 +4,7 @@ The application uses generated art, animation and sound made for this project. N
 
 | Material | Authoring and reproduction |
 | --- | --- |
-| Apartment geometry, collision, trim, furniture, city and lighting fixtures | Project geometry in `map/measurements.ts`, `presentation/world.ts` and `presentation/interior.ts`. Constructed at startup. |
+| Apartment geometry, collision, trim, furniture, city and lighting fixtures | Project geometry in `map/measurements.ts`, `presentation/world.ts`, `presentation/interior.ts`, `presentation/streets.ts`, `presentation/foliage.ts` and the imported room modules. Constructed at startup. |
 | Surface patterns and material shaders | Project Canvas 2D patterns and WebGL shader code under `presentation/`. Generated locally. |
 | Weapons, arms, third-person characters and animations | Project modeling, skinning and pose code in `presentation/rig.ts` and `presentation/actors.ts`. No animation downloads. |
 | Audio, effects, HUD and interface | Project Web Audio synthesis, geometry and canvas drawing. Fonts resolve from the browser's system fonts. |

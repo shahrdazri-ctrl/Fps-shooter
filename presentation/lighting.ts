@@ -21,6 +21,14 @@ export function irradiance(x:number,y:number,z:number,result:T.Color){
  return result
 }
 export function incident(x:number,y:number,z:number,n:T.Vector3){
+ if(z>14||Math.abs(x)>25||z>10&&y< -1){
+  const depth=Math.max(.13,Math.min(1,1+y/15))
+  const f=Math.max(0,-.695*n.x+.613*n.y+.376*n.z)
+  return new T.Color(.895+1.93*f,.818+1.552*f,.772+1.126*f).multiplyScalar(depth*(.901+n.y*.124+n.z*.131+n.x*.078))
+ }
+ if(y<-.31&&Math.abs(x)<5.7&&Math.abs(z)<5.1){
+  return new T.Color(.62,.71,.87).multiplyScalar(.026+.501*Math.exp(.364*y))
+ }
  const outside=(Math.abs(x)<5&&Math.abs(z)<4.6)||z>10||x>=23||x<=-23
  // Closed circulation spaces receive less side fill than the window bays.
  const passage=x> -16.56&&x< -10.56&&z<4.57&&z> -4.8

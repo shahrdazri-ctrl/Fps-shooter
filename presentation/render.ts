@@ -1,3 +1,4 @@
+import {daylightSky} from "./sky.ts"
 import {Practicals} from "./practicals.ts"
 import {ContactPass} from './contact.ts'
 import {detailed} from './reflection.ts'
@@ -43,7 +44,7 @@ export class Render{
  constructor(){
   this.scene.background=new T.Color(0xfbe9c9)
   this.scene.fog=new T.FogExp2(0xffe4c5,.022)
-  this.scene.add(this.world.scene,this.fill,this.fx.root,this.bulbs)
+  this.scene.add(this.world.scene,this.fill,this.fx.root,this.bulbs,daylightSky())
   const sun=new T.DirectionalLight(0xffefde,1.6)
   sun.position.set(-3,7,4);this.scene.add(sun)
   this.renderer.autoClear=false;this.renderer.info.autoReset=false

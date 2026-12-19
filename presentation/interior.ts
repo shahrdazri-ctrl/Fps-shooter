@@ -1,3 +1,4 @@
+import {streets} from "./streets.ts"
 import {watchRoom,personalEffects} from './watch.ts'
 import {entrance,galley} from './entrance.ts'
 import {runners} from '../map/footing.ts'
@@ -5,7 +6,7 @@ import type {Scenery} from './world.ts'
 import {generator} from './fabric.ts'
 import {lamps} from '../map/lights.ts'
 import {CROSS,H,supper,galleyShift,worktop,portals,WEST_STAGE,WEST_DECK,westLips} from '../map/measurements.ts'
-const light=0xffda8d,gold=0xd6a153,ivory=0xf3dfbc,walnut=0x603522,black=0x292725
+const gold=0xd6a153,ivory=0xf3dfbc,walnut=0x603522,black=0x292725
 export function decorate(world:Scenery){
  const {box,ball,rod}=world,rnd=generator(10411)
  const plant=(x:number,y:number,z:number,s=1)=>{
@@ -432,16 +433,16 @@ export function decorate(world:Scenery){
  plant(21.891,0,11.293,1.11)
  plant(-8.621,0,11.851,.879)
  plant(-18.195,0,11.824,1.04)
+ streets(world)
  exterior(world)
 }
 function exterior({box,rod,ball}:Scenery){
- const rnd=generator(932)
  for(const s of [-1,1]){
   // Courtyard faces continue past the lethal plane.
   for(let k=0;k<5;k++){
    const y=-1.91-k*3.411
-   box(5.251*s,y,0,.5,3.412,9.2,0xb7836d,'plaster')
-   box(0,y,s*4.855,10,3.412,.5,0xc4866c,'plaster')
+   box(5.251*s,y,0,.5,3.412,9.57,0xb7836d,'plaster')
+   box(0,y,s*4.855,10.394,3.412,.5,0xc4866c,'plaster')
    box(4.896*s,y-1.292,0,.246,.17,9.179,0xdac6a2)
    for(let j=-1;j<=1;j++){
     box(4.98*s,y,j*2.975,.124,1.832,1.306,0x363639)
@@ -449,20 +450,6 @@ function exterior({box,rod,ball}:Scenery){
     box(j*3.238,y-.859,s*4.519,1.553,.154,.201,ivory)
    }
   }
-  for(const t of [-1,1]){
-   box(3.281*t,1.743,4.481*s,1.398,2.081,.106,0x4f7165,'wood')
-   for(let j=0;j<12;j++)box(3.281*t,.798+j*.173,4.403*s,1.324,.084,.047,0x7b9887)
-   box(4.711*s,1.982,t*1.697,.206,.338,.205,0xf9d891,'lit')
-   for(const k of [-1,1])box(4.711*s,1.982+k*.192,t*1.697,.299,.059,.27,black)
-  }
-  for(let k=0;k<27;k++){
-   const x=(s>0?18.051:-7.765)+rnd()*.8
-   ball(x,.314+rnd()*.6,12.191,.13,.23,.11,k%4?0x6e8b37:0xb76069)
-  }
-  box(s>0?18.452:-7.348,.149,12.137,1.047,.349,.228,0x995336)
-  for(let j=0;j<10;j++)box(s<0?-8.44:15.91,.119+j*.069,10.925,.706,.027,.023,0x454c49)
-  box(s>0?21.54:-8.54,2.384,10.308,.306,.531,.185,light,'lit')
-  rod(s>0?21.54:-8.54,2.678,10.308,.218,.129,black,0,0,.36)
   for(let i=0;i<3;i++)rod(CROSS+s*1.131,-6,10.652+i*.611,.041,11.819,0x62564a)
  }
  // The west jump changes level twice. Two enamel troughs on
@@ -494,25 +481,12 @@ function exterior({box,rod,ball}:Scenery){
    for(const x of [-1.138,1.138])ball(WEST_STAGE+x,WEST_DECK+.023,10.31+.26*k,.023,.014,.023,0x3e3b3e)
   }
  }
- for(let j=0;j<10;j++)box(-4.064+j*.371,.926,10.202,.054,1.873,.055,0xb4865a,'wood')
- for(const y of [.271,.926,1.794])box(-2.391,y,10.262,3.719,.081,.066,0xb4865a,'wood')
  // Pink outer render conceals the apartment wallpaper on the shaft side.
  for(const s of [-1,1]){
-  box(0,1.833,4.445*s,10.024,3.452,.103,0xd09284,'plaster')
+  box(0,1.833,4.445*s,10.024,3.452,.103,0xe5826c,'stucco')
   box(0,3.522,4.294*s,10.154,.137,.359,0xffdfb2)
   box(0,3.224,4.325*s,10.082,.104,.147,0xe3cfa1)
   for(let j=-16;j<=16;j++)box(j*.293,3.334,4.316*s,.139,.158,.207,ivory)
  }
  box(0,-17.5,0,22,.3,16,0x26282b)
- box(0,-13.5,16,130,.23,61,0x5a5450)
- for(let j=-4;j<=4;j++){
-  const x=7.793*j,y=rnd()*4.8-.781,z=24.2+rnd()*2.69
-  box(x,y-9,z,7.715,18,6,[0xc69e76,0xd9b68c,0xdda481,0xe0cea8][(j+8)%4],'plaster')
-  for(const s of [-1,1])box(x,y+.632,z+1.487*s,7.84,.27,3.649,0x99432b,'roof',0,.499*s)
-  for(let k=0;k<5;k++)for(let m=-1;m<=1;m++){
-   box(x+m*2.18,y-1.957-k*3.27,z-3.043,1.148,1.813,.124,0x4e5a5d)
-   box(x+m*2.18,y-2.857-k*3.27,z-3.165,1.37,.144,.323,ivory)
-  }
-  box(x-2.046,y+1.623,z,.764,2.304,.787,0xa17658)
- }
 }

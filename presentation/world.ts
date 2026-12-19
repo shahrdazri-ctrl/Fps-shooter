@@ -1,3 +1,4 @@
+import {foliage,canopy} from "./foliage.ts"
 import {members,frames,archRise} from '../map/frames.ts'
 import * as T from 'three'
 import {charts,WIDTH,HEIGHT,BOUNCE_HEIGHT,BOUNCE_WIDTH,bounceCharts} from '../map/atlas.ts'
@@ -24,6 +25,15 @@ export class Scenery{
    const edge=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(w,h,d)),new T.LineBasicMaterial({color:0x4cfaff}))
    edge.position.set(x,y,z);this.debug.add(edge)
    if(kind==='wall'){
+    // Keep the existing direct and indirect chart for the outer face.
+    // Finish render is offset enough to cover the interior trims.
+    const court=Math.abs(x)===5&&b.id.includes('court'),street=z===10
+    if(court||street){
+     this.current=b
+     if(court)this.box(x-Math.sign(x)*.146,y,z,.029,h,d,0xdd836b,'stucco')
+     else this.box(x,y,z+.143,w,h,.028,0xe3886a,'stucco')
+     this.current=undefined
+    }
     const side=w===.2||w===.33||d!==.2&&w<d,span=side?d:w
     const plain=b.id.startsWith('Wbath')||b.id.startsWith('duct')||b.id.startsWith('darkroom')||b.id.startsWith('Ebed')||b.id.startsWith('bed ')
     if(y-h/2<.05&&h>.5&&!plain){
@@ -88,7 +98,8 @@ export class Scenery{
    const g=new T.BufferGeometry()
    for(const [key,a,len] of [['position',b.pos,3],['normal',b.norm,3],['uv',b.uv,2],['color',b.color,3],['bounce',b.bounce,3],['atlasUv',b.coords,2],['returnUv',b.bi,2]] as const)g.setAttribute(key,new T.Float32BufferAttribute(a,len))
    g.setIndex(b.index)
-   const mat=new T.MeshBasicMaterial({vertexColors:true,map:['plain','lit'].includes(name)?null:surface(name)})
+   const mat=new T.MeshBasicMaterial({vertexColors:true,map:['plain','lit','leaves'].includes(name)?null:surface(name)})
+   if(name==='leaves')mat.side=T.DoubleSide
    shade(mat,name)
    const obj=new T.Mesh(g,mat)
    obj.name=key;this.scene.add(obj)
@@ -105,12 +116,13 @@ export class Scenery{
   for(const item of this.scene.children){
    if(!item.name.includes(':'))continue
    const room=item.name.split(':')[1]
-   item.visible=room==='exterior'||!canSee||canSee.has(room)
+   item.visible=room==='exterior'||!canSee||canSee.has(room==='street'?'bal':room)
   }
  }
  add(g:T.BufferGeometry,x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat:string,ry=0,rx=0,rz=0,slope=0){
-  const region=this.decor&&cell(x,z,Math.max(w,d)*.55+.045)
-  const key=mat+(region?':'+region:z>14||y< -1?':exterior':'')
+  const backdrop=z>14||Math.abs(x)>26||y< -1&&z>7
+  const region=this.decor&&!backdrop&&cell(x,z,Math.max(w,d)*.55+.045)
+  const key=mat+(backdrop?':street':region?':'+region:y< -1?':exterior':'')
   const faces=this.current&&charts.get(this.current)
   const b=this.batches.get(key)??{bi:[],coords:[],pos:[],norm:[],uv:[],color:[],bounce:[],index:[]}
   this.batches.set(key,b)
@@ -124,12 +136,12 @@ export class Scenery{
    n.set(n.x/w,n.y/h,n.z/d).normalize().applyQuaternion(rot)
    n.z-=n.y*slope;n.normalize()
    b.pos.push(p.x,p.y,p.z);b.norm.push(n.x,n.y,n.z)
-   const unique=['art','still','folio','runner','rug','bathmat','travel','flowers'].includes(mat)
+   const unique=['art','still','folio','runner','rug','bathmat','travel','flowers','louver'].includes(mat)
    const repeat=mat==='parquet'?2.56:mat==='wood'?2.5:mat==='cloth'?.76:2.2
    if(unique)b.uv.push(uv.getX(i),uv.getY(i))
-   else if(mat==='checks'){
+   else if(mat==='checks'||mat==='cotto'){
     // V0 65–77. Squares 0.301 m on a 45 degree bias, six per texture.
-    const span=.301*6*Math.SQRT2
+    const span=(mat==='cotto'?.434*4:.301*6)*Math.SQRT2
     b.uv.push((p.x+p.z)/span,(p.x-p.z)/span)
    }else if(Math.abs(n.y)>.65)b.uv.push(p.x/repeat,p.z/repeat)
    else b.uv.push((Math.abs(n.z)>.58?p.x:p.z)/repeat,p.y/repeat)
@@ -141,17 +153,22 @@ export class Scenery{
    }else{b.coords.push(-1,-1);b.bi.push(-1,-1)}
    const direct=face?.x?base.clone():incident(p.x,p.y,p.z,n).multiply(base)
    irradiance(p.x+n.x*.4,p.y+n.y*.36,p.z+n.z*.4,a).multiply(base).multiplyScalar(.85)
+   if(backdrop||p.y<-.31&&Math.abs(p.x)<5.7&&Math.abs(p.z)<5.1)a.multiplyScalar(.09)
    if(mat==='lit'){direct.copy(base).multiplyScalar(1.85);a.setRGB(0,0,0)}
-   const ao=p.y<.04&&p.y>-.3&&n.y<.4?.59:1
+   const ao=mat==='leaves'?.6+.631*(p.y-y)/h+.197*Math.sin(i*4.95):p.y<.04&&p.y>-.3&&n.y<.4?.59:1
    b.color.push(direct.r*ao,direct.g*ao,direct.b*ao);b.bounce.push(a.r*ao,a.g*ao,a.b*ao)
   }
   for(const j of g.index!.array)b.index.push(start+j)
   g.dispose()
  }
  box=(x:number,y:number,z:number,w:number,h:number,d:number,color:number,mat='plain',ry=0,rx=0,rz=0,slope=0)=>{
-  const seg=(v:number)=>v<1.4||y< -1||z>14?1:Math.ceil(v/(this.decor?1.17:.86))
+  const seg=(v:number)=>v<1.4||y< -1||z>14||Math.abs(x)>26?1:Math.ceil(v/(this.decor?1.17:.86))
   this.add(new T.BoxGeometry(1,1,1,seg(w),seg(h),seg(d)),x,y,z,w,h,d,color,mat,ry,rx,rz,slope)
  }
  rod=(x:number,y:number,z:number,r:number,h:number,col=brass,rx=0,rz=0,ratio=1,mat='plain')=>this.add(new T.CylinderGeometry(ratio,1,1,10),x,y,z,r,h,r,col,mat,0,rx,rz)
- ball=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat='plain',ry=0,rx=0,rz=0)=>this.add(new T.SphereGeometry(.5,7,5),x,y,z,w,h,d,col,mat,ry,rx,rz)
+ ball=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat='plain',ry=0,rx=0,rz=0)=>{
+  const leaf=['ivy','petal','leaves'].includes(mat)
+  const g=leaf?foliage(mat):mat==='canopy'?canopy():new T.SphereGeometry(.5,7,5)
+  this.add(g,x,y,z,w,h,d,col,leaf?'leaves':mat,ry,rx,rz)
+ }
 }

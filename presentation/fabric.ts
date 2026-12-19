@@ -59,11 +59,53 @@ export function surface(name:string){
     c.restore()
    }
   }
+ }else if(name==='canopy'){
+  rect(0,0,n,n,'#818666')
+  for(let j=0;j<9500;j++){
+   const x=r()*512,y=r()*512
+   c.save();c.translate(x,y);c.rotate((r()-.5)*2.3)
+   c.fillStyle=gray(101+r()*154);c.beginPath();c.ellipse(0,0,r()*5+2,r()*10+3,0,0,6.29);c.fill();c.restore()
+  }
+ }else if(name==='stucco'){
+  rect(0,0,n,n,'#fff8f0')
+  for(let j=0;j<650;j++){
+   const x=r()*n,y=r()*n,s=r()**5*9+1
+   for(let i=0;i<5;i++){
+    rect(x+r()*s,y+r()*s,s*.4,r()*s*.4,'#4e302218')
+   }
+  }
+  for(let j=0;j<18;j++){
+   let x=r()*n,y=r()*n
+   c.strokeStyle='#66483c30';c.lineWidth=.5
+   c.beginPath();c.moveTo(x,y)
+   for(let k=0;k<8;k++){x+=r()*6-2;y+=r()*6-1;c.lineTo(x,y)}
+   c.stroke()
+  }
+ }else if(name==='cotto'){
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+   const x=i*128,y=j*128
+   rect(x,y,128,128,'#e2d9c6')
+   rect(x+1,y+1,126,126,'#70412a')
+   rect(x+2,y+2,124,124,gray(207+r()*46))
+   rect(x+2,y+2,124,1.8,'#fff7e9')
+   for(let k=0;k<48;k++)rect(x+2+r()*119,y+2+r()*119,r()*5,r()*2,'#a8663543')
+  }
+ }else if(name==='louver'){
+  rect(0,0,n,n,'#4c5153')
+  for(let i=0;i<2;i++){
+   const x=i*256
+   rect(x+6,7,244,498,'#dee6dd')
+   for(let j=0;j<24;j++){
+    rect(x+19,19+20*j,218,19,'#494a32')
+    rect(x+19,19+20*j,218,15,'#ece6d1')
+    rect(x+19,19+20*j,218,4,'#fffef9')
+   }
+  }
  }else if(name==='roof'){
-  for(let i=0;i<16;i++)for(let j=0;j<8;j++){
-   const g=c.createLinearGradient(i*32,0,i*32+32,0)
-   g.addColorStop(0,'#6e5547');g.addColorStop(.38,'#fff1dc');g.addColorStop(1,'#725647')
-   c.fillStyle=g;c.fillRect(i*32,j*64,32,64);rect(i*32,j*64,32,3,'#351900a2')
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+   const g=c.createLinearGradient(i*64,0,i*64+64,0)
+   g.addColorStop(0,'#553d35');g.addColorStop(.31,gray(211+r()*44));g.addColorStop(.58,'#dccdc0');g.addColorStop(.86,'#806152');g.addColorStop(1,'#543827')
+   c.fillStyle=g;c.fillRect(i*64,j*64,64,64);rect(i*64,j*64,64,4,'#351900a2');rect(i*64+10,j*64+4,28,2,'#ffd9b64e')
   }
  }else if(name==='rug'||name==='runner'){
   kilim(c,r,name==='runner')
@@ -164,7 +206,7 @@ export function surface(name:string){
 const reliefMaps=new Map<string,T.DataTexture>()
 const roughness:Record<string,number>={
  plain:.73,lit:1,wood:.52,parquet:.433,roof:.79,cloth:.94,tile:.35,
- checks:.282,travertine:.336,porcelain:.242,iron:.312,anodized:.35,
+ cotto:.251,checks:.282,travertine:.336,porcelain:.242,iron:.312,anodized:.35,
  enamel:.329,subway:.411,rug:.965,runner:.948,plaster:.834,mirror:.134,
  brass:.232,velvet:.89,glass:.16,wallpaper:.734
 }
@@ -176,7 +218,7 @@ export function relief(name:string){
  const image=source?.image as HTMLCanvasElement|undefined
  const size=image?.width??1
  const rgb=image?.getContext('2d')?.getImageData(0,0,size,size).data
- const slope=name==='checks'||name==='tile'||name==='subway'?.51:name==='parquet'?.368:name==='wood'?.292:name==='roof'?.77:name==='cloth'?.98:.164
+ const slope=name==='checks'||name==='cotto'||name==='tile'||name==='subway'?.51:name==='parquet'?.368:name==='wood'?.292:name==='roof'?.77:name==='cloth'?.98:.164
  const q=size*size,data=new Uint8Array(q*4),rnd=generator(125604)
  const base=finish(name),paper=base>.7,grain=name==='parquet'||name==='wood'
  const height=(x:number,y:number)=>{

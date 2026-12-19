@@ -62,16 +62,13 @@ Whall-59,wall,-7.99,2.97,4.6,1.42,1.16,0.2,0,plaster,9caca1,127,1,0
 Whall-60,wall,-6.14,1.775,4.6,2.28,3.55,0.2,0,plaster,9caca1,127,1,0
 Woutside-61,wall,-21.92,1.775,10,2.16,3.55,0.2,0,plaster,e9d9ba,127,1,0
 Woutside-62,wall,-19.62,3.115,10,2.44,0.87,0.2,0,plaster,e9d9ba,127,1,0
-Woutside-63,wall,-17.0675,1.775,10,2.665,3.55,0.2,0,plaster,e9d9ba,127,1,0
-Woutside-64,wall,-15.01,0.405,10,1.45,0.81,0.2,0,plaster,e9d9ba,127,1,0
-Woutside-65,wall,-15.01,3.115,10,1.45,0.87,0.2,0,plaster,e9d9ba,127,1,0
-Woutside-66,wall,-12.775,1.775,10,3.02,3.55,0.2,0,plaster,e9d9ba,127,1,0
-Woutside-67,wall,-10.54,0.405,10,1.45,0.81,0.2,0,plaster,e9d9ba,127,1,0
-Woutside-68,wall,-10.54,3.115,10,1.45,0.87,0.2,0,plaster,e9d9ba,127,1,0
-Woutside-69,wall,-8.47,1.775,10,2.69,3.55,0.2,0,plaster,e9d9ba,127,1,0
-Woutside-70,wall,-5.85,3.115,10,2.55,0.87,0.2,0,plaster,e9d9ba,127,1,0
-Woutside-71,wall,-3.9375,1.775,10,1.275,3.55,0.2,0,plaster,e9d9ba,127,1,0
-Wterrace,floor,-19.7,-0.16,11.15,6.6,0.23,2.3,0,tile,e6b899,127,1,0
+Woutside-63,wall,-16.29175,1.775,10,4.2165,3.55,0.2,0,plaster,e9d9ba,127,1,0
+Woutside-64,wall,-13.314,0.405,10,1.739,0.81,0.2,0,plaster,e9d9ba,127,1,0
+Woutside-65,wall,-13.314,3.115,10,1.739,0.87,0.2,0,plaster,e9d9ba,127,1,0
+Woutside-66,wall,-9.78475,1.775,10,5.3195,3.55,0.2,0,plaster,e9d9ba,127,1,0
+Woutside-67,wall,-5.85,3.115,10,2.55,0.87,0.2,0,plaster,e9d9ba,127,1,0
+Woutside-68,wall,-3.9375,1.775,10,1.275,3.55,0.2,0,plaster,e9d9ba,127,1,0
+Wterrace,floor,-19.7,-0.16,11.15,6.6,0.23,2.3,0,cotto,bc5f41,127,1,0
 Wterrace rail,rail,-19.7,0.5,12.25,6.6,1,0.08,0,iron,302a29,29,1,0
 Wterrace rail0,bar,-23,0.49,12.25,0.026,0.96,0.026,0,iron,302a29,98,1,0
 Wterrace rail1,bar,-22.82,0.49,12.25,0.026,0.96,0.026,0,iron,302a29,98,1,0
@@ -141,7 +138,7 @@ Wterrace end10,bar,-22.94,0.49,11.84,0.026,0.96,0.026,0,iron,302a29,98,1,0
 Wterrace end11,bar,-22.94,0.49,12.02,0.026,0.96,0.026,0,iron,302a29,98,1,0
 Wterrace end12,bar,-22.94,0.49,12.2,0.026,0.96,0.026,0,iron,302a29,98,1,0
 Wterrace endtop,bar,-22.94,1,11.15,0.065,0.07,2.22,0,iron,392e25,98,1,0
-Wbalcony,floor,-1.15,-0.16,11.15,15.9,0.23,2.3,0,tile,e6b395,127,1,0
+Wbalcony,floor,-1.15,-0.16,11.15,15.9,0.23,2.3,0,cotto,bc5f41,127,1,0
 Wbalustrade,rail,-1.15,0.5,12.25,15.9,1,0.08,0,iron,302a29,29,1,0
 Wbalustrade0,bar,-9.1,0.49,12.25,0.026,0.96,0.026,0,iron,302a29,98,1,0
 Wbalustrade1,bar,-8.92,0.49,12.25,0.026,0.96,0.026,0,iron,302a29,98,1,0
@@ -301,83 +298,80 @@ Eceiling,ceiling,10.7,3.66,0,11.4,0.22,20,0,plaster,978573,127,1,0
 Ewatch ceiling,ceiling,19.7,3.66,2.7,6.6,0.22,14.6,0,plaster,cbac8d,127,1,0
 Ekitchen ceiling,ceiling,19.7,3.66,-7.3,6.6,0.22,5.4,0,plaster,e6d6bf,127,1,0
 Ebed ceiling,ceiling,0.85,3.66,7.3,8.3,0.22,5.4,0,plaster,d7bfa0,127,1,0
-Eouter-302,wall,23,1.775,-3.225,0.2,3.55,2.75,0,damask,919779,127,1,0
-Eouter-303,wall,23,0.32,-0.66,0.2,0.64,2.38,0,damask,919779,127,1,0
-Eouter-304,wall,23,3.195,-0.66,0.2,0.71,2.38,0,damask,919779,127,1,0
-Eouter-305,wall,23,1.775,1.8225,0.2,3.55,2.585,0,damask,919779,127,1,0
-Eouter-306,wall,23,0.295,3.91,0.2,0.59,1.59,0,damask,919779,127,1,0
-Eouter-307,wall,23,3.19,3.91,0.2,0.72,1.59,0,damask,919779,127,1,0
-Eouter-308,wall,23,1.775,5.1275,0.2,3.55,0.845,0,damask,919779,127,1,0
-Eouter-309,wall,23,0.295,6.46,0.2,0.59,1.82,0,damask,919779,127,1,0
-Eouter-310,wall,23,3.19,6.46,0.2,0.72,1.82,0,damask,919779,127,1,0
-Eouter-311,wall,23,1.775,8.685,0.2,3.55,2.63,0,damask,919779,127,1,0
-Ekitchen side-312,wall,23,1.775,-7.3,0.2,3.55,5.4,0,plaster,e9d9ba,127,1,0
-Ekitchen arch-313,wall,16.075,1.775,-4.6,4.15,3.55,0.2,0,damask,919779,127,1,0
-Ekitchen arch-314,wall,19.842,3.15,-4.6,3.384,0.8,0.2,0,damask,919779,127,1,0
-Ekitchen arch-315,wall,22.267,1.775,-4.6,1.466,3.55,0.2,0,damask,919779,127,1,0
-Eservice-316,wall,14,1.775,-9.4825,0.2,3.55,1.035,0,plaster,919779,127,1,0
-Eservice-317,wall,14,3.25,-7.22,0.2,0.6,3.49,0,plaster,919779,127,1,0
-Eservice-318,wall,14,1.775,-5.0375,0.2,3.55,0.875,0,plaster,919779,127,1,0
-Eentry-319,wall,8.13,1.775,-4.6,6.26,3.55,0.2,0,plaster,937266,127,1,0
-Eentry-320,wall,12.3,3.07,-4.6,2.08,0.96,0.2,0,plaster,937266,127,1,0
-Eentry-321,wall,13.67,1.775,-4.6,0.66,3.55,0.2,0,plaster,937266,127,1,0
-Epass-322,wall,5,1.775,-9.04,0.2,3.55,1.92,0,plaster,e9d9ba,127,1,0
-Epass-323,wall,5,3.09,-7.02,0.2,0.92,2.12,0,plaster,e9d9ba,127,1,0
-Epass-324,wall,5,1.775,-5.28,0.2,3.55,1.36,0,plaster,e9d9ba,127,1,0
-bed party wall-325,wall,-3.3,1.775,4.7325,0.32,3.55,0.265,0,stripe,e0c7a2,127,1,0
-bed party wall-326,wall,-3.3,0.52,5.14,0.32,1.04,0.55,0,stripe,e0c7a2,127,1,0
-bed party wall-327,wall,-3.3,2.53,5.14,0.32,2.04,0.55,0,stripe,e0c7a2,127,1,0
-bed party wall-328,wall,-3.3,1.775,7.7075,0.32,3.55,4.585,0,stripe,e0c7a2,127,1,0
-bed atrium-329,wall,-0.175,1.775,4.6,9.65,3.55,0.2,0,stripe,e0c7a2,127,1,0
-Ebedroom-330,wall,4.65,1.775,5.075,0.2,3.55,0.95,0,stripe,e0c7a2,127,1,0
-Ebedroom-331,wall,4.65,2.37,6.22,0.2,2.36,1.34,0,stripe,e0c7a2,127,1,0
-Ebedroom-332,wall,4.65,1.775,7.4925,0.2,3.55,1.205,0,stripe,e0c7a2,127,1,0
-Ebedroom-333,wall,4.65,2.995,8.8,0.2,1.11,1.41,0,stripe,e0c7a2,127,1,0
-Ebedroom-334,wall,4.65,1.775,9.7525,0.2,3.55,0.495,0,stripe,e0c7a2,127,1,0
-Ebed outside-335,wall,-2.9925,1.775,10,0.615,3.55,0.2,0,stripe,e0c7a2,127,1,0
-Ebed outside-336,wall,-1.98,0.5,10,1.41,1,0.2,0,stripe,e0c7a2,127,1,0
-Ebed outside-337,wall,-1.98,3.05,10,1.41,1,0.2,0,stripe,e0c7a2,127,1,0
-Ebed outside-338,wall,-0.3035,1.775,10,1.943,3.55,0.2,0,stripe,e0c7a2,127,1,0
-Ebed outside-339,wall,1.933,3.125,10,2.53,0.85,0.2,0,stripe,e0c7a2,127,1,0
-Ebed outside-340,wall,3.924,1.775,10,1.452,3.55,0.2,0,stripe,e0c7a2,127,1,0
-Ehall outside-341,wall,5.7325,1.775,10,2.165,3.55,0.2,0,plaster,e3a68b,127,1,0
-Ehall outside-342,wall,7.52,0.5,10,1.41,1,0.2,0,plaster,e3a68b,127,1,0
-Ehall outside-343,wall,7.52,3.05,10,1.41,1,0.2,0,plaster,e3a68b,127,1,0
-Ehall outside-344,wall,10.21,1.775,10,3.97,3.55,0.2,0,plaster,e3a68b,127,1,0
-Ehall outside-345,wall,12.9,0.5,10,1.41,1,0.2,0,plaster,e3a68b,127,1,0
-Ehall outside-346,wall,12.9,3.05,10,1.41,1,0.2,0,plaster,e3a68b,127,1,0
-Ehall outside-347,wall,15.0025,1.775,10,2.795,3.55,0.2,0,plaster,e3a68b,127,1,0
-Esalon outside-348,wall,17.415,1.775,10,2.03,3.55,0.2,0,damask,919779,127,1,0
-Esalon outside-349,wall,19.67,3.125,10,2.48,0.85,0.2,0,damask,919779,127,1,0
-Esalon outside-350,wall,21.955,1.775,10,2.09,3.55,0.2,0,damask,919779,127,1,0
-darkroom north-351,wall,6.5475,1.775,-1.43,3.095,3.55,0.2,0,stripe,cdac94,127,1,0
-darkroom north-352,wall,8.45,1.245,-1.43,0.71,2.49,0.2,0,stripe,cdac94,127,1,0
-darkroom north-353,wall,8.45,3.27,-1.43,0.71,0.56,0.2,0,stripe,cdac94,127,1,0
-darkroom north-354,wall,9.7275,1.775,-1.43,1.845,3.55,0.2,0,stripe,cdac94,127,1,0
-darkroom east-355,wall,10.65,1.775,0.1225,0.2,3.55,3.105,0,stripe,cdac94,127,1,0
-darkroom east-356,wall,10.65,3.04,2.59,0.2,1.02,1.83,0,stripe,cdac94,127,1,0
-darkroom east-357,wall,10.65,1.775,4.0525,0.2,3.55,1.095,0,stripe,cdac94,127,1,0
-darkroom south-358,wall,7.825,1.775,4.6,0.91,3.55,0.2,0,stripe,cdac94,127,1,0
-darkroom south-359,wall,9.14,3,4.6,1.72,1.1,0.2,0,stripe,cdac94,127,1,0
-darkroom south-360,wall,10.325,1.775,4.6,0.65,3.55,0.2,0,stripe,cdac94,127,1,0
-darkroom crawl-361,wall,5.29,1.775,4.6,1.28,3.55,0.2,0,stripe,cdac94,127,1,0
-darkroom crawl-362,wall,6.6,2.37,4.6,1.34,2.36,0.2,0,stripe,cdac94,127,1,0
-darkroom crawl-363,wall,7.32,1.775,4.6,0.1,3.55,0.2,0,stripe,cdac94,127,1,0
-duct return-364,wall,7.37,1.775,5.795,0.2,3.55,2.39,0,plaster,e9d9ba,127,1,0
-duct back-365,wall,6.01,1.775,6.99,2.72,3.55,0.2,0,plaster,e9d9ba,127,1,0
+Eouter-299,wall,23,1.775,-3.225,0.2,3.55,2.75,0,damask,919779,127,1,0
+Eouter-300,wall,23,0.32,-0.66,0.2,0.64,2.38,0,damask,919779,127,1,0
+Eouter-301,wall,23,3.195,-0.66,0.2,0.71,2.38,0,damask,919779,127,1,0
+Eouter-302,wall,23,1.775,1.8225,0.2,3.55,2.585,0,damask,919779,127,1,0
+Eouter-303,wall,23,0.295,3.91,0.2,0.59,1.59,0,damask,919779,127,1,0
+Eouter-304,wall,23,3.19,3.91,0.2,0.72,1.59,0,damask,919779,127,1,0
+Eouter-305,wall,23,1.775,5.1275,0.2,3.55,0.845,0,damask,919779,127,1,0
+Eouter-306,wall,23,0.295,6.46,0.2,0.59,1.82,0,damask,919779,127,1,0
+Eouter-307,wall,23,3.19,6.46,0.2,0.72,1.82,0,damask,919779,127,1,0
+Eouter-308,wall,23,1.775,8.685,0.2,3.55,2.63,0,damask,919779,127,1,0
+Ekitchen side-309,wall,23,1.775,-7.3,0.2,3.55,5.4,0,plaster,e9d9ba,127,1,0
+Ekitchen arch-310,wall,16.075,1.775,-4.6,4.15,3.55,0.2,0,damask,919779,127,1,0
+Ekitchen arch-311,wall,19.842,3.15,-4.6,3.384,0.8,0.2,0,damask,919779,127,1,0
+Ekitchen arch-312,wall,22.267,1.775,-4.6,1.466,3.55,0.2,0,damask,919779,127,1,0
+Eservice-313,wall,14,1.775,-9.4825,0.2,3.55,1.035,0,plaster,919779,127,1,0
+Eservice-314,wall,14,3.25,-7.22,0.2,0.6,3.49,0,plaster,919779,127,1,0
+Eservice-315,wall,14,1.775,-5.0375,0.2,3.55,0.875,0,plaster,919779,127,1,0
+Eentry-316,wall,8.13,1.775,-4.6,6.26,3.55,0.2,0,plaster,937266,127,1,0
+Eentry-317,wall,12.3,3.07,-4.6,2.08,0.96,0.2,0,plaster,937266,127,1,0
+Eentry-318,wall,13.67,1.775,-4.6,0.66,3.55,0.2,0,plaster,937266,127,1,0
+Epass-319,wall,5,1.775,-9.04,0.2,3.55,1.92,0,plaster,e9d9ba,127,1,0
+Epass-320,wall,5,3.09,-7.02,0.2,0.92,2.12,0,plaster,e9d9ba,127,1,0
+Epass-321,wall,5,1.775,-5.28,0.2,3.55,1.36,0,plaster,e9d9ba,127,1,0
+bed party wall-322,wall,-3.3,1.775,4.7325,0.32,3.55,0.265,0,stripe,e0c7a2,127,1,0
+bed party wall-323,wall,-3.3,0.52,5.14,0.32,1.04,0.55,0,stripe,e0c7a2,127,1,0
+bed party wall-324,wall,-3.3,2.53,5.14,0.32,2.04,0.55,0,stripe,e0c7a2,127,1,0
+bed party wall-325,wall,-3.3,1.775,7.7075,0.32,3.55,4.585,0,stripe,e0c7a2,127,1,0
+bed atrium-326,wall,-0.175,1.775,4.6,9.65,3.55,0.2,0,stripe,e0c7a2,127,1,0
+Ebedroom-327,wall,4.65,1.775,5.075,0.2,3.55,0.95,0,stripe,e0c7a2,127,1,0
+Ebedroom-328,wall,4.65,2.37,6.22,0.2,2.36,1.34,0,stripe,e0c7a2,127,1,0
+Ebedroom-329,wall,4.65,1.775,7.4925,0.2,3.55,1.205,0,stripe,e0c7a2,127,1,0
+Ebedroom-330,wall,4.65,2.995,8.8,0.2,1.11,1.41,0,stripe,e0c7a2,127,1,0
+Ebedroom-331,wall,4.65,1.775,9.7525,0.2,3.55,0.495,0,stripe,e0c7a2,127,1,0
+Ebed outside-332,wall,-1.316,1.775,10,3.968,3.55,0.2,0,stripe,e0c7a2,127,1,0
+Ebed outside-333,wall,1.933,3.125,10,2.53,0.85,0.2,0,stripe,e0c7a2,127,1,0
+Ebed outside-334,wall,3.924,1.775,10,1.452,3.55,0.2,0,stripe,e0c7a2,127,1,0
+Ehall outside-335,wall,5.7325,1.775,10,2.165,3.55,0.2,0,plaster,e3a68b,127,1,0
+Ehall outside-336,wall,7.52,0.5,10,1.41,1,0.2,0,plaster,e3a68b,127,1,0
+Ehall outside-337,wall,7.52,3.05,10,1.41,1,0.2,0,plaster,e3a68b,127,1,0
+Ehall outside-338,wall,10.21,1.775,10,3.97,3.55,0.2,0,plaster,e3a68b,127,1,0
+Ehall outside-339,wall,12.9,0.5,10,1.41,1,0.2,0,plaster,e3a68b,127,1,0
+Ehall outside-340,wall,12.9,3.05,10,1.41,1,0.2,0,plaster,e3a68b,127,1,0
+Ehall outside-341,wall,15.0025,1.775,10,2.795,3.55,0.2,0,plaster,e3a68b,127,1,0
+Esalon outside-342,wall,17.415,1.775,10,2.03,3.55,0.2,0,damask,919779,127,1,0
+Esalon outside-343,wall,19.67,3.125,10,2.48,0.85,0.2,0,damask,919779,127,1,0
+Esalon outside-344,wall,21.955,1.775,10,2.09,3.55,0.2,0,damask,919779,127,1,0
+darkroom north-345,wall,6.5475,1.775,-1.43,3.095,3.55,0.2,0,stripe,cdac94,127,1,0
+darkroom north-346,wall,8.45,1.245,-1.43,0.71,2.49,0.2,0,stripe,cdac94,127,1,0
+darkroom north-347,wall,8.45,3.27,-1.43,0.71,0.56,0.2,0,stripe,cdac94,127,1,0
+darkroom north-348,wall,9.7275,1.775,-1.43,1.845,3.55,0.2,0,stripe,cdac94,127,1,0
+darkroom east-349,wall,10.65,1.775,0.1225,0.2,3.55,3.105,0,stripe,cdac94,127,1,0
+darkroom east-350,wall,10.65,3.04,2.59,0.2,1.02,1.83,0,stripe,cdac94,127,1,0
+darkroom east-351,wall,10.65,1.775,4.0525,0.2,3.55,1.095,0,stripe,cdac94,127,1,0
+darkroom south-352,wall,7.825,1.775,4.6,0.91,3.55,0.2,0,stripe,cdac94,127,1,0
+darkroom south-353,wall,9.14,3,4.6,1.72,1.1,0.2,0,stripe,cdac94,127,1,0
+darkroom south-354,wall,10.325,1.775,4.6,0.65,3.55,0.2,0,stripe,cdac94,127,1,0
+darkroom crawl-355,wall,5.29,1.775,4.6,1.28,3.55,0.2,0,stripe,cdac94,127,1,0
+darkroom crawl-356,wall,6.6,2.37,4.6,1.34,2.36,0.2,0,stripe,cdac94,127,1,0
+darkroom crawl-357,wall,7.32,1.775,4.6,0.1,3.55,0.2,0,stripe,cdac94,127,1,0
+duct return-358,wall,7.37,1.775,5.795,0.2,3.55,2.39,0,plaster,e9d9ba,127,1,0
+duct back-359,wall,6.01,1.775,6.99,2.72,3.55,0.2,0,plaster,e9d9ba,127,1,0
 duct inside corner,wall,5.29,1.775,5.125,1.28,3.55,0.85,0,plaster,90877c,127,1,0
 duct drop,ceiling,6.01,2.37,5.795,2.52,2.36,2.19,0,plaster,817970,127,1,0
-breach-368,wall,16.4,1.775,-3.955,0.33,3.55,1.29,0,damask,919779,127,1,0
-breach-369,wall,16.4,3.04,-2.52,0.33,1.02,1.58,0,damask,919779,127,1,0
-breach-370,wall,16.4,1.775,-0.0125,0.33,3.55,3.435,0,damask,919779,127,1,0
-breach-371,wall,16.4,3.005,2.8,0.33,1.09,2.19,0,damask,919779,127,1,0
-breach-372,wall,16.4,1.775,5.6775,0.33,3.55,3.565,0,damask,919779,127,1,0
-breach-373,wall,16.4,3.04,8.58,0.33,1.02,2.24,0,damask,919779,127,1,0
-breach-374,wall,16.4,1.775,9.85,0.33,3.55,0.3,0,damask,919779,127,1,0
-hall return-375,wall,7.7225,1.775,7.05,0.705,3.55,0.2,0,plaster,af816b,127,1,0
-hall return-376,wall,9.14,3.07,7.05,2.13,0.96,0.2,0,plaster,af816b,127,1,0
-hall return-377,wall,13.3025,1.775,7.05,6.195,3.55,0.2,0,plaster,af816b,127,1,0
-Ebalcony,floor,18.1,-0.16,11.15,9.8,0.23,2.3,0,tile,e6c19c,127,1,0
+breach-362,wall,16.4,1.775,-3.955,0.33,3.55,1.29,0,damask,919779,127,1,0
+breach-363,wall,16.4,3.04,-2.52,0.33,1.02,1.58,0,damask,919779,127,1,0
+breach-364,wall,16.4,1.775,-0.0125,0.33,3.55,3.435,0,damask,919779,127,1,0
+breach-365,wall,16.4,3.005,2.8,0.33,1.09,2.19,0,damask,919779,127,1,0
+breach-366,wall,16.4,1.775,5.6775,0.33,3.55,3.565,0,damask,919779,127,1,0
+breach-367,wall,16.4,3.04,8.58,0.33,1.02,2.24,0,damask,919779,127,1,0
+breach-368,wall,16.4,1.775,9.85,0.33,3.55,0.3,0,damask,919779,127,1,0
+hall return-369,wall,7.7225,1.775,7.05,0.705,3.55,0.2,0,plaster,af816b,127,1,0
+hall return-370,wall,9.14,3.07,7.05,2.13,0.96,0.2,0,plaster,af816b,127,1,0
+hall return-371,wall,13.3025,1.775,7.05,6.195,3.55,0.2,0,plaster,af816b,127,1,0
+Ebalcony,floor,18.1,-0.16,11.15,9.8,0.23,2.3,0,cotto,bc5f41,127,1,0
 Ebalustrade,rail,18.1,0.5,12.25,9.8,1,0.08,0,iron,302a29,29,1,0
 Ebalustrade0,bar,13.2,0.49,12.25,0.026,0.96,0.026,0,iron,302a29,98,1,0
 Ebalustrade1,bar,13.38,0.49,12.25,0.026,0.96,0.026,0,iron,302a29,98,1,0
@@ -460,13 +454,10 @@ Eworktop return,cover,10.11,0.46,0.614,0.826,0.92,2.27,0,wood,68432d,127,1,0
 table in hall,cover,12.55,0.41,9.54,2.17,0.82,0.629,0,wood,68432d,127,1,0
 Ecoat rack,cover,9.78,1.265,-5.15,2.12,2.53,0.794,0,wood,68432d,127,1,0
 Ebench,cover,7.24,0.37,-9.52,2.15,0.74,0.61,0,wood,68432d,127,1,0
-Wcourt-461,wall,-5,1.775,-4.075,0.2,3.55,1.05,0,plaster,e3a68b,127,1,0
-Wcourt-462,wall,-5,0.45,-2.86,0.2,0.9,1.38,0,plaster,e3a68b,127,1,0
-Wcourt-463,wall,-5,3.075,-2.86,0.2,0.95,1.38,0,plaster,e3a68b,127,1,0
-Wcourt-464,wall,-5,1.775,-1.4875,0.2,3.55,1.365,0,plaster,e3a68b,127,1,0
-Wcourt-465,wall,-5,3.115,0,0.2,0.87,1.61,0,plaster,e3a68b,127,1,0
-Wcourt-466,wall,-5,1.775,2.7025,0.2,3.55,3.795,0,plaster,e3a68b,127,1,0
-Wcourt balcony,floor,-4.12,-0.16,0,1.85,0.23,5,0,tile,e9d9ba,127,1,0
+Wcourt-455,wall,-5,1.775,-2.7025,0.2,3.55,3.795,0,plaster,e3a68b,127,1,0
+Wcourt-456,wall,-5,3.115,0,0.2,0.87,1.61,0,plaster,e3a68b,127,1,0
+Wcourt-457,wall,-5,1.775,2.7025,0.2,3.55,3.795,0,plaster,e3a68b,127,1,0
+Wcourt balcony,floor,-4.12,-0.16,0,1.85,0.23,5,0,cotto,bc5f41,127,1,0
 Wcourt railing,rail,-3.23,0.5,0,0.08,1,5,0,iron,302a29,29,1,0
 Wcourt railing0,bar,-3.23,0.49,-2.5,0.026,0.96,0.026,0,iron,302a29,98,1,0
 Wcourt railing1,bar,-3.23,0.49,-2.32,0.026,0.96,0.026,0,iron,302a29,98,1,0
@@ -526,13 +517,13 @@ Wupper,cover,-18.242,2.228,-10.448,6.826,1.236,0.516,0,wood,f2e7d7,127,1,0
 Wfridge,cover,-22.15,1.11,-10.161,1.12,2.22,1.02,0,iron,eee5c9,127,1,0
 Wcounter,cover,-14.2,0.495,-8.713,0.76,0.99,2.306,0,wood,e4d3aa,127,1,0
 Wbase,cover,-22.48,0.45,-6.34,0.79,0.9,3,0,wood,e9d9ba,127,1,0
-Ecourt-527,wall,5,1.775,-4.075,0.2,3.55,1.05,0,plaster,e3a68b,127,1,0
-Ecourt-528,wall,5,0.45,-2.86,0.2,0.9,1.38,0,plaster,e3a68b,127,1,0
-Ecourt-529,wall,5,3.075,-2.86,0.2,0.95,1.38,0,plaster,e3a68b,127,1,0
-Ecourt-530,wall,5,1.775,-1.68,0.2,3.55,0.98,0,plaster,e3a68b,127,1,0
-Ecourt-531,wall,5,3.115,0,0.2,0.87,2.38,0,plaster,e3a68b,127,1,0
-Ecourt-532,wall,5,1.775,2.895,0.2,3.55,3.41,0,plaster,e3a68b,127,1,0
-Ecourt balcony,floor,4.12,-0.16,0,1.85,0.23,5,0,tile,e9d9ba,127,1,0
+Ecourt-518,wall,5,1.775,-4.075,0.2,3.55,1.05,0,plaster,e3a68b,127,1,0
+Ecourt-519,wall,5,0.45,-2.86,0.2,0.9,1.38,0,plaster,e3a68b,127,1,0
+Ecourt-520,wall,5,3.075,-2.86,0.2,0.95,1.38,0,plaster,e3a68b,127,1,0
+Ecourt-521,wall,5,1.775,-1.68,0.2,3.55,0.98,0,plaster,e3a68b,127,1,0
+Ecourt-522,wall,5,3.115,0,0.2,0.87,2.38,0,plaster,e3a68b,127,1,0
+Ecourt-523,wall,5,1.775,2.895,0.2,3.55,3.41,0,plaster,e3a68b,127,1,0
+Ecourt balcony,floor,4.12,-0.16,0,1.85,0.23,5,0,cotto,bc5f41,127,1,0
 Ecourt railing,rail,3.23,0.5,0,0.08,1,5,0,iron,302a29,29,1,0
 Ecourt railing0,bar,3.23,0.49,-2.5,0.026,0.96,0.026,0,iron,302a29,98,1,0
 Ecourt railing1,bar,3.23,0.49,-2.32,0.026,0.96,0.026,0,iron,302a29,98,1,0
@@ -592,32 +583,32 @@ Eupper,cover,18.24,2.228,-9.637,6.83,1.236,0.516,0,wood,a69779,127,1,0
 Efridge,cover,22.15,1.11,-9.35,1.12,2.22,1.02,0,iron,eee5c9,127,1,0
 Ecounter,cover,16,0.495,-5.52,3.12,0.99,0.83,0,wood,91816b,127,1,0
 Ebase,cover,22.48,0.45,-6.34,0.79,0.9,3,0,wood,e9d9ba,127,1,0
-Ebath-593,wall,1.79,1.775,-8.45,1.48,3.55,0.2,0,plaster,e9d9ba,127,1,0
-Ebath-594,wall,3.2,2.945,-8.45,1.34,1.21,0.2,0,plaster,e9d9ba,127,1,0
-Ebath-595,wall,4.41,1.775,-8.45,1.08,3.55,0.2,0,plaster,e9d9ba,127,1,0
-Ebath side-596,wall,1.05,1.775,-9.225,0.2,3.55,1.55,0,plaster,e9d9ba,127,1,0
+Ebath-584,wall,1.79,1.775,-8.45,1.48,3.55,0.2,0,plaster,e9d9ba,127,1,0
+Ebath-585,wall,3.2,2.945,-8.45,1.34,1.21,0.2,0,plaster,e9d9ba,127,1,0
+Ebath-586,wall,4.41,1.775,-8.45,1.08,3.55,0.2,0,plaster,e9d9ba,127,1,0
+Ebath side-587,wall,1.05,1.775,-9.225,0.2,3.55,1.55,0,plaster,e9d9ba,127,1,0
 Ebasin,cover,4.44,0.43,-9.34,0.81,0.86,1.03,0,tile,eeebe2,127,1,0
 EWC,cover,1.7,0.23,-9.55,0.61,0.46,0.62,0,tile,e9d9ba,127,1,0
-north-599,wall,-18.5,1.775,-10.811,9,3.55,0.2,0,plaster,e9d9ba,127,1,0
-entry north-600,wall,-13.54325,1.775,-10,0.9135,3.55,0.2,0,plaster,89b875,127,1,0
-entry north-601,wall,-12.35,3.02,-10,1.473,1.06,0.2,0,plaster,89b875,127,1,0
-entry north-602,wall,-8.30675,1.775,-10,6.6135,3.55,0.2,0,plaster,89b875,127,1,0
-north landing-603,wall,9,1.775,-10,28,3.55,0.2,0,plaster,e9d9ba,127,1,0
+north-590,wall,-18.5,1.775,-10.811,9,3.55,0.2,0,plaster,e9d9ba,127,1,0
+entry north-591,wall,-13.54325,1.775,-10,0.9135,3.55,0.2,0,plaster,89b875,127,1,0
+entry north-592,wall,-12.35,3.02,-10,1.473,1.06,0.2,0,plaster,89b875,127,1,0
+entry north-593,wall,-8.30675,1.775,-10,6.6135,3.55,0.2,0,plaster,89b875,127,1,0
+north landing-594,wall,9,1.775,-10,28,3.55,0.2,0,plaster,e9d9ba,127,1,0
 Wbath,floor,-12.35,-0.115,-11.38,3.3,0.23,2.76,0,tile,acb1a6,127,1,0
 Wbath lid,ceiling,-12.35,3.66,-11.38,3.3,0.22,2.76,0,plaster,e9d9ba,127,1,0
-Wbath left-606,wall,-14,1.775,-11.38,0.2,3.55,2.76,0,tile,e9d9ba,127,1,0
-Wbath right-607,wall,-10.7,1.775,-11.38,0.2,3.55,2.76,0,tile,e9d9ba,127,1,0
-Wbath end-608,wall,-13.485,1.775,-12.76,1.03,3.55,0.2,0,tile,e9d9ba,127,1,0
-Wbath end-609,wall,-12.35,0.605,-12.76,1.24,1.21,0.2,0,tile,e9d9ba,127,1,0
-Wbath end-610,wall,-12.35,3.125,-12.76,1.24,0.85,0.2,0,tile,e9d9ba,127,1,0
-Wbath end-611,wall,-11.215,1.775,-12.76,1.03,3.55,0.2,0,tile,e9d9ba,127,1,0
+Wbath left-597,wall,-14,1.775,-11.38,0.2,3.55,2.76,0,tile,e9d9ba,127,1,0
+Wbath right-598,wall,-10.7,1.775,-11.38,0.2,3.55,2.76,0,tile,e9d9ba,127,1,0
+Wbath end-599,wall,-13.485,1.775,-12.76,1.03,3.55,0.2,0,tile,e9d9ba,127,1,0
+Wbath end-600,wall,-12.35,0.605,-12.76,1.24,1.21,0.2,0,tile,e9d9ba,127,1,0
+Wbath end-601,wall,-12.35,3.125,-12.76,1.24,0.85,0.2,0,tile,e9d9ba,127,1,0
+Wbath end-602,wall,-11.215,1.775,-12.76,1.03,3.55,0.2,0,tile,e9d9ba,127,1,0
 Wbasin,cover,-11.193,0.442,-10.857,0.76,0.884,1.364,0,wood,44261e,127,1,0
 WWC,cover,-11.384,0.208,-12.183,0.619,0.416,0.778,0,porcelain,e9dad2,127,1,0
 WWC cistern,cover,-11.384,0.4275,-12.482,0.604,0.855,0.224,0,porcelain,e9d9ba,127,1,0
 Wwash shelf,cover,-12.352,0.4465,-12.475,0.817,0.893,0.35,0,wood,997352,127,1,0
 Wwash leaf,cover,-13.128,1.217,-10.784,0.072,2.434,1.393,0,enamel,b49c78,127,1,0
 landing bench,cover,-3.236,0.535,-9.38,2.969,1.07,0.954,0,cloth,806046,127,1,0
-landing atrium-618,wall,0,1.775,-4.6,10,3.55,0.2,0,plaster,62988b,127,1,0
+landing atrium-609,wall,0,1.775,-4.6,10,3.55,0.2,0,plaster,62988b,127,1,0
 landing,floor,0,-0.115,-7.3,10,0.23,5.4,0,tile,e1c89d,127,1,0
 landing lid,ceiling,0,3.66,-7.3,10,0.22,5.4,0,plaster,e9d9ba,127,1,0
 step0,cover,0,0.0775,-8.32,1.92,0.155,0.26,0,tile,a18e77,127,1,0
@@ -659,15 +650,12 @@ drawers,cover,5.85,0.69,-2.87,0.83,1.38,2.08,0,iron,67685e,127,1,0
 Wpicture window,window,-23,1.785,-0.6,0.045,2.05,2.64,0,glass,cae9ff,127,1,0
 Wshade,window,-23,1.81,4.65,0.045,2.1,1.34,0,glass,cae9ff,127,1,0
 Wshade2,window,-23,1.81,7.35,0.045,2.1,1.34,0,glass,cae9ff,127,1,0
-window one,shutter,-15.01,1.745,10,1.45,1.87,0.045,0,wood,282327,127,1,0
-window two,shutter,-10.54,1.745,10,1.45,1.87,0.045,0,wood,282327,127,1,0
+window one,shutter,-13.314,1.745,10,1.739,1.87,0.045,0,wood,282327,127,1,0
 Epicture window,window,23,1.74,-0.66,0.045,2.2,2.38,0,glass,cae9ff,127,1,0
 Eshade,window,23,1.71,3.91,0.045,2.24,1.59,0,glass,cae9ff,127,1,0
 Eshade2,window,23,1.71,6.46,0.045,2.24,1.82,0,glass,cae9ff,127,1,0
-Ebed light,shutter,-1.98,1.775,10,1.41,1.55,0.045,0,wood,282327,127,1,0
 hall blind,shutter,7.52,1.775,10,1.41,1.55,0.045,0,wood,282327,127,1,0
 hall blind 2,shutter,12.9,1.775,10,1.41,1.55,0.045,0,wood,282327,127,1,0
-Wlight,shutter,-5,1.75,-2.86,0.045,1.7,1.38,0,wood,282327,127,1,0
 Elight,shutter,5,1.75,-2.86,0.045,1.7,1.38,0,wood,282327,127,1,0
 Wbasin light,window,-12.35,1.955,-12.76,1.24,1.49,0.045,0,glass,cae9ff,127,1,0
 Wterrace leaf -1 0,leaf,-20.803261,1.34,9.887251,0.137479,2.68,0.289498,0,wood,e9d9ba,29,1,0
@@ -984,14 +972,10 @@ Whall head,trim,-7.99,2.45,4.6,1.68,0.13,0.298,0,wood,e9d9ba,127,1,0
 Wterrace jamb -1,trim,-20.888,1.34,10,0.111,2.68,0.298,0,wood,e9d9ba,127,1,0
 Wterrace jamb 1,trim,-18.352,1.34,10,0.111,2.68,0.298,0,wood,e9d9ba,127,1,0
 Wterrace head,trim,-19.62,2.74,10,2.7,0.13,0.298,0,wood,e9d9ba,127,1,0
-window one jamb -1,trim,-15.783,1.745,10,0.111,1.87,0.298,0,wood,e9d9ba,127,1,0
-window one jamb 1,trim,-14.237,1.745,10,0.111,1.87,0.298,0,wood,e9d9ba,127,1,0
-window one head,trim,-15.01,2.74,10,1.71,0.13,0.298,0,wood,e9d9ba,127,1,0
-window one sill,trim,-15.01,0.783,10,1.62,0.054,0.328,0,wood,e9d9ba,127,1,0
-window two jamb -1,trim,-11.313,1.745,10,0.111,1.87,0.298,0,wood,e9d9ba,127,1,0
-window two jamb 1,trim,-9.767,1.745,10,0.111,1.87,0.298,0,wood,e9d9ba,127,1,0
-window two head,trim,-10.54,2.74,10,1.71,0.13,0.298,0,wood,e9d9ba,127,1,0
-window two sill,trim,-10.54,0.783,10,1.62,0.054,0.328,0,wood,e9d9ba,127,1,0
+window one jamb -1,trim,-14.2315,1.745,10,0.111,1.87,0.298,0,wood,e9d9ba,127,1,0
+window one jamb 1,trim,-12.3965,1.745,10,0.111,1.87,0.298,0,wood,e9d9ba,127,1,0
+window one head,trim,-13.314,2.74,10,1.999,0.13,0.298,0,wood,e9d9ba,127,1,0
+window one sill,trim,-13.314,0.783,10,1.909,0.054,0.328,0,wood,e9d9ba,127,1,0
 Wgarden jamb -1,trim,-7.173,1.34,10,0.111,2.68,0.298,0,wood,e9d9ba,127,1,0
 Wgarden jamb 1,trim,-4.527,1.34,10,0.111,2.68,0.298,0,wood,e9d9ba,127,1,0
 Wgarden head,trim,-5.85,2.74,10,2.81,0.13,0.298,0,wood,e9d9ba,127,1,0
@@ -1083,10 +1067,6 @@ east crawl head,trim,4.65,1.25,6.22,0.38,0.042,1.6,0,iron,514439,127,1,0
 Esleep jamb -1,trim,4.65,1.22,8.047,0.298,2.44,0.111,0,wood,e9d9ba,127,1,0
 Esleep jamb 1,trim,4.65,1.22,9.553,0.298,2.44,0.111,0,wood,e9d9ba,127,1,0
 Esleep head,trim,4.65,2.5,8.8,0.298,0.13,1.67,0,wood,e9d9ba,127,1,0
-Ebed light jamb -1,trim,-2.733,1.775,10,0.111,1.55,0.298,0,wood,e9d9ba,127,1,0
-Ebed light jamb 1,trim,-1.227,1.775,10,0.111,1.55,0.298,0,wood,e9d9ba,127,1,0
-Ebed light head,trim,-1.98,2.61,10,1.67,0.13,0.298,0,wood,e9d9ba,127,1,0
-Ebed light sill,trim,-1.98,0.973,10,1.58,0.054,0.328,0,wood,e9d9ba,127,1,0
 Egarden jamb -1,trim,0.62,1.35,10,0.111,2.7,0.298,0,wood,e9d9ba,127,1,0
 Egarden jamb 1,trim,3.246,1.35,10,0.111,2.7,0.298,0,wood,e9d9ba,127,1,0
 Egarden head,trim,1.933,2.76,10,2.79,0.13,0.298,0,wood,e9d9ba,127,1,0
@@ -1123,10 +1103,6 @@ hearth door head,trim,16.4,2.59,8.58,0.298,0.13,2.5,0,wood,e9d9ba,127,1,0
 Ehall return jamb -1,trim,8.027,1.295,7.05,0.111,2.59,0.298,0,wood,e9d9ba,127,1,0
 Ehall return jamb 1,trim,10.253,1.295,7.05,0.111,2.59,0.298,0,wood,e9d9ba,127,1,0
 Ehall return head,trim,9.14,2.65,7.05,2.39,0.13,0.298,0,wood,e9d9ba,127,1,0
-Wlight jamb -1,trim,-5,1.75,-3.598,0.298,1.7,0.111,0,wood,e9d9ba,127,1,0
-Wlight jamb 1,trim,-5,1.75,-2.122,0.298,1.7,0.111,0,wood,e9d9ba,127,1,0
-Wlight head,trim,-5,2.66,-2.86,0.298,0.13,1.64,0,wood,e9d9ba,127,1,0
-Wlight sill,trim,-5,0.873,-2.86,0.328,0.054,1.55,0,wood,e9d9ba,127,1,0
 Wcourt doors jamb -1,trim,-5,1.34,-0.853,0.298,2.68,0.111,0,wood,e9d9ba,127,1,0
 Wcourt doors jamb 1,trim,-5,1.34,0.853,0.298,2.68,0.111,0,wood,e9d9ba,127,1,0
 Wcourt doors head,trim,-5,2.74,0,0.298,0.13,1.87,0,wood,e9d9ba,127,1,0

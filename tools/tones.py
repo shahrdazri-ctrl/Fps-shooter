@@ -38,6 +38,20 @@ if '--watch' in sys.argv:
      ('floor light',137,286,184,302),('wall at floor',112,146,145,178)]),
     ('53',root/'v4ref6420.png','V4-6420',[
      ('duct',399,111,495,170),('floor low',154,321,205,348),('left wall',80,26,135,65)])]
+if '--court' in sys.argv:
+    cases=[
+    ('54',root/'v5ref598.png','V5-598',[
+     ('wall',119,100,207,192),('plant',264,255,304,287),('tile',308,321,372,346),
+     ('street',525,153,592,175),('rail',489,199,565,228)]),
+    ('55',root/'reference2/2772.png','V2-2772',[
+     ('sky',104,16,183,61),('opposite',99,158,133,206),('planter',269,212,310,225),
+     ('siding',349,130,384,188),('shutter',438,65,537,122)]),
+    ('56',root/'reference2/5408.png','V2-5408',[
+     ('door',274,142,306,189),('north wall',489,131,603,211),('shutter',403,135,424,179),
+     ('wall left',198,128,227,176),('lantern wall',346,126,375,170),('tile',492,228,586,256)]),
+    ('57',root/'reference1/4729.png','V1-4729',[
+     ('sunlit wall',211,30,265,61),('wall shadow',55,163,132,207),('shutter',420,127,473,173),
+     ('tiles',480,226,592,250),('shaft',485,298,585,345)])]
 def patch(image,x,y,w,h):
     return np.median(image[y:h,x:w,::-1].reshape((-1,3)),axis=0).astype(int)
 def fmt(m):return ' '.join(map(str,m))

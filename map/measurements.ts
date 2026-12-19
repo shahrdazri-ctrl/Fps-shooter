@@ -74,12 +74,12 @@ partition('Woffice','x',-10.65,-4.6,4.6,0xe2cea7,[['Woffice',1.52,1.57,2.45],['W
 partition('Wgallery','z',4.6,-16.4,-9.1,0xb98e6d,[['gallery',-14.57,2.58,2.67]])
 partition('Wbedroom','x',-9.1,4.6,10,blush,[['Wsleep',7.5,1.38,2.4]])
 partition('Whall','z',4.6,-9.1,-5,blue,[['Whall',-7.99,1.42,2.39]])
-partition('Woutside','z',10,-23,-3.3,cream,[['Wterrace',-19.62,2.44,2.68,0,'french'],['window one',-15.01,1.45,2.68,.81,'shutter'],['window two',-10.54,1.45,2.68,.81,'shutter'],['Wgarden',-5.85,2.55,2.68,0,'french']])
-deck('Wterrace',-19.7,11.15,6.6,2.3,'tile',0xe6b899,-.045)
+partition('Woutside','z',10,-23,-3.3,cream,[['Wterrace',-19.62,2.44,2.68,0,'french'],['window one',-13.314,1.739,2.68,.81,'shutter'],['Wgarden',-5.85,2.55,2.68,0,'french']])
+deck('Wterrace',-19.7,11.15,6.6,2.3,'cotto',0xbc5f41,-.045)
 rail('Wterrace rail',-19.7,12.25,6.6)
 rail('Wterrace return',-16.44,11.15,2.22,true)
 rail('Wterrace end',-22.94,11.15,2.22,true)
-deck('Wbalcony',-1.15,11.15,15.9,2.3,'tile',0xe6b395,-.045)
+deck('Wbalcony',-1.15,11.15,15.9,2.3,'cotto',0xbc5f41,-.045)
 rail('Wbalustrade',-1.15,12.25,15.9)
 rail('Wend',-9.04,11.15,2.22,true)
 cover('WAC',-8.44,10.55,.91,.88,.72,0xa7b1ac,'iron',-.045)
@@ -145,7 +145,7 @@ partition('Epass','x',5,-10,-4.6,cream,[['Elane',-7.02,2.12,2.63,0,'arch']])
 partition('bed party wall','x',-3.3,4.6,10,paper,[['bed vent',5.14,.55,1.51,1.04,'vent']],'stripe',.32)
 partition('bed atrium','z',4.6,-5,4.65,paper,[],'stripe')
 partition('Ebedroom','x',4.65,4.6,10,paper,[['Esleep',8.8,1.41,2.44],['east crawl',6.22,1.34,1.19,0,'crawl']],'stripe')
-partition('Ebed outside','z',10,-3.3,4.65,paper,[['Egarden',1.933,2.53,2.7,0,'french'],['Ebed light',-1.98,1.41,2.55,1,'shutter']],'stripe')
+partition('Ebed outside','z',10,-3.3,4.65,paper,[['Egarden',1.933,2.53,2.7,0,'french']],'stripe')
 partition('Ehall outside','z',10,4.65,16.4,pink,[['hall blind',7.52,1.41,2.55,1,'shutter'],['hall blind 2',12.9,1.41,2.55,1,'shutter']])
 partition('Esalon outside','z',10,16.4,23,green,[['watch balcony',19.67,2.48,2.7,0,'french']],'damask')
 partition('darkroom north','z',-1.43,5,10.65,rose,[['Ethrow',8.45,.71,2.99,2.49,'vent']],'stripe')
@@ -158,7 +158,7 @@ box('duct inside corner',5.29,H/2,5.125,1.28,H,.85,'plaster',0x90877c)
 box('duct drop',6.01,(H+1.19)/2,5.795,2.52,H-1.19,2.19,'plaster',0x817970,'ceiling')
 partition('breach','x',16.4,-4.6,10,green,[['equipment',-2.52,1.58,2.53],['breach',2.8,2.19,2.46,0,'broken'],['hearth door',8.58,2.24,2.53]],'damask',.33)
 partition('hall return','z',7.05,7.37,16.4,0xaf816b,[['Ehall return',9.14,2.13,2.59]])
-deck('Ebalcony',18.1,11.15,9.8,2.3,'tile',0xe6c19c,-.045)
+deck('Ebalcony',18.1,11.15,9.8,2.3,'cotto',0xbc5f41,-.045)
 rail('Ebalustrade',18.1,12.25,9.8)
 rail('Eend',22.94,11.15,2.22,true)
 cover('EAC',15.91,10.55,.91,.88,.72,0xa7b1ac,'iron',-.045)
@@ -173,8 +173,8 @@ cover('Ecoat rack',9.78,-5.15,2.12,2.53,.794)
 cover('Ebench',7.24,-9.52,2.15,.74,.61)
 for(const s of [-1,1]){
  const west=s<0,p=west?'W':'E',dx=9*s
- partition(p+'court','x',5*s,-4.6,4.6,pink,[[p+'court doors',0,west?1.61:2.38,2.68,0,west?'door':'french'],[p+'light',-2.86,1.38,2.6,.9,'shutter']])
- deck(p+'court balcony',4.12*s,0,1.85,5,'tile',cream,-.045)
+ partition(p+'court','x',5*s,-4.6,4.6,pink,[[p+'court doors',0,west?1.61:2.38,2.68,0,west?'door':'french'],...west?[]:[['Elight',-2.86,1.38,2.6,.9,'shutter'] as Hole]])
+ deck(p+'court balcony',4.12*s,0,1.85,5,'cotto',0xbc5f41,-.045)
  rail(p+'court railing',3.23*s,0,5,true)
  for(const edge of [-1,1])rail(p+'court side '+edge,4.12*s,2.5*edge,1.78)
  // Tops and uppers use the same shape for bullets, throws, movement and lighting.
@@ -291,9 +291,13 @@ export const cameras:[string,number,number,number,number,number][]=[
  ['Kitchen from breach',16.716,1.561,2.967,.61167,-.18082],
  ['Watch from breach',16.92,1.52,2.047,1.379,-.30],
  ['Watch to balcony',17.925,1.567,3.001,2.5896,-.22118],
- ['Floral return',7.625,1.403,1.859,3.106,-.373]]
+ ['Floral return',7.625,1.403,1.859,3.106,-.373],
+ ['Garden grille',-5.489,1.569,10.653,1.58136,-.22959],
+ ['Shutter crossing',-12.151,2.217,10.871,-1.49494,-.14823],
+ ['Far ledge',3.44,1.573,3.325,-1.07849,-.05507],
+ ['Near ledge',-2.734,1.456,3.315,-.58908,-.12899]]
 // V4 setting inferred from oblique approaches. Photo mode only.
 export function comparisonFov(i:number){
- const focal=i===50?407.12:i===51?342:i===52?316.58:i>=46&&i<=48||i===53?328.221:0
+ const focal=i===54?232.49:i===55?192.6:i===56?263.27:i===57?185.42:i===50?407.12:i===51?342:i===52?316.58:i>=46&&i<=48||i===53?328.221:0
  return focal?2*Math.atan(180/focal)*180/Math.PI:undefined
 }
