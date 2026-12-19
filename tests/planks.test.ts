@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {WEST_STAGE as centre} from '../map/measurements.ts'
+import {WEST_STAGE as centre,WEST_DECK} from '../map/measurements.ts'
 import {control,player} from '../sim/controller.ts'
 import {clear,support} from '../physics/world.ts'
 import {idle,K} from '../sim/tuning.ts'
@@ -11,16 +11,16 @@ test('both planter jumps with a full stop, aimed shot, then short run-up to the 
  for(const d of [-1,1])for(const runup of [18,21,24,27,30]){
   const p=Object.assign(player(0),{x:centre-4.45*d,y:-.045,z:11.294,yaw:d*Math.PI/2})
   const phases:number[]=[]
-  for(let k=0;k<428;k++){
+  for(let k=0;k<436;k++){
    const jump=k===0||k===70||k===300+runup,run=k<124||k>=300
    const was=p.ground
    control(p,{...idle,yaw:p.yaw,z:run?1:0,held:run?K.run:K.aim,press:jump?K.jump:k===230?K.fire:0})
    assert.ok(clear(p.x,p.y,p.z,p.h))
    if(!was&&p.ground)phases.push(k)
    if(k===45)assert.ok(p.mantle)
-   if(k===239)assert.ok(p.rounds[0]===34&&p.ads===1&&p.vx===0&&Math.abs(p.y-.485)<.001)
+   if(k===239)assert.ok(p.rounds[0]===34&&p.ads===1&&p.vx===0&&Math.abs(p.y-WEST_DECK)<.001)
   }
-  assert.deepEqual(phases.slice(0,2),[55,153])
+  assert.deepEqual(phases,runup===18?[55,148,385,429]:[55,148,388+runup])
   assert.ok(p.ground&&Math.abs(p.y+.045)<.001&&d*(p.x-centre)>4.8)
  }
 })
@@ -45,7 +45,7 @@ test('bots can plan the new two-way route and cross on regular input',()=>{
   for(let k=0;k<410;k++){
    m.step(new Map())
    if(p.mantle)climb=true
-   if(p.ground&&Math.abs(p.y-.485)<.001)touch=true
+   if(p.ground&&Math.abs(p.y-WEST_DECK)<.001)touch=true
    if(touch&&!b.bridge)break
   }
   assert.ok(climb&&touch&&p.life===life&&p.ground&&p.hp>0&&dir*(p.x-centre)>4.32,JSON.stringify(p))

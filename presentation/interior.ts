@@ -1,7 +1,7 @@
 import type {Scenery} from './world.ts'
 import {generator} from './fabric.ts'
 import {lamps} from '../map/lights.ts'
-import {CROSS,H,portals,WEST_STAGE,westLips} from '../map/measurements.ts'
+import {CROSS,H,portals,WEST_STAGE,WEST_DECK,westLips} from '../map/measurements.ts'
 const light=0xffda8d,gold=0xd6a153,ivory=0xf3dfbc,walnut=0x603522,black=0x292725
 export function decorate(world:Scenery){
  const {box,ball,rod}=world,rnd=generator(10411)
@@ -443,16 +443,16 @@ function exterior({box,rod,ball}:Scenery){
  for(const s of [-1,1]){
   for(const t of [-1,1]){
    const x=WEST_STAGE+s*1.52,z=10.958+t*.639
-   rod(x,-5.67,z,.038,12.26,0x5e6e81)
+   rod(x,WEST_DECK-6.155,z,.038,12.26,0x5e6e81)
    for(let k=0;k<4;k++){
-    box(x,-.07-2.417*k,10.958,.096,.103,1.534,0x3d5465,'iron')
-    box(WEST_STAGE,-.065-2.417*k,z,3.285,.097,.101,0x3a4b57,'iron')
+    box(x,WEST_DECK-.555-2.417*k,10.958,.096,.103,1.534,0x3d5465,'iron')
+    box(WEST_STAGE,WEST_DECK-.55-2.417*k,z,3.285,.097,.101,0x3a4b57,'iron')
    }
   }
-  box(WEST_STAGE+s*1.434,.496,10.958,.286,.027,1.571,0xf5bd2f,'iron')
+  box(WEST_STAGE+s*1.434,WEST_DECK+.011,10.958,.286,.027,1.571,0xf5bd2f,'iron')
   if(s<0)for(let k=0;k<6;k++){
-   box(WEST_STAGE,.495,10.31+.26*k,2.552,.025,.247,k%2?0x71615a:0x907968,'wood')
-   for(const x of [-1.138,1.138])ball(WEST_STAGE+x,.508,10.31+.26*k,.023,.014,.023,0x3e3b3e)
+   box(WEST_STAGE,WEST_DECK+.01,10.31+.26*k,2.552,.025,.247,k%2?0x71615a:0x907968,'wood')
+   for(const x of [-1.138,1.138])ball(WEST_STAGE+x,WEST_DECK+.023,10.31+.26*k,.023,.014,.023,0x3e3b3e)
   }
  }
  for(let j=0;j<10;j++)box(-4.064+j*.371,.926,10.202,.054,1.873,.055,0xb4865a,'wood')
