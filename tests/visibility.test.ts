@@ -7,8 +7,8 @@ test('portal culling preserves visible rays, excludes obstructed rooms and opens
  let seed=19
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  let samples=0,hidden=0
- for(let j=0;j<4800;j++){
-  const x=rnd()*27-13.5,z=rnd()*21-9.5,y=.45+rnd()*1.42
+ for(let j=0;j<9200;j++){
+  const x=rnd()*36-22.5,z=rnd()*21-9.5,y=.45+rnd()*1.42
   const a=rnd()*Math.PI*2,h=.8
   const mask=visible(x,z,a,h)
   if(!mask||!clear(x,0,z,y,.22))continue

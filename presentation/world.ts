@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {charts,WIDTH,HEIGHT} from '../map/atlas.ts'
-import {blocks,H,portals,type Block} from '../map/measurements.ts'
+import {blocks,H,portals,casements,type Block} from '../map/measurements.ts'
 import {surface} from './fabric.ts'
 import {incident,irradiance,shade} from './lighting.ts'
 import {cell,visible} from '../map/visibility.ts'
@@ -16,7 +16,7 @@ export class Scenery{
  constructor(){
   for(const b of blocks){
    const {x,y,z,w,h,d,color,mat,kind}=b
-   if(kind!=='rail'){
+   if(kind!=='rail'&&kind!=='leaf'){
     if(kind==='window')this.box(x,y,z,w,h,d,0xfff6da,'lit')
     else {this.current=b;this.box(x,y,z,w,h,d,color,mat,0,0,0,b.slope);this.current=undefined}
    }
@@ -25,16 +25,16 @@ export class Scenery{
    if(kind==='wall'){
     const side=w<d,span=side?d:w
     if(y-h/2<.05&&h>.5){
-     for(const [e,t,col] of [[.093,.185,ivory],[.18,.042,0xb48c56],[.23,.034,ivory],[.966,.059,ivory],[1,.019,0xa28659]]){
+     for(const [e,t,col] of [[.093,.185,ivory],[.18,.042,0xb48c56],[.23,.034,ivory],[1.19,.059,ivory],[1.226,.019,0xa28659]]){
       if(h<e+.02)continue
       this.box(x,e,z,w+(side?.05:0),t,d+(!side?.05:0),col)
      }
      if(h>1&&Math.abs(x)>4.9&&Math.abs(z)<10.1){
-      this.box(x,.53,z,w+(side?.015:0),.86,d+(side?0:.015),0xe5cca0,'wood')
+      this.box(x,.64,z,w+(side?.015:0),1.06,d+(side?0:.015),0xe5cca0,'wood')
       for(let j=0;j<Math.floor(span/.76);j++){
        const q=(j+.5-span/.76/2)*.76
        for(const a of [-.29,.29])this.box(x+(side?0:q+a),.58,z+(side?q+a:0),side?w+.04:.032,.56,side?.032:d+.04,ivory)
-       for(const a of [.31,.85])this.box(x+(side?0:q),a,z+(side?q:0),side?w+.04:.61,.031,side?.61:d+.04,ivory)
+       for(const a of [.31,1.05])this.box(x+(side?0:q),a,z+(side?q:0),side?w+.04:.61,.031,side?.61:d+.04,ivory)
       }
      }
     }
@@ -53,9 +53,11 @@ export class Scenery{
    for(const s of [-1,1]){
     trim(s*(w/2+.048),(sill+top)/2,vent?.05:.111,top-sill,thick,color)
     trim(s*(w/2+.115),(sill+top)/2,.02,top-sill,thick-.036,0x92744b)
-    if(style==='french'||style==='glass'){
-     trim(s*w*.417,(top+sill)/2,w*.17,top-sill,.082,ivory)
-     for(let k=0;k<4;k++)trim(s*w*.417,sill+(top-sill)*(k+.5)/4,w*.13,(top-sill)/4-.071,.092,0x819295)
+    if(style==='glass'||style==='shutter'){
+     trim(s*w*.46,(top+sill)/2,w*.08,top-sill,.082,ivory)
+     if(s<0)continue
+     for(let k=0;k<3;k++)trim(0,sill+(top-sill)*(k+1)/4,w,.031,.084,ivory)
+     trim(0,(top+sill)*.5,.047,top-sill,.086,ivory)
     }
    }
    trim(0,top+.06,w+.26,vent?.042:.13,thick,color)
@@ -69,6 +71,17 @@ export class Scenery{
      trim(s*(u+(w/2-u)/2),y+.035,w/2-u+.04,.088,.2,0xcdaf7c)
     }
    }
+  }
+  for(const {x,z,dx,dz,reach,top} of casements){
+   const yaw=Math.atan2(-dz,dx)
+   const bar=(t:number,y:number,w:number,h:number,d:number,col=ivory)=>{
+    this.box(x+t*dx,y,z+t*dz,w,h,d,col,'plain',yaw)
+   }
+   for(const t of [0,reach])bar(t,top/2,.089,top,.081)
+   bar(reach*.5,top*.5,.037,top,.05)
+   for(let i=0;i<=5;i++)bar(reach*.5,.072+i*(top-.133)/5,reach,i===0||i===5?.12:.046,.064)
+   bar(reach-.032,1.145,.063,.256,.159,brass)
+   this.ball(x+dx*(reach-.032),1.184,z+dz*(reach-.032),.126,.082,.131,0x65442a)
   }
   this.decor=true;decorate(this)
   for(const [key,b] of this.batches){

@@ -26,13 +26,26 @@ At 30 fps, four intervals in ten displayed frames give 720 rpm. Extending the ru
 
 The model carries fractional shot debt across consecutive shots in a burst. The first shot is immediate once ready. Trigger edges are buffered for 150 ms and semi-auto needs another press. A nonempty reload can be interrupted. Transfer is atomic at insertion. Swapping after an empty insertion preserves the requirement to chamber. Score and death notifications use separate events. The chosen 35-round capacity is a shorter gameplay magazine. V1 has more than 35 rounds earlier in the same burst.
 
+Extending the ammo check backwards shows the first decrement at 3361 (49 rounds), with 29 left at 3413. Twenty periods in 52 displayed intervals give 692.3 rpm. At 700 rpm these periods would take 51.43 such intervals, within one frame. The original setting stays.
+
+## Gallery sprint
+
+V1 38.5–39.43 s shows a full-speed approach along the gallery. The door grows from 57 pixels wide at frame 1166 to 310 at 1180. Fit a straight line to inverse height (1166, 1169, 1172, 1175–1177) and separately to inverse width (the same six frames plus 1178–1181). With focal length 189 px, the assumed 2.4 m height and 1.38 m width yield roughly 8.25 m/s and 8.27 m/s. The projected plane lies just before frame 1183 on both fits. Width and height share scale and camera errors. A 10% change in assumed door size changes inferred speed by 10%.
+
+Run `npx tsx tools/crossing.ts .cache/crossing.csv` for the [paired trial](reference/crossing.csv). Each run starts 2.25 m behind the TV arch, holds forward sprint on the ground and interpolates plane crossings between physics ticks. Frame 1156 is the estimated starting plane. The two jambs disappear near 1155 and 1182, about a frame before physical crossing. Allow 1–2 frames per endpoint. Dividing 7.30 m by 0.90 s gives 8.11 m/s. This is a calibration check on the same sequence, with a small yaw approximation near the last jamb.
+
+| Ground target | Travel | Error vs 0.90 s | Median absolute width error, 11 samples | Worst |
+| --- | --- | --- | --- | --- |
+| 6.25 m/s | 1.168 s | +29.8% | 56.9 px | 317.0 px |
+| 8.10 m/s | 0.901 s | +0.14% | 3.5 px | 27.7 px |
+
 ## Controller and loadout
 
 | Setting | Value | Basis |
 | --- | --- | --- |
 | Simulation | 120 Hz | Chosen to keep individual steps short and fractional cycles accurate. Render cadence does not select the tick size. |
 | Collider and eyes | 0.32 m radius, heights 1.80 / 1.24 / 0.70, eyes 1.62 / 1.07 / 0.52 m | Inferred human scale for standing, crouching and prone. V2 281.20 s has a give-up prompt and cannot calibrate prone. V6 361.10 s also has uncertain posture. |
-| Walking and sprint | 3.55 and 6.25 m/s, crawl 1.21 m/s, crouch 2.34 m/s | Chosen for short cross-room engagements. Rifle factor 0.93. Full aim factor 0.58. The V0 reverse thresholds still need a calibrated input match. |
+| Walking and sprint | 3.55 and 8.1 m/s, crawl 1.21 m/s, crouch 2.34 m/s | Sprint inferred above. Air target 6.25 m/s with limited acceleration preserves double jumps. Other speeds chosen for short cross-room engagements. Rifle factor 0.93. Full aim factor 0.58. The V0 reverse thresholds still need a calibrated input match. |
 | Acceleration and stopping | 29 and 36 m/s² | Chosen to allow reversal over a short kitchen approach. Velocity is capped along the input vector. |
 | Footfall travel | 1.63 m sprint, 1.27 walk, 0.79 low | Chosen distances drive both sound and stride. |
 | Slide | 8.46 m/s entry, 0.54 s, drag 1.38/s | Chosen for entry through the low passage and sideways cover changes. Eye follows an analytic damped step with rate 34/s. |

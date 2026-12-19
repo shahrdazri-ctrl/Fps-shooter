@@ -8,3 +8,4 @@ dist
 *.mp4
 *.npy
 .env*
+__pycache__/

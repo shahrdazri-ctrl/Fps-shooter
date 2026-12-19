@@ -58,3 +58,20 @@ test('a wounded bot brakes after a scaffold landing instead of sliding off it',(
   assert.ok(p.y>-.13)
  }
 })
+test('a crouched defender leaves sights and jumps to the platform from either side',()=>{
+ for(const dir of [-1,1]){
+  const m=new Match(),p=m.state.players[0]
+  for(const other of m.state.players.slice(1))Object.assign(other,{hp:0,dead:99})
+  const b=m.brains[0]
+  Object.assign(p,{x:-dir*3.52,y:-.045,z:11.23,bot:true,yaw:dir*Math.PI/2,ads:1,h:1.24,stance:1,want:1,eye:1.07})
+  const landing=nearest({x:-dir,y:-.1,z:11.5})!
+  b.route=[landing];b.plan=1.5
+  let airborne=false,landed=false
+  for(let j=0;j<150;j++){
+   m.step(new Map())
+   if(p.vy>2)airborne=true
+   if(airborne&&p.ground){landed=true;break}
+  }
+  assert.ok(landed&&Math.abs(p.x)<1.34&&p.stance===0)
+ }
+})

@@ -4,7 +4,7 @@ type Face={b:Block,side:number,w:number,h:number,x:number,y:number}
 export const charts=new Map<Block,Face[]>()
 const faces:Face[]=[]
 for(const b of blocks){
- if(['bar','window','rail'].includes(b.kind)||b.slope)continue
+ if(['bar','window','rail','leaf'].includes(b.kind)||b.slope)continue
  const set:Face[]=[]
  charts.set(b,set)
  for(let side=0;side<6;side++){

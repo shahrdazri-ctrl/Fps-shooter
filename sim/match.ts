@@ -1,12 +1,16 @@
 import {player,control,eye,aim,type Player,type Cue} from './controller.ts'
 import {dt,guns,idle,rules,type Input} from './tuning.ts'
 import {ray,clear,support,type XYZ} from '../physics/world.ts'
-import {THROW} from '../map/measurements.ts'
+import {THROW,salon} from '../map/measurements.ts'
 import {brain,buildNav,decide,dist,line,nearest,type Brain} from './nav.ts'
 export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,to?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string}
 type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
-const spawns=[[-12.97,-.02],[-10.32,-3.4],[-11.92,-8.25],[-8.85,-8.37],[-9.45,8.95],[-6.53,3.52],[-6.82,6.15],[-12.1,-6.43],[-4.12,7.22],[-11.76,11.1],[-9.75,5.37],[-6.57,-7.13],[-4.2,2.2]]
+const starts=[
+ [[salon[0],salon[2]],[-19.45,-3.4],[-20.92,-8.25],[-15.85,-8.37],[-7.48,8.95],[-18.35,.93],[-7.3,3.25],[-20.17,-6.43],[-13.78,7.19],[-6.16,11.1],[-19.41,7.15],[-6.57,-7.13],[-4.2,2.2]],
+ [[12.97,-.02],[10.32,-3.4],[11.92,-8.25],[8.85,-8.37],[9.45,8.95],[6.53,3.52],[6.82,6.15],[12.1,-6.43],[4.12,7.22],[11.76,11.1],[9.75,5.37],[6.57,-7.13],[4.2,2.2]]
+]
+const spawns=starts.flat().map(([x,z])=>({x,y:support(x,z,.15),z}))
 function sphere(o:XYZ,d:XYZ,c:XYZ,r:number){
  const x=c.x-o.x,y=c.y-o.y,z=c.z-o.z,t=x*d.x+y*d.y+z*d.z
  const det=t*t-x*x-y*y-z*z+r*r
@@ -51,14 +55,14 @@ export class Match {
  }
  spawn(p:Player){
   const s=this.state
-  const candidates=spawns.flatMap(([x,z])=>[-1,1].map(f=>({x:x*f,y:support(x*f,z,.15),z})))
+  const preferred=starts[p.team][p.id>>1]
   let best=-Infinity,winner:XYZ|undefined
-  for(const v of candidates){
+  for(const v of spawns){
    if(v.y<-.3||!clear(v.x,v.y,v.z,1.8,.35)||!nearest(v))continue
    let weight=this.rnd()*3+(v.x*(p.team?1:-1)>0?4:0)
    // The duel variant uses mirrored starts facing across the north lane.
    if(this.config.size===1&&v.x===(p.team?1:-1)*6.57&&v.z===-7.13)weight+=110
-   if(!p.life&&v.x===spawns[p.id>>1]?.[0]*(p.team?-1:1)&&v.z===spawns[p.id>>1][1])weight+=75
+   if(!p.life&&v.x===preferred?.[0]&&v.z===preferred[1])weight+=75
    for(const q of s.players)if(q.hp>0&&q!==p){
     const d=dist(q,v)
     if(d<1.3)weight-=200
@@ -71,8 +75,8 @@ export class Match {
    if(weight>best){best=weight;winner=v}
   }
   if(!winner)throw Error('No supported spawn')
-  const yaw=winner.x<0?(winner.z===-.02?1.998:1.53):-1.53
-  Object.assign(p,player(p.id),winner,{life:p.life+1,bot:p.bot,frags:p.frags,deaths:p.deaths,yaw,pitch:winner.z===-.02?-.038:0,bodyYaw:yaw,hp:this.config.hp})
+  const yaw=winner.x<0?(winner.x===salon[0]?salon[3]:1.53):-1.53
+  Object.assign(p,player(p.id),winner,{life:p.life+1,bot:p.bot,frags:p.frags,deaths:p.deaths,yaw,pitch:winner.x===salon[0]?salon[4]:0,bodyYaw:yaw,hp:this.config.hp})
   this.brains[p.id]=brain()
   this.recent.push({point:winner,time:s.tick});this.recent=this.recent.slice(-26)
  }
@@ -134,7 +138,7 @@ export class Match {
    if(p.hp<=0){if((p.dead-=dt)<=0)this.spawn(p);continue}
    const cmd=p.bot?decide(p,this.brains[p.id],s.players,s.tick,this.rnd):inputs.get(p.id)??{...idle,yaw:p.yaw,pitch:p.pitch}
    control(p,cmd,this.emit)
-   if(p.y< -3.4||Math.abs(p.x)>16||p.z>14)this.damage(p,p,999)
+   if(p.y< -3.4||p.x< -25||p.x>16||p.z>14)this.damage(p,p,999)
   }
   for(let i=s.bombs.length-1;i>=0;i--){
    const b=s.bombs[i],v=b.v,by=s.players[b.by]

@@ -12,7 +12,7 @@ function add(x:number,y:number,z:number,w:number,h:number,d:number){
  scene.push([x-w*.5,y-h*.5,z-d*.5,x+w*.5,y+h*.5,z+d*.5])
 }
 for(const b of blocks){
- if(['window','rail'].includes(b.kind))continue
+ if(['window','rail','leaf'].includes(b.kind))continue
  add(b.x,b.y,b.z,b.w,b.h,b.d)
 }
 decorate({box:(x:number,y:number,z:number,w:number,h:number,d:number,_col:number,m:string,ry:number,rx:number,rz:number)=>{

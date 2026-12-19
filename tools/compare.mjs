@@ -14,6 +14,7 @@ const cameras=await page.evaluate(async()=>{
  return a.cameras
 })
 async function take(key,cam,slot=-1,ads=0,mode='combined',hud=false,pose={}){
+ if(process.env.ONLY&&!process.env.ONLY.split(",").includes(key))return
  const result=await page.evaluate(({cam,slot,ads,mode,hud,pose})=>{
  const a=window.parallax,r=a.render,[,x,y,z,yaw,pitch]=a.cameras[cam]
  a.select(cam)

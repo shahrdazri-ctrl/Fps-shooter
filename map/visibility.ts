@@ -5,16 +5,19 @@ type Cell={id:string,x0:number,x1:number,z0:number,z1:number}
 export const cells:Cell[]=[]
 type Gate={a:string,b:string,x0:number,x1:number,z0:number,z1:number}
 const gates:Gate[]=[]
-for(const [column,x0,x1] of [['w',-14,-5],['m',-5,5],['e',5,14]] as const){
- for(const [row,z0,z1] of [['n',-10,-4.6],['c',-4.6,4.6],['s',4.6,10]] as const)
-  cells.push({id:column+row,x0,x1,z0,z1})
-}
-cells.push({id:'bal',x0:-14,x1:14,z0:10,z1:12.4})
+for(const [id,x0,x1,z0,z1] of [
+ ['bath',-14,-10.7,-12.76,-10],['wn',-23,-5,-10,-4.6],['dining',-23,-16.4,-4.6,2.41],['salon',-23,-16.4,2.41,10],
+ ['foyer',-16.4,-10.65,-4.6,4.6],['office',-10.65,-5,-4.6,4.6],
+ ['gallery',-16.4,-9.1,4.6,10],['ws',-9.1,-3.3,4.6,10],['files',-3.3,0,4.6,10],
+ ['mn',-5,5,-10,-4.6],['mc',-5,5,-4.6,4.6],['ms',0,5,4.6,10],
+ ['en',5,14,-10,-4.6],['ec',5,14,-4.6,4.6],['es',5,14,4.6,10],
+ ['bal',-23,14,10,12.4]
+] as const)cells.push({id,x0,x1,z0,z1})
 export function cell(x:number,z:number,border=0){
  return cells.find(c=>x>c.x0+border&&x<c.x1-border&&z>c.z0+border&&z<c.z1-border)?.id
 }
 for(const v of portals){
- if(v.style==='glass')continue
+ if(v.style==='glass'||v.style==='shutter')continue
  const along=v.axis==='x'
  const x=along?v.at:v.c,z=along?v.c:v.at
  const dx=along?.03:0,dz=along?0:.03

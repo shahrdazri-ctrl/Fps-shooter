@@ -104,7 +104,7 @@ export class Render{
    c.position.set(o.x,p.hp?o.y+(Math.sin(p.stride*2)*.019*bob-p.land*prefs.motion*(1-a)):p.y+.48,o.z)
    const roll=p.hp?(-p.vx*Math.cos(p.yaw)-p.vz*Math.sin(p.yaw))*.0037*(p.slide?3:1)*prefs.motion:-.6
    c.rotation.set(p.pitch+p.kick,-p.yaw-p.sway,roll,'YXZ')
-   c.fov=prefs.fov+3*p.rush-(p.slot===1?11:8)*a
+   c.fov=prefs.fov-(p.slot===1?11:8)*a
   }
   c.updateProjectionMatrix()
   c.updateMatrixWorld()

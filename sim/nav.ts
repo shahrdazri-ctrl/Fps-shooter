@@ -11,7 +11,7 @@ const graph=new Map<number,Node>()
 const code=(x:number,z:number)=>Math.round(x*2)*100+Math.round(z*2)
 export function buildNav(){
  if(graph.size)return
- for(let x=-14;x<=14;x+=.5)for(let z=-10;z<=12;z+=.5){
+ for(let x=-23;x<=14;x+=.5)for(let z=-12.5;z<=12;z+=.5){
   const y=support(x,z,1.12,.08),key=code(x,z)
   if(Math.abs(x)<3.9&&Math.abs(z)<4.6&&Math.abs(z)<3.3&&Math.abs(x)<3.76)continue
   if(y<-.51||!clear(x,y,z,.7,.347))continue
@@ -55,6 +55,7 @@ export function path(start:XYZ,target:XYZ){
 export function brain(){return {phase:0,variant:-1,leap:0,engage:0,flank:0,target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
 export type Brain=ReturnType<typeof brain>
 const beats=[[10.5,-7.5],[7.5,1.6],[8.5,9],[7.5,-3],[3.9,3.8],[2.8,-7],[8.6,11.5],[3.3,-9.12]]
+const westBeats=[[-18.5,-7.5],[-7.5,1.6],[-13.5,7.5],[-19.5,5.4],[-3.9,3.8],[-2.8,-7],[-6.5,11.5],[-12.5,-11.21]]
 export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number):Input{
  const t=tick/120,o=eye(p)
  let press=0,held=0,dx=0,dz=0
@@ -93,8 +94,8 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
  const memory=b.past>0&&t-b.past<1.65
  if(t>b.plan){
   const s=(p.team===0?1:-1)*(b.goal%2===0?1:-1)
-  const [x,z]=beats[(b.variant+Math.floor(b.goal/2))%beats.length]
-  const goal=memory?b.last:{x:x*s,y:0,z}
+  const [x,z]=(s<0?westBeats:beats)[(b.variant+Math.floor(b.goal/2))%beats.length]
+  const goal=memory?b.last:{x,y:0,z}
   if(dist(p,goal)<1.2&&!memory)b.goal++
   b.route=path(p,goal);b.plan=t+.66+rnd()*.38
   b.stuck=dist(b.origin,p)<.23&&!b.seen?b.stuck+1:0
@@ -111,7 +112,17 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   let steer=clamp(2.4*drift-.27*p.vz,-1,1)
   // Reversing direction on the middle platform needs a run-up to its edge.
   const edge=Math.abs(p.x)<2?1.26: -3.2
-  const launch=edge-dir*p.x<.69
+  // A wounded fighter can reach this node crouched or still sighted.
+  // Make room for a run-up before trying to clear the 1.94 m gap.
+  const margin=edge-dir*p.x
+  if(p.ground&&!b.leap){
+   if(p.stance&&!p.slide)press|=p.stance===2?K.prone:K.low
+   if(p.stance||p.ads>.23||margin<.2&&p.vx*dir<2.96){
+    const back=margin<.77?-dir*.8:0
+    return {...idle,press,yaw:p.yaw,pitch:0,x:back*Math.cos(p.yaw),z:back*Math.sin(p.yaw)}
+   }
+  }
+  const launch=margin<.69
   if(launch&&p.ground&&Math.abs(drift)<.31&&Math.abs(p.vz)<1.65&&p.vx*dir>2.96){
    press|=K.jump;b.leap=dir
   }

@@ -87,7 +87,7 @@ function move(p:Player,u:Input,emit:Emit){
  posture(p,p.slide||p.dive?2:p.want)
  p.sprint=run&&!p.stance&&p.ground&&!p.slide&&!p.dive&&p.age>.14
  p.rush=ease(p.rush,Number(p.sprint),p.sprint?10:18)
- const target=(p.stance===2?t.crawl:p.stance===1?2.34:(p.sprint||(!p.ground&&run))?t.run:t.walk)*(1-.42*p.ads)*(p.slot===1?.93:1)
+ const target=(p.stance===2?t.crawl:p.stance===1?2.34:p.sprint?t.run:!p.ground&&run?t.airRun:t.walk)*(1-.42*p.ads)*(p.slot===1?.93:1)
  if(p.slide){
   const drag=Math.exp(-dt*t.drag)
   p.vx=p.vx*drag+dx*dt*2;p.vz=p.vz*drag+dz*dt*2

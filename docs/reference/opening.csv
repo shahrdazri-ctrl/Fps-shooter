@@ -1,12 +1,12 @@
 landmark,v0_x,v0_y,engine_x,engine_y,reading_tolerance_px
-upper corner,94,78,93,79,6
-chair rail left,94,201,94,205,4
-arch top left,291,123,291,127,6
-arch top right,371,133,371,134,5
-arch foot left,291,239,291,223,7
-lamp shade center,142,180,140,184,4
-TV center,228,198,225,198,3
-art center,210,154,207,152,3
-chandelier center,392,20,395,25,8
+upper corner,94,78,95,81,6
+chair rail left,94,201,95,203,4
+arch top left,291,123,291,122,6
+arch top right,371,133,369,132,5
+arch foot left,291,239,291,240,7
+lamp shade center,142,180,144,181,4
+TV center,228,198,226,197,3
+art center,210,154,209,153,3
+chandelier center,392,20,392,22,8
 left door top,445,141,442,138,6
-right door top,603,116,608,109,6
+right door top,603,116,609,107,6

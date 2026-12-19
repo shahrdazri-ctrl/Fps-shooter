@@ -20,7 +20,7 @@ test('each portal exercised both ways at a valid height',()=>{
    const gap=v.style==='crawl'||v.id==='breach'||v.id.includes('study')?.53:.43
    const x=a?v.at-dir*gap:v.c,z=a?v.c:v.at-dir*.43
    const o={x,y:(v.top+v.sill)/2,z},d={x:a?dir:0,y:0,z:a?0:dir}
-   if(v.style==='glass'){assert.ok(ray(o,d,.86,SHOT));continue}
+   if(v.style==='glass'||v.style==='shutter'){assert.ok(ray(o,d,.86,SHOT));continue}
    assert.equal(ray(o,d,.86,SHOT),null,v.id+' shot')
    assert.equal(ray(o,d,.86,THROW,.055),null,v.id+' throw')
    if(v.style==='vent'){
@@ -41,12 +41,12 @@ test('each portal exercised both ways at a valid height',()=>{
 })
 test('both full kitchen sprints and reverse, stop against counter edge',()=>{
  for(const s of [-1,1]){
-  const p=start(-s*11,-7.13)
-  drive(p,s,0,440,K.run)
-  assert.ok(p.x*s>10.6,String(p.x))
-  drive(p,-s,0,510,K.run)
-  assert.ok(p.x*s< -10.25,String(p.x))
-  const q=start(s*7,-7.13)
+  const p=start(s>0?-20:11,-7.13)
+  drive(p,s,0,670,K.run)
+  assert.ok(p.x*s>(s>0?10.6:19.6),String(p.x))
+  drive(p,-s,0,695,K.run)
+  assert.ok(p.x*s< (s>0?-19.6:-10.25),String(p.x))
+  const q=start(s<0?-16:7,-7.13)
   drive(q,0,-1,160,K.run)
   assert.ok(q.z< -6.24&&q.z> -6.27)
  }
@@ -66,14 +66,16 @@ test('two roof bands stay supported across the court, central fall is fatal',()=
 })
 test('south double jump and intentional misses',()=>{
  for(const dir of [-1,1]){
+ for(const launch of [41,48,54,60]){
  const p=start(-dir*6.21,11.49)
- drive(p,dir,0,60,K.run)
- assert.ok(p.x*dir< -3.36)
+ drive(p,dir,0,launch,K.run)
+ assert.ok(p.x*dir< -3.2)
  drive(p,dir,0,78,K.run,K.jump)
  assert.ok(p.ground&&Math.abs(p.x)<1.22,JSON.stringify(p))
  drive(p,dir,0,5,K.run)
  drive(p,dir,0,82,K.run,K.jump)
  assert.ok(p.ground&&p.x*dir>3.4,JSON.stringify(p))
+ }
  const q=start(-dir*4.28,11.49);drive(q,dir,0,55);drive(q,0,0,140)
  assert.ok(q.y< -3.4)
  }
@@ -88,7 +90,7 @@ test('stairs blocked by cabinet, dive lands low, valid mantle clears edge',()=>{
  assert.ok(p.dive&&p.vy>3)
  drive(p,1,0,88)
  assert.ok(p.ground&&p.stance===2)
- p=start(-7,-6.44)
+ p=start(-16,-6.44)
  assert.ok(mantle(p,0,1))
  drive(p,0,-1,56,0,K.jump)
  assert.ok(p.y>.9&&p.ground,JSON.stringify(p))
@@ -96,10 +98,10 @@ test('stairs blocked by cabinet, dive lands low, valid mantle clears edge',()=>{
  assert.equal(mantle(p,1,0),null)
 })
 test('swept high speed corner, four-way movement, brake and reversal',()=>{
- const p=start(-10,.57)
+ const p=start(-19.12,4.57)
  p.vx=840;p.vz=-13
  travel(p,dt)
- assert.ok(p.x< -8.55&&p.x> -8.59)
+ assert.ok(p.x< -17.48&&p.x> -17.51)
  const q=start(0,-7)
  drive(q,1,1,13,K.run)
  assert.ok(Math.hypot(q.vx,q.vz)<6.26)

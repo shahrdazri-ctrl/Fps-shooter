@@ -2,9 +2,9 @@
 
 A first-person team deathmatch in two apartments across a courtyard. Cut through the kitchens, fight across the tiled roofs, or take the two jumps between the rear balconies. The apartments and the three weapons were built in Three.js using the supplied Stakeout field guide and gameplay recordings as references. Their dimensions and timings are estimates.
 
-![Opening view with HUD, teammate and Kestrel carbine in the living room](docs/evidence/living.jpg)
+![Opening view with HUD and Kestrel carbine in the living room](docs/evidence/living.jpg)
 
-[Watch a short round](docs/evidence/round.webm) with a carbine, respawn and last-second win. This seeded bot match was rendered at fixed simulation intervals. See the [performance measurements](docs/validation.md) for real frame times.
+[Watch a short round](docs/evidence/round.webm) with a carbine, respawn and last-second win. This earlier seeded bot match was rendered at fixed simulation intervals. See the [performance measurements](docs/validation.md) for real frame times.
 
 ## Play locally
 
@@ -19,7 +19,7 @@ npm start
 
 Open [127.0.0.1:5173](http://127.0.0.1:5173) and click **Play**. The click captures the mouse and starts audio. Play runs the match in this tab. The default is six per team, first to 50, with a six-minute limit and automatic respawn. Settings changes to team size and score apply to the next new local match. Use Esc and **Leave** to return to the title screen. Select **New round** to restart.
 
-At the default spawn, turn left toward the dining arch. Keep moving through the checkerboard kitchen. Turn right to look along the counter toward the landing. Try a sideways slide across the opening and aim while moving. For the balcony, return past the TV, pass through the double doors by the rug, and cross the bedroom. Keep sprinting as you jump to the scaffold, then jump again to reach the other apartment.
+At the default spawn, turn left toward the dining arch. Keep moving through the checkerboard kitchen. Turn right to look along the counter toward the landing. Try a sideways slide across the opening and aim while moving. For the balcony crossing, return to the TV and follow the arch beside it down the gallery. Cross the bedroom and turn right through the double doors. The living-room terrace is a separate lookout. Keep sprinting as you jump to the scaffold, then jump again to reach the other apartment.
 
 | Action | Default input |
 | --- | --- |

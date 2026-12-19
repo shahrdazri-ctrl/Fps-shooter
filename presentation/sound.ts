@@ -47,8 +47,8 @@ export function sound(events:Event[],p:Player,at?:number){
    if(e.hit!==undefined&&near)layer(e.kill?1460:960,.16,.097,true,.043)
   }else if(e.type==='land'||e.type==='step'){
    const space=room(e.x,e.z)
-   const hard=/kitchen|Landing|balcony|Bath/.test(space)
-   const rug=space==='Landing'&&Math.abs(e.z+7)<.75||space==='Living room'&&Math.abs(e.x+10.79)<1.4&&Math.abs(e.z-.52)<1.86
+   const hard=/kitchen|Landing|balcony|Terrace|Bath/.test(space)
+   const rug=space==='Landing'&&Math.abs(e.z+7)<.75||space==='Living room'&&Math.abs(e.x+19.79)<1.59&&Math.abs(e.z-7.63)<1.85
    if(space==='Atrium')layer(2373,.16,.134)
    if(rug){layer(445,.21,.122);continue}
    layer(hard?1835:850,e.type==='land'?.55:.28,.113);layer(hard?212:128,.181,.122,true)

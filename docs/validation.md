@@ -75,3 +75,11 @@ The renderer rasterizes geometry. Offline CPU tracing supplies shadow and ambien
 ## Outstanding gaps
 
 The full-detail frame review is incomplete, especially for viewer-only recordings. Scale, reverse-route distances, viewmodel hand contacts and hallway connectivity need further verification. The fitted opening does not certify the rest of the map. Materials, sound and faces are procedurally approximated. Thin trim, rapid movement, high-latency peers and time spent in unsupported browser states may expose errors beyond the tests. No real GPU or human multiplayer performance measurement was available.
+
+## West apartment and projection pass
+
+The new route, sprint and paired door leaves passed 23 tests, lint, type checks, Vite production bundling and 19 instrumented Chromium traces. Unit tests exercise four takeoff times in both directions. The [tick series](evidence/ticks.csv.gz) includes one west-to-east crossing in Chromium. All 11 [opening landmarks](reference/opening.csv) are inside 3% of the 640 × 360 diagonal. [The gallery timing](tuning.md) is an in-sample fit with uncertain end planes. The latest static lighting bake uses 846 proxy solids, 1,214 surface charts in a 2,048 × 1,503 atlas and a 40 × 28 × 3 probe lattice. The match recording and performance samples above predate these geometry changes.
+
+Two of 742 deaths in a 600 s simulation happened when a bot tried to cross the scaffold while crouched. Tracing body velocity and stance showed that crouch limited its speed below the jump cutoff. A second 600 s run after the navigation fix had 708 deaths and zero falls or invalid grounded poses. This comparison preceded the final bathroom move. The regression starts a crouched, fully aimed defender on either side of the gap. It checks that the actor gets airborne and lands on the middle platform standing.
+
+Reviewing the [dining return](evidence/dining.jpg) against V0 at 342.23 s revealed a picture across the window and a dresser inside the kitchen opening. Both were moved, then the same view was recaptured. [The entry](evidence/foyer.jpg) now has the sink in the sightline V1 shows at frames 2399 and 4843. The west floor area remains an estimate. In V1 around 195 s the low route appears to turn inside the wall. The current straight test aperture needs a separate geometric pass.
