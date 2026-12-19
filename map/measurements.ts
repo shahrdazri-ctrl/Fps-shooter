@@ -53,10 +53,10 @@ deck('Wbed',-5.4,7.3,4.2,5.4,'parquet',oak)
 export const worktop={tip:-7.56,length:2.306,depth:.76,center:-14.2,height:.99}
 export const galleyShift=worktop.tip-worktop.length+9.055
 deck('Wkitchen',-18.5,-7.3+galleyShift/2,9,5.4-galleyShift,'checks',cream)
-deck('Wfoyer',-9.5,-7.3,9,5.4,'parquet',0xad7044)
-box('Wceiling',-14,H+.11,0,18,.22,20,'plaster',0xf8ebd5,'ceiling')
+deck('Wfoyer',-9.5,-7.3,9,5.4,'parquet',0xe8a15c)
+box('Wceiling',-14,H+.11,0,18,.22,20,'plaster',0xc7b79b,'ceiling')
 box('Wbed ceiling',-4.15,H+.11,7.3,1.7,.22,5.4,'plaster',0xe3ccaa,'ceiling')
-box('Galley lid',-18.5,H+.11,-10+galleyShift/2,9,.22,-galleyShift,'plaster',0xf8ebd5,'ceiling')
+box('Galley lid',-18.5,H+.11,-10+galleyShift/2,9,.22,-galleyShift,'plaster',0xc7b79b,'ceiling')
 partition('Wside','x',-23,-10+galleyShift,10,honey,[['Wpicture window',-.6,2.64,2.81,.76,'glass'],['Wshade',4.65,1.34,2.86,.76,'glass'],['Wshade2',7.35,1.34,2.86,.76,'glass']])
 partition('Wkitchen arch','z',-4.6,-23,-14,honey,[['Wcook',-19.54,3.56,3.13,0,'arch']])
 partition('Wservice','x',-14,-10,-4.6,0xe3ddcf,[['service',-7.16,3.7,3.125,0,'arch']])
@@ -64,7 +64,7 @@ partition('Wentry','z',-4.6,-14,-5,green,[['foyer',-12.35,2.35,2.82,0,'arch'],['
 partition('Wpass','x',-5,-10,-4.6,0x80a453,[['Wlane',-7.13,1.58,2.54]])
 partition('dining return','z',2.41,-23,-16.4,honey,[['dining arch',-19.59,2.81,2.99,0,'arch']])
 partition('dining','x',-16.4,-4.6,2.41,honey,[['foyer arch',-.68,2.68,2.99,0,'arch']])
-partition('TV wall','x',-16.4,2.41,10,honey,[['salon arch',7.5,2.64,3.06,0,'arch']])
+partition('TV wall','x',-16.4,2.41,10,0x94752e,[['salon arch',7.5,2.64,3.06,0,'arch']])
 partition('Woffice','x',-10.65,-4.6,4.6,0xe2cea7,[['Woffice',1.52,1.57,2.45],['Woffice vent',-3.89,.59,1.49,1.03,'vent']])
 partition('Wgallery','z',4.6,-16.4,-9.1,blush,[['gallery',-14.83,2.06,2.67]])
 partition('Wbedroom','x',-9.1,4.6,10,blush,[['Wsleep',7.5,1.38,2.4]])
@@ -163,7 +163,7 @@ for(const s of [-1,1]){
  // Tops and uppers use the same shape for bullets, throws, movement and lighting.
  const bank=west?galleyShift:0
  cover(p+'units',dx+9.24*s+(west?.11:0),-9.5+bank,west?7.15:6.93,1,.89,west?cream:0x939786)
- cover(p+'upper',dx+(west?9.663:9.24)*s,-9.637+bank,west?5.984:6.83,1.236,.516,west?0xf2e7d7:0xa69779,'wood',1.61)
+ cover(p+'upper',dx+(west?9.242:9.24)*s,-9.637+bank,west?6.826:6.83,1.236,.516,west?0xf2e7d7:0xa69779,'wood',1.61)
  cover(p+'fridge',dx+13.15*s,-9.35+bank,1.12,2.22,1.02,0xeee5c9,'iron')
  // V0 sample 74 faces east. V1 frame 2399 sees the short side from the entry.
  if(west)cover('Wcounter',worktop.center,worktop.tip-worktop.length/2,worktop.depth,worktop.height,worktop.length,0xe4d3aa)
@@ -176,7 +176,7 @@ for(const s of [-1,1]){
  cover(p+'WC',1.7*s,-9.55,.61,.46,.62,cream,'tile')
 }
 partition('north','z',-10+galleyShift,-23,-14,cream)
-partition('entry north','z',-10,-14,-5,0x689449,[['Wwash',-12.35,1.473,2.49]])
+partition('entry north','z',-10,-14,-5,0x89b875,[['Wwash',-12.35,1.473,2.49]])
 partition('north landing','z',-10,-5,23,cream)
 deck('Wbath',-12.35,-11.38,3.3,2.76,'tile',0xacb1a6)
 box('Wbath lid',-12.35,H+.11,-11.38,3.3,.22,2.76,'plaster',cream,'ceiling')

@@ -24,3 +24,17 @@ for(const f of faces.sort((a,b)=>b.h-a.h)){
  f.x=u+PADDING;f.y=v+PADDING;u+=w;row=Math.max(row,h)
 }
 export const HEIGHT=v+row
+
+// The first diffuse return varies more slowly than penumbrae. Use a second,
+// individually padded chart for each receiving face, with a quarter the linear density.
+export const BOUNCE_WIDTH=1024
+export const bounceCharts=new Map<Face,{x:number,y:number,w:number,h:number}>()
+let a=0,b=0,t=0
+for(const f of faces){
+ const w=Math.max(2,Math.ceil(f.w/4)),h=Math.max(2,Math.ceil(f.h/4))
+ if(a+w+2>BOUNCE_WIDTH){a=0;b+=t;t=0}
+ bounceCharts.set(f,{x:a+1,y:b+1,w,h})
+ a+=w+2;t=Math.max(t,h+2)
+}
+export const BOUNCE_HEIGHT=b+t
+export const OCT=16,PROBE_W=49*OCT,PROBE_H=28*3*OCT

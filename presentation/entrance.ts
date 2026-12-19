@@ -80,7 +80,8 @@ export function entrance({box,rod,ball}:Scenery){
  rod(-11.037,1.151,-10.884,.021,.187,iron,0,Math.PI/2,1,'iron')
  for(const [x,c,h,w] of [[-10.861,dark,1.062,1.134],[-10.892,0x90a7a7,.992,1.077]])box(x,1.816,-10.855,.041,h,w,c,'iron')
  for(const k of [0,1,2])rod(-10.974,.996,-10.388-k*.098,.045,.128,[shell,0xb6934b,0x80969a][k])
- box(-11.452,1.389,-10.139,.087,.152,.045,walnut)
+ for(const sign of [-1,1])box(-12.35+sign*1.176,1.768,-10.145,.882,3.536,.039,0xf1dcbb,'plaster')
+ box(-11.452,1.389,-10.183,.087,.152,.045,walnut)
  ball(-11.378,.452,-12.163,.68,.105,.771,shell)
  ball(-11.378,.509,-12.128,.482,.022,.596,0xd8c7b8)
  box(-11.379,.862,-12.481,.645,.051,.263,shell)
@@ -131,7 +132,6 @@ export function galley({box,rod,ball}:Scenery,bank:number){
     ball(ax,ay,z+.114,.05,.05,.041,gold,'iron')
    }
   }
-  if(!j)continue
   const a=z-.276
   box(x,2.208,a,.836,1.169,.072,cream,'enamel')
   if(j!==3){
@@ -141,8 +141,8 @@ export function galley({box,rod,ball}:Scenery,bank:number){
   ball(x+(j%2?.34:-.34),1.738,a+.069,.06,.06,.049,gold,'iron')
   box(x,1.596,a-.111,.732,.023,.071,0xffe7cb,'lit')
  }
- box(-18.66,2.837,z-.276,6.146,.092,.197,shell)
- box(-18.66,1.631,z-.244,6.085,.079,.124,cream)
+ box(-18.246,2.837,z-.276,6.929,.092,.197,shell)
+ box(-18.246,1.631,z-.244,6.911,.079,.124,cream)
  for(const x of [-18.09,-15.913,-20.932]){
   box(x,1.28,z-.757,.153,.093,.038,shell)
   for(const s of [-1,1])rod(x+.036*s,1.284,z-.731,.026,.012,0x968167,Math.PI/2)

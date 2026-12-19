@@ -1,8 +1,10 @@
 import * as T from 'three'
-import {WIDTH,HEIGHT} from '../map/atlas.ts'
+import {brdf,sources} from './reflection.ts'
+import {finish,relief} from './fabric.ts'
+export {lightmap} from './reflection.ts'
 import gi from '../map/irradiance.json'
 import {lamps} from '../map/lights.ts'
-import {blocks,BODY} from '../map/measurements.ts'
+import {contactShader,contactUniforms} from './contact.ts'
 import {clamp} from '../physics/world.ts'
 export const directWeight={value:1},bounceWeight={value:1},tracing={value:0}
 const lights=lamps.map(([x,y,z,c,p])=>({x,y,z,c:new T.Color(c),p}))
@@ -40,81 +42,87 @@ export function incident(x:number,y:number,z:number,n:T.Vector3){
  }
  return col
 }
-function voxelize(){
- const data=new Uint8Array(384*36*224)
- for(const b of blocks){
-  if(!(b.mask&BODY)||b.kind==='rail'||b.kind==='window')continue
-  for(let z=Math.floor((b.z-b.d/2+14)*8);z<(b.z+b.d/2+14)*8;z++)for(let x=Math.floor((b.x-b.w/2+24)*8);x<(b.x+b.w/2+24)*8;x++)for(let y=Math.max(0,Math.floor((b.y-b.h/2+.5)*8));y<(b.y+b.h/2+.5)*8;y++)data[(z*36+y)*384+x]=255
- }
- const map=new T.Data3DTexture(data,384,36,224)
- map.format=T.RedFormat;map.needsUpdate=true;return map
-}
-const field={value:voxelize()}
-const atlas={value:new T.DataTexture(new Uint8Array([140,80,230,0]),1,1)}
-atlas.value.needsUpdate=true
-const atlasReady={value:0}
-export const lightmap=fetch('/transport.bin').then(async res=>{
- if(!res.ok||!res.body)throw Error('Missing light bake')
- const bytes=new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
- if(bytes.length!==WIDTH*HEIGHT*4)throw Error('Lightmap mismatch. Run npm run bake.')
- const map=new T.DataTexture(bytes,WIDTH,HEIGHT)
- map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
- atlas.value.dispose();atlas.value=map;atlasReady.value=1
-}).catch(e=>console.warn('Using probe lighting',e))
 export const flashPos={value:new T.Vector3()}
 export const flashPower={value:0}
 export function shade(m:T.MeshBasicMaterial,name:string){
  m.onBeforeCompile=s=>{
-  const gloss=['tile','checks','parquet','iron'].includes(name)?.66:['wood','roof'].includes(name)?.23:0
-  Object.assign(s.uniforms,{directWeight,bounceWeight,tracing,field,atlas,atlasReady,flashPos,flashPower,sheen:{value:gloss}})
-  s.vertexShader='attribute vec2 atlasUv; varying vec2 lu; attribute vec3 bounce; varying vec3 ind; varying vec3 pos; varying vec3 wn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n lu=atlasUv; ind=bounce; pos=position; wn=normal;')
-  s.fragmentShader=`varying vec3 ind; varying vec3 pos; varying vec3 wn;
-  varying vec2 lu;
-  uniform highp sampler3D field;
-  uniform highp sampler2D atlas;
-  uniform float atlasReady,sheen,flashPower;
+  const metal=name==='brass'?.78:name==='iron'?.548:name==='mirror'?.923:0
+  Object.assign(s.uniforms,{directWeight,bounceWeight,tracing,...contactUniforms,...sources,flashPos,flashPower,
+   details:{value:relief(name)},rough:{value:finish(name)},metal:{value:metal},emitter:{value:+(name==='lit')}})
+  s.vertexShader='attribute vec2 atlasUv; attribute vec2 returnUv; varying vec4 lu; attribute vec3 bounce; varying vec3 ind; varying vec3 pos; varying vec3 wn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n lu=vec4(atlasUv,returnUv); ind=bounce; pos=position; wn=normal;')
+  s.fragmentShader=brdf+contactShader+`varying vec3 ind; varying vec3 pos; varying vec3 wn;
+  varying vec4 lu;
+  uniform float flashPower;
   uniform vec3 flashPos;
   uniform float directWeight,bounceWeight,tracing;
-  float visibility(){
-   vec3 rd=normalize(vec3(-.76,.73,.42));
-   vec3 p=(pos+normalize(wn)*.21+vec3(24.,.5,14.))*8.;
-   vec3 cell=floor(p), inv=abs(1./rd);
-   vec3 t=(sign(rd)*(cell-p)+sign(rd)*.5+.5)*inv;
-   for(int i=0;i<20;i++){
-    vec3 a=step(t.xyz,t.yzx)*step(t.xyz,t.zxy);
-    t+=inv*a; cell+=sign(rd)*a;
-    if(any(lessThan(cell,vec3(0.)))||any(greaterThanEqual(cell,vec3(384.,36.,224.))))break;
-    if(texelFetch(field,ivec3(cell),0).r>.4)return .7+.013*float(i);
-   }return 1.;
-  }
   `+s.fragmentShader.replace('#include <color_fragment>',`float shade=1.;
-  if(tracing>.5 && length(pos-cameraPosition)<7. && wn.y>-.2)shade=visibility();
+  vec3 n=normalize(wn);
+  float distanceSq=dot(pos-cameraPosition,pos-cameraPosition);
+  if(tracing>.5 && distanceSq<81.)shade=visibility(pos);
   vec3 d=vColor.rgb;
   vec3 gi=ind;
   vec3 highlights=vec3(0.);
+  float r=rough;
+  #ifdef USE_MAP
+   if(detailed>.5&&distanceSq<361.){
+    vec3 data=texture2D(details,vMapUv).rgb;
+    vec2 slope=2.*data.xy-1.;
+    vec3 t=abs(wn.y)>.65||abs(wn.z)>.58?vec3(1.,0.,0.):vec3(0.,0.,1.);
+    vec3 s=abs(wn.y)>.65?vec3(0.,0.,1.):vec3(0.,1.,0.);
+    vec3 delta=t*slope.x+s*slope.y;
+    if(abs(wn.y)>.65&&rough<.29&&rough>.28)delta=vec3(.707*(slope.x+slope.y),0.,.707*(slope.x-slope.y));
+    n=normalize(n+delta-n*dot(delta,n));
+    r=data.z;
+   }
+  #endif
+  vec3 sunD=normalize(vec3(-.79,.68,.47));
+  vec3 skyC=vec3(.72,.828,1.);
+  vec3 warm=vec3(1.,.701,.436);
+  vec3 sun=vec3(1.,.83,.63);
+  vec3 albedo=diffuseColor.rgb;
+  float occ=1.,solar=0.,lamp=0.;
   if(lu.x>0.){
-    vec4 t=texture2D(atlas,lu);
-    float occ=t.b;
+    vec4 t=texture2D(atlas,lu.xy);
+    occ=t.b;
     float sky=t.g*t.g*1.62;
-    float lamp=t.r*t.r*3.95;
-    vec3 skyC=vec3(.72,.828,1.);
-    vec3 warm=vec3(1.,.695,.391);
-    vec3 sun=vec3(1.,.83,.63);
-    vec3 light=warm*lamp+skyC*(.106+sky*1.37)+sun*t.a*2.38;
-    light*=.39+.61*occ;
+    lamp=t.r*t.r*3.95;
+    solar=t.a;
+    vec3 light=warm*lamp+skyC*(.068+sky*1.37)+sun*solar*2.38;
+    light*=.335+.665*occ;
     d*=mix(vec3(.59,.53,.47),light,atlasReady);
-    gi*=.62*occ+.22;
-    if(sheen>.01 && wn.y>.8){
-     vec3 reflected=reflect(normalize(pos-cameraPosition),wn);
-     float spec=pow(max(0.,dot(reflected,normalize(vec3(-.79,.68,.47)))),22.);
-     float fresnel=pow(1.-clamp(abs(dot(reflected,wn)),.0,1.),3.);
-     highlights=sheen*(spec*sun*sky*.39+skyC*sky*.31*fresnel+lamp*warm*.042*fresnel);
-    }
+    vec4 q=texture2D(diffuseReturn,lu.zw);
+    gi=mix(gi,2.*q.rgb*q.rgb*vColor.rgb,smoothstep(.12,.66,q.a)*returnReady);
+    gi*=.78*occ+.218;
+  }
+  if(emitter<.5){
+   vec3 v=normalize(cameraPosition-pos);
+   vec3 f0=mix(vec3(.04),clamp(albedo*vColor.rgb,vec3(.076),vec3(.96)),metal);
+   float nv=clamp(dot(n,v),.0,1.);
+   if(solar>.0&&r<.85)highlights+=solar*sun*2.38*specularBRDF(n,v,sunD,f0,max(r,.22));
+   if(lamp>.005&&r<.68){
+    vec4 nearestLight=texture2D(practical,(pos.xz+vec2(24.,14.))/vec2(49.,28.));
+    vec3 lightDir=normalize(nearestLight.xyz-pos);
+    highlights+=warm*lamp*specularBRDF(n,v,lightDir,f0,max(r,.27));
+    d*=max(.6,1.+dot(lightDir,n-wn)*.86);
+   }
+   if(detailed>.5&&reflections>.5&&r<.686&&returnReady>.5&&distanceSq<169.){
+    vec3 farTint=vec3(.148,.136,.118);
+    vec3 incoming=localReflection(pos+.14*wn,reflect(-v,n),farTint);
+    vec3 rim=mix(f0,max(vec3(1.-r),f0),pow(1.-nv,5.));
+    float attenuation=1.-smoothstep(.31,.686,r);
+    attenuation*=1.-smoothstep(64.,169.,distanceSq);
+    highlights+=incoming*rim*attenuation*occ;
+   }
+   albedo*=mix(.96,.22,metal);
   }
   if(flashPower>0.){
     vec3 v=flashPos-pos;
-    d+=flashPower*vec3(1.,.39,.10)*max(.0,dot(wn,normalize(v)))/(.55+dot(v,v));
+    d+=flashPower*vec3(1.,.39,.10)*max(.0,dot(n,normalize(v)))/(.55+dot(v,v));
   }
-  diffuseColor.rgb=diffuseColor.rgb*(d*directWeight*shade+gi*bounceWeight)+highlights*directWeight;`)
+  vec3 hdr=albedo*(d*directWeight*shade+gi*bounceWeight)+min(highlights,vec3(3.))*directWeight;
+  // Preserve near-black separation. A continuous shoulder above diffuse white
+  // keeps the highest sunlit channel from clipping on the sRGB display.
+  vec3 above=max(hdr-.68,vec3(0.));
+  diffuseColor.rgb=min(hdr,vec3(.68))+above/(1.+above*3.125);`)
  }
 }

@@ -34,7 +34,7 @@ At the default spawn, turn left toward the dining arch. Keep moving through the 
 | Automatic carbine, scoped bolt rifle, pistol | 1, 2, 3 or wheel |
 | Scoreboard, release mouse | Tab, Esc |
 
-Use **Settings** for key bindings, sensitivity, aimed sensitivity, aim and sprint toggles, camera motion, flash intensity, volume, vertical field of view, minimap and graphics. Low reduces the render budget to 291,600 pixels and simplifies the character and gun materials. Balanced targets up to 2,073,600 pixels. High adds experimental voxel ray shadows. All presets use the baked lighting. Turn on hardware acceleration and try Low if the frame rate is poor.
+Use **Settings** for key bindings, sensitivity, aimed sensitivity, aim and sprint toggles, camera motion, flash intensity, volume, vertical field of view, minimap and graphics. Low reduces the render budget to 291,600 pixels and simplifies the character and gun materials. Balanced targets up to 2,073,600 pixels. High adds [temporally filtered voxel ray shadows](docs/lighting.md). All presets use the baked lighting. Turn on hardware acceleration and try Low if the frame rate is poor.
 
 ## Play with another client
 

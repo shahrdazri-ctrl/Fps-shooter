@@ -1,3 +1,4 @@
+import {reflections,sources} from './presentation/reflection.ts'
 import {Match,type State} from './sim/match.ts'
 import {TickClock} from './sim/clock.ts'
 import {PreviousStep} from './presentation/interpolate.ts'
@@ -142,7 +143,7 @@ function run(now:number){
  requestAnimationFrame(run)
 }
 if(import.meta.env.DEV||import.meta.env.VITE_TEST==='1'){
- Object.assign(window,{parallax:{render,audio,sound,soundStats,lightmap,cameras,drawHUD,freeze:(v:boolean)=>freeze=v,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>clock.dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
+ Object.assign(window,{parallax:{render,reflections,sources,audio,sound,soundStats,lightmap,cameras,drawHUD,freeze:(v:boolean)=>freeze=v,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>clock.dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
 }
 lightmap.then(()=>{render.last=0})
 menu();requestAnimationFrame(run)

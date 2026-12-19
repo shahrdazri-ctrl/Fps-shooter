@@ -1,16 +1,16 @@
 import {members} from '../map/frames.ts'
 import * as T from 'three'
-import {charts,WIDTH,HEIGHT} from '../map/atlas.ts'
+import {charts,WIDTH,HEIGHT,BOUNCE_HEIGHT,BOUNCE_WIDTH,bounceCharts} from '../map/atlas.ts'
 import {blocks,H,portals,casements,type Block} from '../map/measurements.ts'
 import {surface} from './fabric.ts'
 import {incident,irradiance,shade} from './lighting.ts'
 import {cell,visible} from '../map/visibility.ts'
 import {decorate} from './interior.ts'
-type Batch={coords:number[],pos:number[],norm:number[],uv:number[],color:number[],bounce:number[],index:number[]}
+type Batch={bi:number[],coords:number[],pos:number[],norm:number[],uv:number[],color:number[],bounce:number[],index:number[]}
 const brass=0xc49b59,ivory=0xf8e4c4
 export class Scenery{
  batches=new Map<string,Batch>()
- scene=new T.Group()
+ scene=new T.Scene()
  current?:Block
  decor=false
  debug=new T.Group()
@@ -85,7 +85,7 @@ export class Scenery{
   for(const [key,b] of this.batches){
    const name=key.split(':')[0]
    const g=new T.BufferGeometry()
-   for(const [key,a,len] of [['position',b.pos,3],['normal',b.norm,3],['uv',b.uv,2],['color',b.color,3],['bounce',b.bounce,3],['atlasUv',b.coords,2]] as const)g.setAttribute(key,new T.Float32BufferAttribute(a,len))
+   for(const [key,a,len] of [['position',b.pos,3],['normal',b.norm,3],['uv',b.uv,2],['color',b.color,3],['bounce',b.bounce,3],['atlasUv',b.coords,2],['returnUv',b.bi,2]] as const)g.setAttribute(key,new T.Float32BufferAttribute(a,len))
    g.setIndex(b.index)
    const mat=new T.MeshBasicMaterial({vertexColors:true,map:['plain','lit'].includes(name)?null:surface(name)})
    shade(mat,name)
@@ -111,7 +111,7 @@ export class Scenery{
   const region=this.decor&&cell(x,z,Math.max(w,d)*.55+.045)
   const key=mat+(region?':'+region:z>14||y< -1?':exterior':'')
   const faces=this.current&&charts.get(this.current)
-  const b=this.batches.get(key)??{coords:[],pos:[],norm:[],uv:[],color:[],bounce:[],index:[]}
+  const b=this.batches.get(key)??{bi:[],coords:[],pos:[],norm:[],uv:[],color:[],bounce:[],index:[]}
   this.batches.set(key,b)
   const start=b.pos.length/3,base=new T.Color(col),p=new T.Vector3(),n=new T.Vector3(),a=new T.Color()
   const rot=new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ'))
@@ -119,7 +119,8 @@ export class Scenery{
   for(let i=0;i<g.attributes.position.count;i++){
    p.fromBufferAttribute(g.attributes.position,i).multiply(new T.Vector3(w,h,d)).applyQuaternion(rot)
    p.y+=p.z*slope;p.x+=x;p.y+=y;p.z+=z
-   n.fromBufferAttribute(g.attributes.normal,i).applyQuaternion(rot)
+   n.fromBufferAttribute(g.attributes.normal,i)
+   n.set(n.x/w,n.y/h,n.z/d).normalize().applyQuaternion(rot)
    n.z-=n.y*slope;n.normalize()
    b.pos.push(p.x,p.y,p.z);b.norm.push(n.x,n.y,n.z)
    const unique=['art','runner','rug','bathmat','travel','flowers'].includes(mat)
@@ -132,8 +133,11 @@ export class Scenery{
    }else if(Math.abs(n.y)>.65)b.uv.push(p.x/repeat,p.z/repeat)
    else b.uv.push((Math.abs(n.z)>.58?p.x:p.z)/repeat,p.y/repeat)
    const face=faces?.[n.x>.99?0:n.x<-.99?1:n.y>.99?2:n.y<-.99?3:n.z>.99?4:5]
-   if(face?.x)b.coords.push((face.x+uv.getX(i)*face.w)/WIDTH,(face.y+(1-uv.getY(i))*face.h)/HEIGHT)
-   else b.coords.push(-1,-1)
+   if(face?.x){
+    const m=bounceCharts.get(face)!
+    b.coords.push((face.x+uv.getX(i)*face.w)/WIDTH,(face.y+(1-uv.getY(i))*face.h)/HEIGHT)
+    b.bi.push((m.x+uv.getX(i)*m.w)/BOUNCE_WIDTH,(m.y+(1-uv.getY(i))*m.h)/BOUNCE_HEIGHT)
+   }else{b.coords.push(-1,-1);b.bi.push(-1,-1)}
    const direct=face?.x?base.clone():incident(p.x,p.y,p.z,n).multiply(base)
    irradiance(p.x+n.x*.4,p.y+n.y*.36,p.z+n.z*.4,a).multiply(base).multiplyScalar(.85)
    if(mat==='lit'){direct.copy(base).multiplyScalar(1.85);a.setRGB(0,0,0)}

@@ -18,7 +18,7 @@ export function decorate(world:Scenery){
  function shade(x:number,y:number,z:number,s=1){
   rod(x,y+.025*s,z,.154*s,.049*s,0x654d2b);rod(x,y+.26*s,z,.024*s,.48*s,gold)
   ball(x,y+.213*s,z,.105*s,.215*s,.105*s,0x5a4328)
-  rod(x,y+.55*s,z,.253*s,.294*s,0xffdba1,0,0,.63,'lit')
+  rod(x,y+.55*s,z,.253*s,.294*s,x===-17.047?0xe4ceb4:0xffdba1,0,0,.63,x===-17.047?'cloth':'lit')
   rod(x,y+.401*s,z,.259*s,.014*s,gold);rod(x,y+.703*s,z,.164*s,.014*s,gold)
  }
  function chandelier(x:number,y:number,z:number,n=6){

@@ -150,3 +150,52 @@ export function surface(name:string){
  textureCache.set(name,tex)
  return tex
 }
+
+// Two-channel tangent slope, independent roughness and a spare channel. A
+// separate linear texture avoids gamma decoding the physical parameters.
+const reliefMaps=new Map<string,T.DataTexture>()
+const roughness:Record<string,number>={
+ plain:.73,lit:1,wood:.52,parquet:.433,roof:.79,cloth:.94,tile:.35,
+ checks:.282,travertine:.336,porcelain:.242,iron:.312,anodized:.35,
+ enamel:.329,subway:.411,rug:.965,runner:.948,plaster:.834,mirror:.134,
+ brass:.232,velvet:.89,glass:.16,wallpaper:.734
+}
+export const finish=(key:string)=>roughness[key]??.758
+export function relief(name:string){
+ let tex=reliefMaps.get(name)
+ if(tex)return tex
+ const source=textureCache.get(name)
+ const image=source?.image as HTMLCanvasElement|undefined
+ const size=image?.width??1
+ const rgb=image?.getContext('2d')?.getImageData(0,0,size,size).data
+ const slope=name==='checks'||name==='tile'||name==='subway'?.51:name==='parquet'?.368:name==='wood'?.292:name==='roof'?.77:name==='cloth'?.98:.164
+ const q=size*size,data=new Uint8Array(q*4),rnd=generator(125604)
+ const base=finish(name),paper=base>.7,grain=name==='parquet'||name==='wood'
+ const height=(x:number,y:number)=>{
+  if(!rgb)return 0
+  const i=(((y+size)%size)*size+(x+size)%size)*4
+  const h=(rgb[i]+rgb[i+1]+rgb[i+2])/765
+  // Both colors of polished tile have the same height. Depress the joint.
+  if(name==='checks'){
+   const a=(x*6+3)%512,b=(y*6+3)%512
+   return (.5+h*.012)*(Math.min(a,b,512-a,512-b)<5?.6:1)
+  }
+  return h
+ }
+ for(let y=0;y<size;y++){
+  const streak=.035*Math.sin(y*.127)+.026*Math.sin(y*.391)
+  for(let x=0;x<size;x++){
+   const i=(y*size+x)*4
+   data[i]=Math.round(127.5+122*slope*(height(x-1,y)-height(x+1,y)))
+   data[i+1]=Math.round(127.5+122*slope*(height(x,y+1)-height(x,y-1)))
+   const wav=grain?streak:.036*Math.sin(x*.035+y*.063)+.026*Math.cos(y*.105-x*.074)
+   data[i+2]=Math.round(Math.max(.11,Math.min(1,base+wav+(rnd()-.5)*(paper?.18:.115)))*255)
+   data[i+3]=255
+  }
+ }
+ tex=new T.DataTexture(data,size,size)
+ tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.flipY=true
+ tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter
+ tex.needsUpdate=true;reliefMaps.set(name,tex)
+ return tex
+}

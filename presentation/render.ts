@@ -1,3 +1,5 @@
+import {ContactPass} from './contact.ts'
+import {detailed} from './reflection.ts'
 import {reaction} from '../sim/recoil.ts'
 import * as T from 'three'
 import {Actor} from './actors.ts'
@@ -6,7 +8,7 @@ import {ViewRig} from './rig.ts'
 import {game,prefs} from './input.ts'
 import {textureCache} from './fabric.ts'
 import {Effects} from './effects.ts'
-import {irradiance,tracing} from './lighting.ts'
+import {irradiance,tracing,directWeight} from './lighting.ts'
 import {guns,opticalPhase} from '../sim/tuning.ts'
 import {eye,smooth,type Player} from '../sim/controller.ts'
 import type {State,Event} from '../sim/match.ts'
@@ -17,6 +19,7 @@ export class Render{
  scene=new T.Scene()
  camera=new T.PerspectiveCamera(70,1,.027,110)
  world=new Scenery()
+ contact=new ContactPass()
  rig=new ViewRig()
  actors:Actor[]=[]
  scope=new T.WebGLRenderTarget(512,512)
@@ -74,6 +77,7 @@ export class Render{
  resize(){
   this.width=innerWidth;this.height=innerHeight
   const low=prefs.quality==='Low'
+  detailed.value=+!low
   tracing.value=+prefs.quality.startsWith('High')
   for(const tex of textureCache.values()){
    const aniso=low?1:tracing.value?4:2
@@ -165,7 +169,13 @@ export class Render{
   this.rig.fill.color.set(0xffdfa3).lerp(this.sky,daylight)
   this.rig.fill.intensity=1.04+daylight*2.13
   this.fill.intensity=1.65+daylight*.59
-  r.info.reset();r.clear();r.render(scene,c)
+  r.info.reset()
+  if(tracing.value)this.contact.update(r,this.world.scene,c,[state.round,p.id,p.life,p.slot,!!p.hp,freeCam].join('/'))
+  else if(this.contact.age)this.contact.reset()
+  const sky=scene.background as T.Color
+  sky.set(0xe0ebf6).multiplyScalar(directWeight.value)
+  if(scene.fog)scene.fog.color.set(0xdde1ea).multiplyScalar(directWeight.value)
+  r.clear();r.render(scene,c)
   if(!freeCam&&p.hp>0){
    r.clearDepth();r.render(rig.scene,rig.camera)
    if(p.slot===1&&p.ads>.24){
