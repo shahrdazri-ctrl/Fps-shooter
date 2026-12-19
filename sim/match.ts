@@ -1,3 +1,4 @@
+import {upper,toWorld} from './posture.ts'
 import {carriage,gait,knee} from './gait.ts'
 import {contact,shotDirection,shotKey} from './ballistics.ts'
 import {barrel} from './barrel.ts'
@@ -27,13 +28,27 @@ export function zones(p:Player){
  if(p.stance===2&&!p.slide&&p.eye<.74){
   for(let i=0;i<=5;i++)part(-p.rear*i/5,0,i<3?.33:.238,i<3?.232:.189,i<3?1:.72)
  }else{
-  const chest=m.h+.61*(m.headY-m.h)
-  part(.04,-m.sway,chest,.225)
+  const pose=upper(p,m)
+  const [a,b]=pose.arms
+  const chest=a.shoulder.clone().lerp(b.shoulder,.5).lerp(pose.body.position,.168)
+  part(chest.z,-chest.x,chest.y,.219)
   part(m.hipZ,-m.sway,m.h+.084,.209)
   for(let i=0;i<2;i++){
    const boot=gait(p,m,i),k=knee(m,boot)
    const l=-m.sway-boot.s*.11
-   part(.095,l-.123*boot.s,chest-.015,.107,.79)
+   const {shoulder,elbow,hand}=pose.arms[i]
+   // Trim exposed limb targets against the room. A hand tucked through
+   // the near edge of a solid must not become a target on its other side.
+   for(const [point,r] of [[shoulder,.104],[shoulder.clone().lerp(elbow,.5),.093],[elbow,.081],[elbow.clone().lerp(hand,.5),.076],[hand,.063]] as const){
+    const w=toWorld(p,m,point)
+    if(w.y<p.y+.014||!clear(w.x,w.y-r,w.z,r*2,r))continue
+    const direction={x:w.x-p.x,y:0,z:w.z-p.z},distance=Math.hypot(direction.x,direction.z)
+    if(distance>.315){
+     direction.x/=distance;direction.z/=distance
+     if(ray({x:p.x,y:w.y,z:p.z},direction,distance))continue
+    }
+    out.push([w,r,.79])
+   }
    part((m.hipZ+k.z)/2,(l-k.x)/2,(m.h+k.y)/2,.121,.78)
    part(k.z,-k.x,k.y,.111,.78)
    part((k.z+boot.z)/2,-(k.x+boot.x)/2,(k.y+boot.y)/2,.107,.78)

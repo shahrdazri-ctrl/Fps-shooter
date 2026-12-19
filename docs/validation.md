@@ -189,3 +189,15 @@ The east furniture revision passed 95 tests and the 28 browser routes. The stati
 The [21 sampled areas](reference/court.csv) use cameras 54–57 at 640 × 360. The reference images stay local. Run `python tools/tones.py <local references> <old camera directory> <new camera directory> --court`. The local folder layout for these cases is v5ref598.png and referenceN/frame.png for V1 and V2. The pre-change capture uses aa8657f with only the four new camera entries and FOV values backported. Absolute channel error at the shutter on camera 55 fell from 188.33 to 25.67. At the V5 planter and tile it fell from 123.33 to 12.33 and from 57 to 11.67. Camera 56 has the left and right jambs near 268 and 310. The shutter on 55 begins too far left, hiding part of the siding. The sunlit plaster in the damaged V1 near view is 80.33 off, previously 53.33. Bright floor glare is understated. The comparison does not grade the sky through white-clipped regions, and no reference color LUT is applied.
 
 The baked update passed 97 tests and the browser replay suite. Two early lighting checks flagged the old 1,825-row texture while the new data was still being generated. Both passed after the last baking step produced 1,824 rows. Check the [well](evidence/atrium.jpg), [balcony](evidence/balcony.jpg) and [east scaffold](evidence/scaffold.jpg) from the separate inspection cameras. The new court tests include both directions through the opening, blocked shutters, unbroken walls and a crouching shot across the void.
+
+### Operators at the window and across the atrium
+
+`node tools/actors.mjs .cache/actors` compares stationary scripted poses at 960 × 540. See the [visor](evidence/actor-visor.jpg), [crossing](evidence/actor-window.jpg), [team colours](evidence/actor-back.jpg), [sprint](evidence/actor-sprint.jpg) and [far side of the atrium](evidence/actor-distant.jpg). The detailed model adds a respirator, comms gear, webbing, pack and clothing seams in the existing skinned draw. The observer sees local baked light and a coarse glazing visibility check. A simpler mesh replaces fine details below 72 projected pixels on Balanced and High or 156 on [Low](evidence/actor-low.jpg). The return threshold is 12 pixels higher to avoid switching on each step.
+
+| Whole scene | Earlier triangles | Revised triangles |
+|---|---:|---:|
+| Two operators close | 203370 | 208930 |
+| Across atrium | 180098 | 174832 |
+| Same corridor on Low | 194350 | 184106 |
+
+All 100 tests passed, including 852 arm joint centres in 142 poses, clearance at four wall positions with all three weapons and the sprint-to-aim sweep. Joint centres check pose agreement. A sphere chain can still miss a strip of sleeve or cover empty space inside a bent elbow. The 28 browser traces completed after the change.

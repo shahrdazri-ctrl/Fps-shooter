@@ -15,7 +15,9 @@ import {guns,opticalPhase} from '../sim/tuning.ts'
 import {eye,smooth,type Player} from '../sim/controller.ts'
 import type {State,Event} from '../sim/match.ts'
 import {line} from '../sim/nav.ts'
-import {clamp} from '../physics/world.ts'
+import {carriage} from '../sim/gait.ts'
+import {VISIBLE} from '../map/measurements.ts'
+import {clamp,ray} from '../physics/world.ts'
 export class Render{
  renderer=new T.WebGLRenderer({canvas:game,antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
  scene=new T.Scene()
@@ -25,6 +27,29 @@ export class Render{
  contact=new ContactPass()
  rig=new ViewRig()
  actors:Actor[]=[]
+ private view=new T.Frustum()
+ private viewProj=new T.Matrix4()
+ private envelope=new T.Sphere(new T.Vector3(),1.817)
+ private probe=new T.Color()
+ private sunward=new T.Vector3(-.79,.68,.47).normalize()
+ private east=new T.Vector3(.936,.671,-.043).normalize()
+ private illuminate(actor:Actor,p:Player){
+  const mat=actor.skin.material
+  if(!(mat instanceof T.MeshStandardMaterial||mat instanceof T.MeshLambertMaterial))return
+  const {x,z}=p,y=p.y+p.eye*.728
+  const c=irradiance(x,y,z,this.probe)
+  const dir=x>16.3&&x<23&&z>-4.59&&z<7.74?this.east:this.sunward
+  // Only an open ray or exterior glazing can admit the principal light.
+  // Sample the torso at three heights to avoid lighting the entire figure
+  // on one visible head pixel.
+  let open=0
+  for(const delta of [-.21,0,.21]){
+   const h=ray({x,y:y+delta*p.eye,z},dir,12,VISIBLE)
+   if(!h||h.box.kind==='window')open+=1/3
+  }
+  mat.color.setRGB(.849+Math.min(.911,c.r*2.38)+open*.548,
+   .862+Math.min(1,c.g*2.47)+open*.446,.884+Math.min(1.09,c.b*2.58)+open*.332)
+ }
  scope=new T.WebGLRenderTarget(512,512)
  zoom=new T.PerspectiveCamera(25,1,.04,110)
  lens=new T.Scene()
@@ -144,15 +169,33 @@ export class Render{
   const origin=c.position,forward=c.getWorldDirection(this.forward)
   this.world.cull(c,forward)
   this.bulbs.step(c,directWeight.value)
+  this.view.setFromProjectionMatrix(this.viewProj.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse))
   for(const [i,actor] of this.actors.entries()){
    const q=state.players[i]
    actor.root.visible=actor.shadow.visible=!!q&&q.id!==p.id&&!freeCam
    if(actor.root.visible){
-    const dx=q.x-origin.x,dz=q.z-origin.z
-    if(dx*forward.x+dz*forward.z< -1.5||![-.27,0,.27].some(offset=>
-      line(origin,{x:q.x+offset,y:q.y+(offset?q.h*.57:q.h-.12),z:q.z+offset})||
-      line(origin,{x:q.x-offset,y:q.y+.26,z:q.z+offset})))actor.shadow.visible=actor.root.visible=false
-    else actor.update(q)
+    this.envelope.center.set(q.x,q.y+q.h*.5,q.z)
+    let show=this.view.intersectsSphere(this.envelope)
+    if(show&&!line(origin,eye(q))){
+     const m=carriage(q)
+     const head={x:q.x-m.cy*m.headX+m.sy*m.headZ,y:q.y+m.headY+.128,z:q.z-m.sy*m.headX-m.cy*m.headZ}
+     show=line(origin,head)||[-.27,0,.27].some(offset=>
+       line(origin,{x:q.x+offset,y:q.y+q.h*.57,z:q.z+offset})||
+       line(origin,{x:q.x-offset,y:q.y+.26,z:q.z+offset}))
+     if(!show&&q.rear>.36)show=line(origin,{x:q.x-m.sy*q.rear,y:q.y+.182,z:q.z+m.cy*q.rear})
+    }
+    if(!show)actor.shadow.visible=actor.root.visible=false
+    else {
+     const meters=origin.distanceTo(this.envelope.center)
+     const scope=p.slot===1&&p.ads>.24
+     const height=this.renderer.domElement.height
+     const screenHeight=height*q.h*c.projectionMatrix.elements[5]/(2*Math.max(meters,.01))
+     const threshold=detailed.value?72:156
+     if(scope||screenHeight>threshold+12)actor.coarse=false
+     else if(screenHeight<threshold)actor.coarse=true
+     actor.update(q,actor.coarse)
+     this.illuminate(actor,q)
+    }
    }
    const b=state.bombs[i];this.grenades[i].visible=!!b
    if(b)this.grenades[i].position.copy(b)

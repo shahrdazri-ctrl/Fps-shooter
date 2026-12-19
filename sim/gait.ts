@@ -1,5 +1,5 @@
 import {smooth,stepLength,type Player} from './controller.ts'
-import {clamp,support} from '../physics/world.ts'
+import {clamp,support,sweepCapsule} from '../physics/world.ts'
 import {backRoom} from './footprint.ts'
 import {tune} from './tuning.ts'
 
@@ -23,8 +23,15 @@ export function carriage(p:Player){
  const direction=p.damageYaw-p.bodyYaw
  const flinch=p.hurt<.38?(1-Math.exp(-p.hurt*73))*Math.exp(-p.hurt*12):0
  const side=Math.sin(direction)*flinch,front=Math.cos(direction)*flinch
- const headX=sway+.064*side,headY=p.eye*(1-down)+.182*down-.036*flinch
- const headZ=.047+.03*low-.065*front+.019*step*dz
+ let headX=sway+.064*side
+ const headY=p.eye*(1-down)+.182*down-.036*flinch
+ let headZ=.047+.03*low-.065*front+(.019+.157*p.rush)*step*dz
+ // An aggressive forward lean can exceed the radius of the upright
+ // capsule. Sweep the head independently from the eye to the posed point.
+ if(Math.hypot(headX,headZ)>.15&&p.hp>0){
+  const hit=sweepCapsule({x:p.x,y:p.y+headY-.164,z:p.z},.328,.164,-cy*headX+sy*headZ,0,-sy*headX-cy*headZ)
+  if(hit){headX*=hit.time;headZ*=hit.time}
+ }
  return {down,slide,low,pace,speed,cy,sy,dx,dz,step,rear,unfold,rise,h,hipZ,sway,side,front,flinch,headX,headY,headZ}
 }
 export type Carriage=ReturnType<typeof carriage>

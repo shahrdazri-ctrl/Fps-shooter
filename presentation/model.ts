@@ -1,3 +1,4 @@
+import {chamfered,type Course} from './sweep.ts'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -65,27 +66,10 @@ export function screw(root:T.Object3D,x:number,y:number,z:number,r:number){
  cap(root,dark,x+side*.0018,y,z,r*.53,.0004,6).rotation.x=z*72
  shape(root,metal,x+side*.0021,y,z,.00045,r*.16,r*.78,0).rotation.x=z*72
 }
-// Closed chamfered cross sections, arbitrary sweep along Z. The profile
-// can vary around the ejection port, front block and the stock.
-type Course=[number,number,number,number,number]
 export function shell(root:T.Object3D,m:T.Material,sections:Course[]){
- const points:number[]=[],indices:number[]=[],uv:number[]=[]
- for(const [z,y,w,h,d] of sections){
-  const x=w/2,l=y-h/2,t=y+h/2,k=points.length/3
-  for(const [u,v] of [[-x,l+d],[-x+d,l],[x-d,l],[x,l+d],[x,t-d],[x-d,t],[-x+d,t],[-x,t-d]]){
-   points.push(u,v,z);uv.push(z*6.2,v*6.2)
-  }
-  if(k)for(let i=0;i<8;i++){
-   const a=k-8+i,b=k-8+(i+1)%8
-   indices.push(a,b,b+8,a,b+8,a+8)
-  }
- }
- const e=points.length/3-8
- for(let i=1;i<7;i++)indices.push(0,i+1,i,e,e+i,e+i+1)
- const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- g.setIndex(indices)
+ const g=chamfered(sections)
  const flat=g.toNonIndexed()
+ g.dispose()
  flat.computeVertexNormals()
  return mesh(root,flat,m,0,0,0)
 }
