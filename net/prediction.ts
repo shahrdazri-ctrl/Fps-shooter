@@ -49,9 +49,10 @@ export class Prediction{
   // inputs. Leave the event callback disconnected during reconciliation.
   for(const u of this.pending)control(p,u)
  }
+ get full(){return this.pending.length>=48}
  predict(u:Input){
   const s=this.s
-  if(!s||s.over||this.pending.length>=48||u.seq<=(this.pending.at(-1)?.seq??this.ack))return
+  if(!s||s.over||this.full||u.seq<=(this.pending.at(-1)?.seq??this.ack))return
   const p=s.players[this.id]
   if(!p.hp)return
   this.pending.push(u);this.send.push(u)

@@ -112,6 +112,7 @@ export class Render{
    if(tex.anisotropy!==aniso){tex.anisotropy=aniso;tex.needsUpdate=true}
   }
   this.scope.setSize(low?320:512,low?320:512)
+  this.world.quality(low)
   this.setMaterials(low)
   const scale=Math.min(devicePixelRatio,Math.sqrt((low?291600:tracing.value?3800000:2073600)/(innerHeight*innerWidth)),low?.76:1.5)
   this.renderer.setPixelRatio(scale);this.renderer.setSize(innerWidth,innerHeight,false)

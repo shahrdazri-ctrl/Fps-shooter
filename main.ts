@@ -1,8 +1,8 @@
 import {reflections,sources} from './presentation/reflection.ts'
-import {Match,type State} from './sim/match.ts'
+import {Match,type State,type Event as SimEvent} from './sim/match.ts'
 import {TickClock} from './sim/clock.ts'
 import {PreviousStep} from './presentation/interpolate.ts'
-import {rules} from './sim/tuning.ts'
+import {rules,type Input} from './sim/tuning.ts'
 import {Render} from './presentation/render.ts'
 import {drawHUD} from './presentation/hud.ts'
 import {audio,sound,soundStats,resetSound} from './presentation/sound.ts'
@@ -19,6 +19,9 @@ let active=false,then=performance.now(),life=-1,round=-1,selected=0
 const clock=new TickClock(),previous=new PreviousStep()
 let free=false,finished=false,restarting=false
 const frames:number[]=[]
+const sampled=new Map<number,Input>()
+const visual:SimEvent[]=[]
+let lastService=0,timer=0
 function home(){
  remote?.close();remote=undefined;active=false;finished=false;free=false;restarting=false
  local=new Match();menuFrame=false;clearInput();menu()
@@ -53,7 +56,13 @@ function syncLife(state:State,id:number){
  finished=false;restarting=false;menu()
 }
 bind(captured=>{
- then=performance.now();clock.reset(then);previous.clear()
+ then=lastService=performance.now();clock.reset(then);previous.clear()
+ visual.length=0
+ window.clearInterval(timer)
+ if(captured)timer=window.setInterval(()=>{
+  const now=performance.now()
+  if(!freeze&&active&&locked&&!free&&now-lastService>=16)service(now)
+ },12)
  const id=remote?.id??0
  if(active&&id>=0)syncLife(current(),id)
  if(!captured&&remote?.s)remote.release(input(then).seq)
@@ -91,6 +100,36 @@ function debugKeys(e:KeyboardEvent){
  if(free&&e.code.startsWith('Digit'))select(Number(e.code.slice(-1)))
 }
 if(import.meta.env.DEV)window.addEventListener('keydown',debugKeys)
+// An overloaded GPU can leave requestAnimationFrame callbacks more than
+// 125 ms apart while input, network and audio are still available. Both
+// callbacks consume one monotonic bank. Only the display drains visuals.
+function service(now:number){
+ const id=remote?.id??0,state=current()
+ if(id<0||state.over)return
+ lastService=now
+ syncLife(state,id)
+ clock.advance(now,(cut,last)=>{
+  if(state.over||remote&&remote.full)return
+  const actor=state.players[id]
+  const u=input(cut,actor.ads,actor.slot)
+  if(remote)remote.predict(u)
+  else{
+   if(last)previous.capture(state)
+   sampled.set(id,u)
+   local.step(sampled)
+   syncLife(state,id)
+  }
+ },!remote&&!document.hidden)
+ remote?.flush()
+ const source=(remote??local).events
+ if(source.length){
+  sound(source,state.players[id])
+  for(const e of source)visual.push(e)
+  source.length=0
+  // Keep a bounded tail if presentation stops for an extended period.
+  if(visual.length>2048)visual.splice(0,visual.length-2048)
+ }
+}
 function run(now:number){
  if(freeze){requestAnimationFrame(run);return}
  const elapsed=Math.max(0,(now-then)/1000)
@@ -104,20 +143,7 @@ function run(now:number){
  if(state.over&&!finished&&!restarting){
   finished=true;menuFrame=false;document.exitPointerLock();menu()
  }
- if(!state.over&&active&&locked&&!free){
-  clock.advance(now,(cut,last)=>{
-   const actor=state.players[id]
-   const u=input(cut,actor.ads,actor.slot)
-   if(remote)remote.predict(u)
-   else{
-    if(last)previous.capture(state)
-    local.step(new Map([[id,u]]))
-    // A spawn may happen midway through a catch-up frame.
-    syncLife(state,id)
-   }
-  })
-  remote?.flush()
- }
+ if(!state.over&&active&&locked&&!free)service(performance.now())
  // A static menu should not compete with acknowledgement of the next
  // round. Still drain network events and handle life changes above.
  if(!locked&&menuFrame&&render.last>0&&render.width===innerWidth&&render.height===innerHeight){
@@ -130,7 +156,9 @@ function run(now:number){
  if(!free)commands.present(actor.ads,actor.slot)
  const p=locked&&!free&&actor.hp?{...actor,yaw:look.yaw,pitch:look.pitch}:actor
  const events=(remote??local).events.splice(0)
- if(locked){sound(events,p);render.effects(events,p)}
+ if(locked&&events.length)sound(events,p)
+ if(visual.length)events.unshift(...visual.splice(0))
+ if(locked)render.effects(events,p)
  if(free&&locked){
   const c=render.camera,k=seconds*4,u=input(now,0,0)
   commands.present(0,0)

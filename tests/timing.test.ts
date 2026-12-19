@@ -93,3 +93,39 @@ test('render history respects life and angle wrap, keeps current actions and lea
  m.restart()
  assert.equal(history.present(m.state,0),m.state)
 })
+test('mixed frame and timer callbacks commit each cutoff once, including stale vsync stamps',()=>{
+ function replay(times:number[]){
+  const a=new Commands(),clock=new TickClock(),rows:number[][]=[]
+  for(let i=0;i<5;i++){
+   a.key(71+i*164,'Fire',true);a.key(72+i*164,'Fire',false)
+   a.mouse(73+i*164,4,-2,1,.72)
+  }
+  a.key(245,'Forward',true);a.key(765,'Forward',false)
+  clock.reset(0)
+  for(const ms of times)clock.advance(ms,cut=>{
+   const u=a.read(cut,0,0)
+   rows.push([Math.round(cut*1e6),u.seq,u.press,u.held,u.z,u.yaw,u.pitch])
+  })
+  assert.equal(clock.dropped,0)
+  assert.equal(rows.length,120)
+  assert.equal(rows.filter(r=>r[2]&K.fire).length,5)
+  return rows
+ }
+ const regular=Array.from({length:100},(_,i)=>(i+1)*10)
+ const irregular=Array.from({length:10},(_,i)=>[24,28,48,43,72,96,96,100].map(t=>100*i+t)).flat()
+ assert.deepEqual(replay(irregular),replay(regular))
+})
+test('foreground offline catch-up covers a slow render but remains bounded and drops pre-unlock time',()=>{
+ const clock=new TickClock(),cuts:number[]=[]
+ const step=(cut:number)=>{cuts.push(cut)}
+ clock.reset(100)
+ clock.advance(469,step,true)
+ assert.equal(cuts.length,44);assert.equal(clock.dropped,0)
+ clock.advance(1569,step,true)
+ assert.equal(cuts.length,104)
+ assert.ok(Math.abs(clock.dropped-.6)<1e-6)
+ assert.ok(cuts[44]>1069&&cuts[103]<=1569)
+ clock.reset(5000)
+ clock.advance(5008,step,true)
+ assert.equal(cuts.length,104)
+})

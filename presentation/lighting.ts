@@ -139,3 +139,51 @@ export function shade(m:T.MeshBasicMaterial,name:string){
   diffuseColor.rgb=min(hdr,vec3(.68))+above/(1.+above*3.125);`)
  }
 }
+
+// A separate linked program for Low. Both traced diffuse terms, the
+// close flash and fog survive. No surface-normal, probe, practical-light
+// or history textures are bound. Keep the same chart UVs for all presets.
+export function diffuseOnly(m:T.MeshBasicMaterial,name:string){
+ const metal=name==='brass'?.78:name==='iron'?.548:name==='mirror'?.923:0
+ m.onBeforeCompile=s=>{
+  const {atlas,diffuseReturn,atlasReady,returnReady}=sources
+  Object.assign(s.uniforms,{atlas,diffuseReturn,atlasReady,returnReady,directWeight,bounceWeight,flashPower,flashPos,
+   factor:{value:name==='lit'?1: .96-.47*metal}})
+  s.vertexShader=`attribute vec2 atlasUv,returnUv;
+   attribute vec3 bounce;
+   varying vec4 lowUv;
+   varying vec3 ambient,spark;
+   varying vec3 worldPos;
+   uniform float flashPower;
+   uniform vec3 flashPos;
+  `+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+    lowUv=vec4(atlasUv,returnUv);
+    ambient=bounce;
+    spark=vec3(0.);
+    worldPos=position;
+    if(flashPower>0.){
+     vec3 v=flashPos-position;
+     spark=flashPower*vec3(1.,.39,.10)*max(0.,dot(normal,normalize(v)))/(.55+dot(v,v));
+    }`)
+  s.fragmentShader=`varying vec4 lowUv;
+   varying vec3 ambient,spark;
+   varying vec3 worldPos;
+   uniform sampler2D atlas,diffuseReturn;
+   uniform float atlasReady,returnReady,directWeight,bounceWeight,factor;
+  `+s.fragmentShader.replace('#include <color_fragment>',`
+   vec3 lit=vColor.rgb;
+   vec3 indirect=ambient;
+   if(lowUv.x>0.){
+    vec4 l=texture2D(atlas,lowUv.xy);
+    vec4 q=texture2D(diffuseReturn,lowUv.zw);
+    bool watch=worldPos.x>16.3&&worldPos.x<23.&&worldPos.z> -4.59&&worldPos.z<7.74;
+    vec3 light=vec3(1.,.701,.436)*(3.95*l.r*l.r)+vec3(.72,.828,1.)*(.068+2.2194*l.g*l.g)
+       +vec3(1.,.83,.63)*l.a*(watch?5.6882:2.38);
+    lit*=mix(vec3(.59,.53,.47),light*(.335+.665*l.b),atlasReady);
+    indirect=mix(ambient,2.*q.rgb*q.rgb*vColor.rgb,smoothstep(.12,.66,q.a)*returnReady)*(.78*l.b+.218);
+   }
+   vec3 hdr=factor*diffuseColor.rgb*((lit+spark)*directWeight+indirect*bounceWeight);
+   vec3 above=max(hdr-.68,vec3(0.));
+   diffuseColor.rgb=min(hdr,vec3(.68))+above/(1.+above*3.125);`)
+ }
+}

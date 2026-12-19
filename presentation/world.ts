@@ -1,10 +1,11 @@
+import {Submission} from './submit.ts'
 import {foliage,canopy} from "./foliage.ts"
 import {members,frames,archRise} from '../map/frames.ts'
 import * as T from 'three'
 import {charts,WIDTH,HEIGHT,BOUNCE_HEIGHT,BOUNCE_WIDTH,bounceCharts} from '../map/atlas.ts'
 import {blocks,H,portals,casements,type Block} from '../map/measurements.ts'
 import {surface} from './fabric.ts'
-import {incident,irradiance,shade} from './lighting.ts'
+import {incident,irradiance,shade,diffuseOnly} from './lighting.ts'
 import {cell,visible} from '../map/visibility.ts'
 import {decorate} from './interior.ts'
 type Batch={bi:number[],coords:number[],pos:number[],norm:number[],uv:number[],color:number[],bounce:number[],index:number[]}
@@ -12,6 +13,23 @@ const brass=0xc49b59,ivory=0xf8e4c4
 export class Scenery{
  batches=new Map<string,Batch>()
  scene=new T.Scene()
+ stream=true
+ private compact=false
+ private view=new T.Frustum()
+ private projection=new T.Matrix4()
+ private batchesByMesh=new Map<T.Mesh,Submission>()
+ private finishes:{mesh:T.Mesh,normal:T.MeshBasicMaterial,low:T.MeshBasicMaterial}[]=[]
+ quality(low:boolean){
+  this.compact=low
+  for(const entry of this.finishes){
+   const mesh=entry.mesh
+   mesh.material=low?entry.low:entry.normal
+   if(low&&!this.batchesByMesh.has(mesh)&&mesh.geometry.getIndex()!.count>=360){
+    this.batchesByMesh.set(mesh,new Submission(mesh,entry.low.side===T.DoubleSide))
+   }
+   if(!low)this.batchesByMesh.get(mesh)?.restore()
+  }
+ }
  current?:Block
  decor=false
  debug=new T.Group()
@@ -102,6 +120,9 @@ export class Scenery{
    if(name==='leaves')mat.side=T.DoubleSide
    shade(mat,name)
    const obj=new T.Mesh(g,mat)
+   const low=mat.clone()
+   diffuseOnly(low,name)
+   this.finishes.push({mesh:obj,normal:mat,low})
    obj.name=key;this.scene.add(obj)
   }
   this.batches.clear()
@@ -117,6 +138,13 @@ export class Scenery{
    if(!item.name.includes(':'))continue
    const room=item.name.split(':')[1]
    item.visible=room==='exterior'||!canSee||canSee.has(room==='street'?'bal':room)
+  }
+  if(this.compact){
+   this.view.setFromProjectionMatrix(this.projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+   for(const [mesh,submission] of this.batchesByMesh){
+    if(!this.stream)submission.restore()
+    else if(mesh.visible)submission.update(camera.position,this.view,canSee)
+   }
   }
  }
  add(g:T.BufferGeometry,x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat:string,ry=0,rx=0,rz=0,slope=0){

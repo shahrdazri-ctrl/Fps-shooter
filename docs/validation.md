@@ -107,7 +107,7 @@ The 28 tests now check the rifle cadence and the low-to-high profile separately.
 
 The earlier version at `36bc1a7` buffered press edges, then read the live axes and pointer for every catch-up tick. Its stalled run ended about 0.42 m from the baseline. All revised runs finish at X −9.8712, Z −7.3509 with 34 rounds left in the carbine. These are **simulated schedules**, independent of GPU speed. A separate continuous browser smoke passed real click, movement, aim, fire and reload on SwiftShader, at hundreds of milliseconds per frame.
 
-[Commands](../sim/commands.ts) accumulates mouse deltas once at the simulation boundary using the aim weight and current weapon at tick start. Immediate presentation starts from the last committed direction and previews only later samples. Blur, visibility loss, capture changes and respawn clear queued and held inputs. The sequence number stays monotonic. [The clock](../sim/clock.ts) permits at most 15 catch-up ticks per presentation, tracks dropped time and resets on lock changes. A one-second stall test drops 875 ms. [Render history](../presentation/interpolate.ts) interpolates body position, eye, stride and orientation across the last two simulation ticks. Current ammo and action state remain authoritative. Local look skips interpolation. History resets at life and round changes. Network players interpolate between received snapshots.
+[Commands](../sim/commands.ts) accumulates mouse deltas once at the simulation boundary using the aim weight and current weapon at tick start. Immediate presentation starts from the last committed direction and previews only later samples. Blur, visibility loss, capture changes and respawn clear queued and held inputs. The sequence number stays monotonic. [The clock](../sim/clock.ts) tracks dropped time and resets on lock changes. Its default 15-tick limit drops 875 ms from a one-second stall. The later foreground change below increases the local budget while locked. [Render history](../presentation/interpolate.ts) interpolates body position, eye, stride and orientation across the last two simulation ticks. Current ammo and action state remain authoritative. Local look skips interpolation. History resets at life and round changes. Network players interpolate between received snapshots.
 
 ## Continuous contact pass
 
@@ -293,3 +293,27 @@ The short search increased the cost of sight tests. The game now walks the 2 m g
 The six-round check at seed 104729 produced identical counts, location rankings and occupancy totals before and after this optimization. In a 72,000 tick `npx tsx tools/sustain.ts` check both versions visited 23 areas and completed six rounds, 5,629 shots and 576 deaths with zero falls and zero invalid grounded positions. Tick cost in ms at median / p95 / p99 measured 0.149 / 2.126 / 8.272 before and 0.100 / 0.820 / 2.207 after. Other jobs were active during both traces. These CPU times exclude rendering.
 
 The V6 material pass used samples 4504, 4537 and 4552 at 150.13, 151.23 and 151.73 seconds on the viewer grid. For [nine corresponding patches](reference/ductcolor.csv) median absolute RGB channel error across patches fell from 18.33 to 3.67 and worst from 46.67 to 12.67, 0–255 units. The first panel change made the ceiling too bright at 29.67. Darker overhead lining reduced this to 0.67. This is a surface fit on selected pixels. It does not measure whole-image agreement. Use `python tools/ductcolor.py viewer-png-directory before-directory after-directory` with V6 PNGs named by seconds with nine decimal places and free camera runs before and after the lining change. The baked scene has 49,928 triangles in the indirect solver and 1,358 direct occlusion proxies. The 123 tests include replay of every tick in both directions.
+
+## Low graphics and foreground timing
+
+The old Low preset still ran much of the surface shader on every fragment. The smaller program reads both traced diffuse terms, uses the same chart coordinates and keeps fog and a vertex approximation of the firing flash. It drops relief, the reflection field and per-pixel practical lights. A second change keeps static vertex buffers and streams a subset of visible indices. Triangles are grouped by spatial cell and room. Large triangles and those outside the measured height range get no extra room rejection. Two-sided foliage bypasses backface rejection. Switching out of Low restores the original index and draw range.
+
+On the same CPU and Chromium described above, the [paired trial](evidence/readback.csv) compares `5a04e37` with this change in two runs of 18 frames each per build, in reverse order on the second pair. Run the current `PASSES=full COUNT=3 URL=http://127.0.0.1:5173 node tools/split.mjs .cache/readback` script against each server with a `VITE_TEST=1` build. Six poses of one fixed match, 1920 × 1080 viewport, Low 720 × 405. The elapsed interval includes a synchronous one-pixel GPU readback. Other builds and browser trials were stopped for these samples.
+
+| Low, 36 samples each | Original | Revised |
+| --- | ---: | ---: |
+| Median elapsed in ms, averaging middle two | 438.0 | 249.55 |
+| p95 elapsed in ms | 870.8 | 623.4 |
+| Median CPU submission in ms | 5.8 | 8.3 |
+| Mean draw calls | 102.33 | 102.33 |
+| Mean triangles | 205,877 | 87,799 |
+
+The CPU submits more slowly. Savings come from the work done after submission. Synchronized times on this host do not predict hardware GPU performance. See the separate continuous test for actual frame intervals.
+
+`node tools/cull.mjs .cache/cull` checks the same diffuse shader with filtering disabled and enabled in the same browser. Originally, changing draw order caused a 44-pixel patch at camera 49. Keeping the original order reduced that difference to zero. [66 fixed views](evidence/cull.csv) at 640 × 360 submitted 10,015,294 vs 2,510,492 triangles in total. Five pixel locations out of 15,206,400 disagreed, at most one per view. Maximum single channel error 94. No GL errors. This test does not cover all possible peeks.
+
+### Missed frames
+
+`node tools/pacing.mjs` keeps browser timers, pointer lock and Web Audio running while withholding animation callbacks. Run against an instrumented server, with `BASELINE=1` to collect old results without the new assertions. In about one second, four press/release pairs 250 ms apart resulted in zero ticks and no shots during the interruption at `5a04e37`. With the same inputs, the foreground timer advanced 123 ticks in 1,018 ms with four shots and four reports. Local pause then advanced zero ticks in 500 ms.
+
+The draw callback and a timer share one monotonic clock. Events go to audio immediately and are queued once for presentation. The timer only services the match if the last update was at least 16 ms ago. Unlock clears it and a fresh capture discards any time spent away. A visible, captured offline game can process up to 60 overdue ticks. Online prediction keeps its 15-tick limit and leaves commands queued while 48 inputs are outstanding. Five-second ordinary Low samples dropped 3.775 s before, 1.971 s with the timer and new shader, and 0.148 s with the larger local budget. Endpoints can straddle a delayed frame. Rendering and main-thread stalls can still delay input.
