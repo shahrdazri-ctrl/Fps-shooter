@@ -1,40 +1,11 @@
 import {barrel} from '../sim/barrel.ts'
 import * as T from 'three'
-import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {surface} from './fabric.ts'
+import {material,mesh,shape,bulb,tube,batch,metal,silver,bronze,dark,rubber,glove,flesh} from './model.ts'
+import {compact} from './compact.ts'
 import {clamp} from '../physics/world.ts'
-import {smooth,plant,type Player} from '../sim/controller.ts'
+import {smooth,delta,plant,type Player} from '../sim/controller.ts'
 import {guns,scopeCurve,highCarry,tune} from '../sim/tuning.ts'
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
-const alloy=0x414953,edge=0x677079,brass=0xc78c4d,poly=0x1d222a,wrap=0x30353d,skin=0x985438
-function material(color:number,metal=.22,roughness=.53,cloth=false){
- return new T.MeshStandardMaterial({color,metalness:metal,roughness,map:cloth?surface('cloth'):null})
-}
-const metal=material(alloy,.54,.36),silver=material(edge,.51,.41),bronze=material(brass,.54,.4),dark=material(poly,.29,.51),rubber=material(wrap,.02,.78,true),glove=material(0x55493a,.04,.82,true),flesh=material(skin,.03,.81)
-export function mesh(root:T.Object3D,g:T.BufferGeometry,m:T.Material,x:number,y:number,z:number){
- const object=new T.Mesh(g,m);object.position.set(x,y,z);root.add(object);return object
-}
-export const shape=(p:T.Object3D,m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number,r=.005)=>mesh(p,r&&Math.min(w,h,d)>.006?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),m,x,y,z)
-export function bulb(p:T.Object3D,m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number){
- const b=mesh(p,new T.SphereGeometry(1,10,7),m,x,y,z)
- b.scale.set(w,h,d);return b
-}
-function tube(root:T.Object3D,m:T.Material,x:number,y:number,z:number,r:number,h:number,r2=r,n=16){
- const b=mesh(root,new T.CylinderGeometry(r,r2,h,n),m,x,y,z);b.rotation.x=Math.PI/2;return b
-}
-export function batch(group:T.Group){
- const batches=new Map<T.Material,T.BufferGeometry[]>()
- for(const node of group.children.slice())if(node instanceof T.Mesh){
-  node.updateMatrix()
-  const g=node.geometry.index?node.geometry.toNonIndexed():node.geometry.clone()
-  g.applyMatrix4(node.matrix)
-  if(!batches.has(node.material))batches.set(node.material,[])
-  batches.get(node.material)!.push(g)
-  node.removeFromParent()
- }
- for(const [m,gs] of batches)mesh(group,mergeGeometries(gs),m,0,0,0)
-}
 const lensMaterial=new T.MeshStandardMaterial({color:0x294953,roughness:.19,metalness:.42})
 function weapon(i:number){
  const root=new T.Group(),slide=new T.Group(),mag=new T.Group(),trigger=new T.Group(),muzzle=new T.Group()
@@ -52,6 +23,9 @@ function weapon(i:number){
  shape(trigger,silver,0,-.022,0,.012,.045,.012).rotation.x=-.27
  const magZ=handgun?.029:-.111
  mag.position.set(0,-.039,magZ);mag.rotation.x=handgun?-.25:.14
+ if(!i){
+  compact(root,mag,slide,h)
+ }else{
  shape(mag,metal,0,-.075,0,.046,.178,.069,.007)
  shape(mag,bronze,0,.018,0,.03,.012,.056)
  for(let k=0;k<3;k++)shape(mag,dark,0,-.084,(k-1)*.018,.048,.127,.009,.002)
@@ -93,7 +67,6 @@ function weapon(i:number){
   shape(slide,metal,.055,.002,-.021,.05,.012,.013)
   bulb(slide,dark,.084,.003,-.021,.013,.014,.014)
   shape(root,dark,0,.073,-.013,.062,.019,.115)
-  if(rifle){
    for(const z of [-.143,.006]){
     shape(root,dark,0,.085,z,.053,.068,.031)
     tube(root,bronze,0,h,z,.047,.025,.047,32)
@@ -108,21 +81,14 @@ function weapon(i:number){
     const knob=tube(root,dark,k?.046:0,k?h:h+.049,-.073,.023,.036,.023,20)
     knob.rotation.set(0,0,k?Math.PI*.5:0)
    }
-  }else{
-   for(const z of [.016,-.03]){
-    mesh(root,new T.TorusGeometry(.034,.0055,7,28),dark,0,h,z)
-    for(const f of [-1,1])shape(root,metal,f*.032,h-.011,z,.011,.049,.014)
-   }
-   for(let j=0;j<8;j++){
-    const a=j*Math.PI/7
-    shape(root,body,.034*Math.cos(a),h+.034*Math.sin(a),-.007,.01,.016,.052,.002).rotation.z=a
-   }
-   shape(root,bronze,0,h-.009,-.373,.004,.018,.006,.001)
-   for(const f of [-1,1])shape(root,metal,.019*f,h-.015,-.373,.006,.04,.01,.002)
-  }
+ }
  }
  for(const g of [mag,slide,trigger,root])batch(g)
- return {root,slide,mag,trigger,muzzle,h,magZ}
+ const rear=v(0,h,rifle?.119:handgun?.035:.016)
+ const front=v(0,h,rifle?-.179:handgun?-.133:-.032)
+ const grip=v(.009,-.083,.021)
+ const support=handgun?v(-.013,-.083,-.008):rifle?v(-.008,-.047,-.298):v(-.002,-.086,-.275)
+ return {root,slide,mag,trigger,muzzle,h,magZ,rear,front,grip,support}
 }
 // Weighted sleeve with three bones, including the wrist cuff. Local +Y points toward the palm.
 function sleeve(){
@@ -206,26 +172,37 @@ export class ViewRig {
   const {fraction}=barrel(p)
   const tuck=smooth(clamp((1-fraction)*2.3,0,1))*free
   const inert=motion*free*(1-reload)
-  this.lag.x=clamp(this.lag.x-(p.yaw-this.prevYaw)*.048,-.034,.034)*Math.exp(-seconds*12)
+  this.lag.x=clamp(this.lag.x-delta(this.prevYaw,p.yaw)*.048,-.034,.034)*Math.exp(-seconds*12)
   this.lag.y=clamp(this.lag.y-(p.pitch-this.prevPitch)*.051,-.026,.026)*Math.exp(-seconds*14)
   this.prevYaw=p.yaw;this.prevPitch=p.pitch
-  const hipX=scope?.28:.184
-  const hipZ=scope?-.582:i===2?-.434:-.403
-  const lateral=scope?Math.pow(free,2):free
-  const height=scope?Math.pow(free,1.45):free
+  const hipX=scope?.28:i===0?.138:.184
+  const hipZ=scope?-.582:i===2?-.434:-.428
+  // V1 7028–7035. The rear window moves inboard before approaching
+  // the eye. On release, the shoulder rolls out earlier.
+  const exit=p.sightExit||0
+  const gather=i===0?free**3.2+(free**.55-free**3.2)*exit:free
+  const spill=!i?exit*free*4*a:0
+  const lateral=scope?Math.pow(free,2):gather+.98*spill*a**5
+  const height=scope?Math.pow(free,1.45):gather
+  const depth=i===0?smooth(clamp((p.ads-.29)/.71,0,1)):a
   w.root.position.set(hipX*lateral+(.017*Math.sin(stride)*speed+this.lag.x)*inert-.042*reload,
-   -w.h-(i===2?.119:.082)*height-.058*low*free+(.013*Math.sin(2*stride)*speed+.0026*Math.sin(time*2.8)+this.lag.y-p.land*.29)*inert+.075*reload-.34*(swap+mantle)-.056*tuck,
-   hipZ+((scope?-.249:i===2?-.303:-.239)-hipZ)*a+.041*shot+.096*tuck-.051*reload)
+   -w.h-(i===2?.119:i===0?.018:.082)*height-.033*spill-(i===0?.024:.058)*low*gather+(.013*Math.sin(2*stride)*speed+.0026*Math.sin(time*2.8)+this.lag.y-p.land*.29)*inert+.075*reload-.34*(swap+mantle)-.056*tuck,
+   hipZ+((scope?-.249:i===2?-.303:-.239)-hipZ)*depth+.041*shot+.096*tuck-.051*reload)
   w.root.rotation.set(.069*shot*free+.55*reload-.36*tuck-.53*swap,
-   .156*free+.29*reload+.18*tuck,
-   -.055*free-.41*low*free-.72*reload-.23*bolt+.035*speed*inert*Math.cos(stride),'YXZ')
+   (i===0?.055:.156)*free+.29*reload+.18*tuck,
+   (i===0?.017:-.055)*free-.41*low*gather-.72*reload-.23*bolt+.035*speed*inert*Math.cos(stride),'YXZ')
+  if(!i){
+   // Compensate sight displacement from shoulder roll, not translation.
+   const displacement=w.rear.clone().applyQuaternion(w.root.quaternion).sub(w.rear)
+   w.root.position.addScaledVector(displacement,-(1-reload)*(1-tuck))
+  }
   if(scope){
    // Back-project the rear ring and solve root translation against its animated pivot.
    const phase=p.ads*(scopeCurve.length-1),index=Math.min(scopeCurve.length-2,Math.floor(phase))
    const [u,vv,diam]=scopeCurve[index].map((k,j)=>k+(scopeCurve[index+1][j]-k)*(phase-index))
    const scale=2*Math.tan(this.camera.fov*Math.PI/360)
    const z=.135/(diam*scale)
-   const ring=v(0,w.h,.119).applyQuaternion(w.root.quaternion)
+   const ring=w.rear.clone().applyQuaternion(w.root.quaternion)
    const reach=clamp(1.778/this.camera.aspect,.67,1.06)
    w.root.position.set((u-.5)*this.camera.aspect*z*scale*reach-ring.x+this.lag.x*inert-.068*reload,
     (.5-vv)*z*scale-ring.y+.063*reload+.012*Math.sin(2*stride)*speed*inert-.053*low*free-.35*(swap+mantle)-.064*tuck,
@@ -258,15 +235,15 @@ export class ViewRig {
   this.muzzle.setFromMatrixPosition(w.muzzle.matrixWorld)
   this.flash.position.copy(this.muzzle);this.flare.position.copy(this.muzzle);this.flare.rotation.z=p.serial*3.8
   this.flash.intensity=flash*1.2;this.flare.visible=flash>.03;this.flare.scale.setScalar(flash)
-  this.lens.set(0,w.h,scope?.119:i===2?.035:.016).applyMatrix4(w.root.matrixWorld).project(this.camera)
+  this.lens.copy(w.rear).applyMatrix4(w.root.matrixWorld).project(this.camera)
   for(const arm of this.arms){
    const {side:s,palm,m,bones}=arm,left=s<0
-   const grip=left?(i===2?v(-.013,-.083,-.008):v(-.008,-.047,-.298)):v(.009,-.083,.021)
+   const grip=(left?w.support:w.grip).clone()
    if(left)grip.lerp(v(w.mag.position.x-.008,w.mag.position.y-.085,w.magZ),mag)
    else grip.lerp(v(.078,-.013,-.017+w.slide.position.z),bolt)
    palm.position.copy(grip.applyMatrix4(w.root.matrixWorld))
    palm.quaternion.copy(w.root.quaternion)
-   palm.rotateX(left&&i!==2?-1.11*(1-mag)-.12:.05);palm.rotateZ(left?.53*(1-mag):.09)
+   palm.rotateX(left&&i===1?-1.11*(1-mag)-.12:.05);palm.rotateZ(left&&i===1?.53*(1-mag):.09)
    if(left&&p.mantle&&world){
     const q=plant(p.mantle)
     const at=world.worldToLocal(v(q.x,q.y,q.z))

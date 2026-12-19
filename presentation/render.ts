@@ -89,7 +89,7 @@ export class Render{
   }
   for(const [mesh,mat] of this.materials){
    if(!low){mesh.material=mat;continue}
-   if(!this.simple.has(mat))this.simple.set(mat,new T.MeshLambertMaterial({color:mat.color,map:mat.map}))
+   if(!this.simple.has(mat))this.simple.set(mat,new T.MeshLambertMaterial({color:mat.color,map:mat.map,vertexColors:mat.vertexColors,transparent:mat.transparent,opacity:mat.opacity,side:mat.side,depthWrite:mat.depthWrite,alphaTest:mat.alphaTest}))
    mesh.material=this.simple.get(mat)!
   }
  }
@@ -111,7 +111,8 @@ export class Render{
    c.rotation.set(p.pitch+p.kick,-p.yaw-p.sway,roll,'YXZ')
    // Interpolate projection scale. A sight multiplies focal length at
    // every preferred FOV. Its physical rear housing lives on the rig.
-   c.fov=2*Math.atan(Math.tan(prefs.fov*Math.PI/360)/(1+(guns[p.slot].zoom-1)*a))*180/Math.PI
+   const zoomWeight=p.slot===0?smooth(Math.min(1,p.ads*1.12)):a
+   c.fov=2*Math.atan(Math.tan(prefs.fov*Math.PI/360)/(1+(guns[p.slot].zoom-1)*zoomWeight))*180/Math.PI
   }
   c.updateProjectionMatrix()
   c.updateMatrixWorld()

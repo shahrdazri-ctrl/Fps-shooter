@@ -50,7 +50,7 @@ Run `npx tsx tools/crossing.ts .cache/crossing.csv` for the [paired trial](refer
 | Footfall travel | 2.18 m sprint, 1.27 walk, 0.91 crouch, 0.69 crawl | Chosen distances drive both sound and stride. |
 | Slide | 8.46 m/s entry, 0.54 s, drag 1.38/s | Chosen for entry through the low passage and sideways cover changes. Eye follows an analytic damped step with rate 34/s. |
 | Dive and jump | 7.2 m/s dive with 4.45 m/s up, 5.55 m/s jump, 18 m/s² gravity | Chosen for the roof and double jump. Low landing and failed leaps are tested. |
-| Weapon timing | Carbine aim 196 ms, insert 1.12 s, reload 1.73 s. Pistol aim 147 ms, insert 0.82 s, reload 1.31 s. Swap 380 ms, nominal sprint recovery 106 ms. | Chosen for readable hand motion and responsiveness. No same-weapon timing validation for these values. |
+| Weapon timing | Carbine aim 196 ms, insert 1.12 s, reload 1.73 s. Pistol aim 147 ms, insert 0.82 s, reload 1.31 s. Swap 380 ms, nominal sprint recovery 106 ms. | Chosen for readable hand motion and responsiveness. The later compact comparison below evaluates visible aim timing. |
 | Damage and spread | Carbine 27, bolt 112, pistol 39 before hit modifiers. Hip spreads 0.041, 0.075 and 0.032 radians. | Chosen against 100 HP. Hit tracing checks the muzzle against nearby cover. First shot kick exceeds follow-up kick. Spring constants and kick strengths are playtest settings. |
 | Sound | Filtered noise and oscillators, pan, distance and occlusion filtering, limiter | Chosen synthesis. Supplies shot, mechanism, movement, surface and hit cues. No copied audio. |
 
@@ -97,7 +97,7 @@ npx tsx tools/counter.ts .cache/counter.csv
 
 ### Sighted movement and stopping
 
-In V1 Gunfight, an automatic with a circular sight moves down the tiled landing and approaches the bedroom from the balcony. Its background focal length is different from hip fire. At 640 × 360, the landing at 206–248 gives a median 298.4 px (middle half 288.8–305.5). The balcony at 1399–1456 gives 294.1 px (244.8–315.9). Fits close to head-on are weak in isolation. The opposite approach with the heavier 50-round gun at 2451–2473 gives 263.4 px and slower travel. That setup is excluded. For the carbine, 1.599× focal scaling gives 298.0 px at the default 88° vertical setting. The separate viewmodel projection stays fixed. The previous fixed 8° reduction gave only 214.5 px.
+In V1 Gunfight, an automatic with a circular sight moves down the tiled landing and approaches the bedroom from the balcony. Its background focal length is different from hip fire. At 640 × 360, the landing at 206–248 gives a median 298.4 px (middle half 288.8–305.5). The balcony at 1399–1456 gives 294.1 px (244.8–315.9). Fits close to head-on are weak in isolation. The opposite approach with the heavier 50-round gun at 2451–2473 gives 263.4 px and slower travel. That setup is excluded. The first carbine fit used 1.599× focal scaling for 298.0 px at the default 88° vertical setting. The separate viewmodel projection stays fixed. The previous fixed 8° reduction gave only 214.5 px.
 
 Reproduce [floor measurements](reference/ground.csv) with `OPENBLAS_NUM_THREADS=1 python tools/ground.py ../sources`. Pyramidal Lucas–Kanade tracks candidate floor patches over 3 or 4 display intervals. Reject tracks with more than 1.05 px round trip error, then intersect the start rays with a horizontal floor. Fit translation and small angle corrections by robust reprojection, with architectural directions as priors. Retain windows with at least 12 tracked corners and over 53% within 1.75 px. Rails, the gun and the player's own shadow can contaminate the estimate. Windows overlap. Speed assumes a level 1.62 m eye and fixed zoom over each window. Neither the stick position nor the exact release is visible.
 
@@ -119,3 +119,20 @@ At focal lengths of 270 and 330 px, the new mean errors on the terrace are 0.326
 The 120 ms jump buffer retains a press at tick 69 for a level landing at tick 73. A press at tick 46 expires. A second jump spends up to 9.5% vertical impulse with a linear 0.96 s recovery, retaining enough height for successive balcony launches. The 213 ms low hold separates tap from dive. A shared 880 ms cooldown prevents repeated launch. These are design values, tested with [deterministic input](../tests/stance.test.ts).
 
 The [rear clearance model](../sim/footprint.ts) sweeps 1.26 m behind the shoulder capsule at radius 0.277 m. Boots tuck when the path is short. Aiming past a wall rolls the shoulders with a 16/s blend. Yaw stays under player control. The hit volumes and third-person knees follow the same available length. This remains an approximation for poses tightly folded against a wall. The 450 ms climb validates 24 swept chords, checks support from above and rechecks at 120 Hz. The support palm plants between 13% and 35% and releases by 59%. At takeoff a mantle interrupts reload, with any seated ammunition preserved. An empty chamber still requires closing after the climb.
+
+### Compact optical fit
+
+V1 6828 identifies the Jackal loadout with the rectangular window. The 30-round and heavy optics in earlier rounds are separate. The Kestrel keeps the custom magazine and cadence, with this smaller window and its associated zoom. [Architectural line fits](reference/compact-focus.csv) give a median focal length of 189.469 px over 22 usable samples in 6991–7028 and 255.384 px over 13 usable samples in 7034–7046. Zoom now uses 1.354× instead of 1.599×. The idle view down the arch has poor vanishing-point support and was excluded from the focal estimate.
+
+[Run the comparison](../tools/compact.mjs) against a dev server with `node tools/compact.mjs .cache/hold.csv`. At 640 × 360 the projected center of the rear window is compared to its visible outline. Width uses two rear edges 68 mm apart. Source picks have about 6 px uncertainty at rest and up to 15 px in motion. The width of the whole silhouette also varies with yaw. See [previous](reference/compact-before.csv) and [fitted](reference/compact.csv) ticks. This isolates the pose with constant heading and simulates the inputs at 120 Hz. Firing, hit effects, the changing view direction and the source's underlying inputs are uncontrolled differences.
+
+| V1 action | Samples | Previous median error, px | New median / worst, px | New median width error, px |
+|---|---:|---:|---:|---:|
+| Idle 6828 | 1 | 86.59 | 10.40 / 10.40 | 1.25 |
+| Raise 7028–7035 | 8 | 64.45 | 8.29 / 12.41 | 9.99 |
+| Release 7047–7053 | 7 | 55.93 | 15.62 / 28.31 | 11.83 |
+| Separate slide 7098–7107 | 10 | 6.18 | 5.73 / 70.71 | 28.23 |
+
+The first trial put the resting point at (433,191). Lowering it another 4 mm improved both moving fits while increasing idle error from 7 to 10 px. Centering precedes the close approach. X passes about 10%, 50% and 90% by 7029, 7030 and 7032. The reference centers in about four frames, enlarges toward the eye through 7034 and has a small left overshoot. The controlled path goes from U 433 to 408, 362, 332, 322 and 320 over five intervals. On release a separate weight lowers the stock. Phase survives reversal, including a single tick of aim. All slots are exercised at every partial tick by [this test](../tests/aim.test.ts).
+
+On the slide, high carry begins dropping at 7096. Six ticks of aim before the first legible window at 7098 are inferred. Center error clears the 19.2 px threshold after the first sample, but the simulated housing is already 101 px wide at 7102 versus roughly 41 px. It reaches its final size about four frames early. The late correction to release and a shared 4 mm vertical adjustment followed the first slide evaluation. The approach timing was held fixed. This is not a blind test of the entire pose.

@@ -65,6 +65,19 @@ export function surface(name:string){
   }
  }else if(name==='cloth'||name==='iron'){
   for(let i=0;i<512;i+=3){rect(0,i,512,1,'#33333316');rect(i,0,1,512,'#69696918')}
+ }else if(name==='anodized'){
+  rect(0,0,n,n,'#dadada')
+  for(let j=0;j<4200;j++){
+   const x=r()*512,y=r()*512,z=2+r()**4*145
+   rect(x,y,z,.2+r()*.8,j%2?'#11162215':'#fffbe81f')
+   if(x+z>512)rect(x-512,y,z,.8,'#11162210')
+  }
+  for(let i=0;i<800;i++){
+   c.save();c.translate(512*r(),512*r());c.rotate(.68*(r()-.5))
+   const len=1+42*r()**6
+   rect(0,0,len,.54,'#262a333d');rect(0,.66,len,.6,'#fff8ebab')
+   c.restore()
+  }
  }else if(name==='art'){
   const g=c.createLinearGradient(0,0,0,512)
   g.addColorStop(0,'#465668');g.addColorStop(.47,'#f5c181');g.addColorStop(1,'#233532')

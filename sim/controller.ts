@@ -11,7 +11,7 @@ export function player(id:number){
  x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],eyeRate:0,ground:true,land:0,
  stance:0,want:0,lowTime:0,jumpBuffer:0,jumpRest:0,rear:0,rollOver:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
  sprint:false,rush:0,stride:0,lean:0,turn:0,slot:0,to:0,swap:0,chamber:guns.map(()=>false),rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
- reload:0,empty:false,ads:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
+ reload:0,empty:false,ads:0,sightExit:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
 }
 export type Player=ReturnType<typeof player>
 export function eye(p:Player):XYZ{return {x:p.x,y:p.y+p.eye,z:p.z}}
@@ -235,7 +235,10 @@ export function control(p:Player,u:Input,emit:Emit=()=>{}){
  const ready=!p.reload&&!p.swap&&!p.mantle
  if(ready&&p.grenades&&u.press&K.throw){p.grenades--;p.recovery=.32;emit('throw',p)}
  const ads=!!(ready&&u.held&K.aim)
- p.ads=approach(p.ads,+ads,dt/(g.ads*(ads?1:.78)))
+ // Keep a continuous reversible transition even on very short taps.
+ p.ads=approach(p.ads,+ads,dt/(g.ads*(ads?1:i===0?.70:.78)))
+ p.sightExit=approach(p.sightExit,+!ads,dt*(ads?10:16))
+ if(!p.ads)p.sightExit=0
  if(!trigger||!ready||p.cycle>1e-7||p.recovery>0)return
  p.fireQueue=0
  if(!p.rounds[i]){if(u.press&K.fire)emit('dry',p);return}
