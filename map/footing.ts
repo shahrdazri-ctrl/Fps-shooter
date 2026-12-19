@@ -1,7 +1,7 @@
 import {blocks,room,galleyShift} from './measurements.ts'
 // First-person sound, boot contacts and the visible textiles use the same bounds.
 export const runners:[number,number,number,number,number,number,number,string][]=[
- [-19.79,.009,7.63,3.18,.013,3.7,0xffe2bc,'rug'],
+ [-19.948,.009,7.547,3.34,.013,3.724,0xffedbd,'rug'],
  [-12.553,.012,-.614,2.134,.018,3.886,0xc7d4ad,'rug'],
  [0,.009,-7.02,8,.013,1.52,0xffffff,'runner'],
  [-6.817,.011,7.473,2.802,.018,3.081,0xb89977,'rug'],

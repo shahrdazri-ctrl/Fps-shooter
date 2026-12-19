@@ -1,3 +1,4 @@
+import {folio,kilim,nocturne} from './furnishings.ts'
 import * as T from 'three'
 export function generator(seed:number){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
 export const textureCache=new Map<string,T.CanvasTexture>()
@@ -55,14 +56,11 @@ export function surface(name:string){
    c.fillStyle=g;c.fillRect(i*32,j*64,32,64);rect(i*32,j*64,32,3,'#351900a2')
   }
  }else if(name==='rug'||name==='runner'){
-  rect(0,0,512,512,name==='rug'?'#972f20':'#233233')
-  for(let i=0;i<9;i++){
-   c.lineWidth=3;c.strokeStyle=i%2?'#cca262':'#231f15';c.strokeRect(5+i*5,5+i*5,502-i*10,502-i*10)
-  }
-  for(let x=60;x<460;x+=28)for(let y=60;y<460;y+=28){
-   c.save();c.translate(x,y);c.rotate(.7854)
-   rect(-9,-9,18,18,'#ffdf9a99');rect(-7,-7,14,14,'#422b21');rect(-3,-3,6,6,'#e8b76a');c.restore()
-  }
+  kilim(c,r,name==='runner')
+ }else if(name==='still'){
+  nocturne(c,r)
+ }else if(name==='folio'){
+  folio(c,r)
  }else if(name==='cloth'||name==='iron'){
   for(let i=0;i<512;i+=3){rect(0,i,512,1,'#33333316');rect(i,0,1,512,'#69696918')}
  }else if(name==='seaGlass'){

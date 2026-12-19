@@ -22,13 +22,17 @@ export function irradiance(x:number,y:number,z:number,result:T.Color){
 }
 export function incident(x:number,y:number,z:number,n:T.Vector3){
  const outside=(Math.abs(x)<5&&Math.abs(z)<4.6)||z>10||x>=23||x<=-23
- const brightness=outside?(y<0?Math.max(.09,1+y/12):1):.37
+ // Closed circulation spaces receive less side fill than the window bays.
+ const passage=x> -16.56&&x< -10.56&&z<4.57&&z> -4.8
+ const brightness=outside?(y<0?Math.max(.09,1+y/12):1):passage?.115:.37
  const facing=.73+.21*n.y+.14*n.x+.18*n.z
  const col=new T.Color(.61,.69,.81).multiplyScalar(brightness*facing)
  if(!outside){
  for(const l of lights){
   const a=l.x-x,b=l.y-y,c=l.z-z,r=a*a+b*b+c*c
   if(r>22)continue
+  // Limit low-cost detail illumination through partitions.
+  if(passage&&(l.x<=-16.4||l.x> -10.65||Math.abs(l.z)>=4.6))continue
   const factor=(.18+.82*Math.max(0,(a*n.x+b*n.y+c*n.z)/Math.sqrt(.02+r)))*l.p*3.95*(1-r/23)/(.94+r)
   col.r+=l.c.r*factor;col.g+=l.c.g*factor;col.b+=l.c.b*factor
  }

@@ -1,3 +1,4 @@
+import {Practicals} from "./practicals.ts"
 import {ContactPass} from './contact.ts'
 import {detailed} from './reflection.ts'
 import {reaction} from '../sim/recoil.ts'
@@ -19,6 +20,7 @@ export class Render{
  scene=new T.Scene()
  camera=new T.PerspectiveCamera(70,1,.027,110)
  world=new Scenery()
+ bulbs=new Practicals()
  contact=new ContactPass()
  rig=new ViewRig()
  actors:Actor[]=[]
@@ -41,7 +43,7 @@ export class Render{
  constructor(){
   this.scene.background=new T.Color(0xfbe9c9)
   this.scene.fog=new T.FogExp2(0xffe4c5,.022)
-  this.scene.add(this.world.scene,this.fill,this.fx.root)
+  this.scene.add(this.world.scene,this.fill,this.fx.root,this.bulbs)
   const sun=new T.DirectionalLight(0xffefde,1.6)
   sun.position.set(-3,7,4);this.scene.add(sun)
   this.renderer.autoClear=false;this.renderer.info.autoReset=false
@@ -140,6 +142,7 @@ export class Render{
   this.positionCamera(p,freeCam)
   const origin=c.position,forward=c.getWorldDirection(this.forward)
   this.world.cull(c,forward)
+  this.bulbs.step(c,directWeight.value)
   for(const [i,actor] of this.actors.entries()){
    const q=state.players[i]
    actor.root.visible=actor.shadow.visible=!!q&&q.id!==p.id&&!freeCam

@@ -80,7 +80,7 @@ export function entrance({box,rod,ball}:Scenery){
  rod(-11.037,1.151,-10.884,.021,.187,iron,0,Math.PI/2,1,'iron')
  for(const [x,c,h,w] of [[-10.861,dark,1.062,1.134],[-10.892,0x90a7a7,.992,1.077]])box(x,1.816,-10.855,.041,h,w,c,'iron')
  for(const k of [0,1,2])rod(-10.974,.996,-10.388-k*.098,.045,.128,[shell,0xb6934b,0x80969a][k])
- for(const sign of [-1,1])box(-12.35+sign*1.176,1.768,-10.145,.882,3.536,.039,0xf1dcbb,'plaster')
+ for(const sign of [-1,1])box(-12.35+sign*1.176,1.768,-10.145,.882,3.536,.039,0xb59c73,'plaster')
  box(-11.452,1.389,-10.183,.087,.152,.045,walnut)
  ball(-11.378,.452,-12.163,.68,.105,.771,shell)
  ball(-11.378,.509,-12.128,.482,.022,.596,0xd8c7b8)

@@ -1,4 +1,4 @@
-import {members} from '../map/frames.ts'
+import {members,frames,archRise} from '../map/frames.ts'
 import * as T from 'three'
 import {charts,WIDTH,HEIGHT,BOUNCE_HEIGHT,BOUNCE_WIDTH,bounceCharts} from '../map/atlas.ts'
 import {blocks,H,portals,casements,type Block} from '../map/measurements.ts'
@@ -24,7 +24,7 @@ export class Scenery{
    const edge=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(w,h,d)),new T.LineBasicMaterial({color:0x4cfaff}))
    edge.position.set(x,y,z);this.debug.add(edge)
    if(kind==='wall'){
-    const side=w<d,span=side?d:w
+    const side=w===.2||w===.33||d!==.2&&w<d,span=side?d:w
     const plain=b.id.startsWith('Wbath')||b.id.startsWith('duct')||b.id.startsWith('darkroom')||b.id.startsWith('Ebed')||b.id.startsWith('bed ')
     if(y-h/2<.05&&h>.5&&!plain){
      for(const [e,t,col] of [[.093,.185,ivory],[.18,.042,0xb48c56],[.23,.034,ivory],[1.19,.059,ivory],[1.226,.019,0xa28659]]){
@@ -32,10 +32,11 @@ export class Scenery{
       this.box(x,e,z,w+(side?.05:0),t,d+(!side?.05:0),col)
      }
      if(h>1&&Math.abs(x)>4.9&&Math.abs(z)<10.1){
-      this.box(x,.64,z,w+(side?.015:0),1.06,d+(side?0:.015),0xe5cca0,'wood')
-      for(let j=0;j<Math.floor(span/.76);j++){
-       const q=(j+.5-span/.76/2)*.76
-       for(const a of [-.29,.29])this.box(x+(side?0:q+a),.58,z+(side?q+a:0),side?w+.04:.032,.56,side?.032:d+.04,ivory)
+      this.box(x,.64,z,w+(side?.015:0),1.06,d+(side?0:.015),0xe6d3ad,'enamel')
+      const count=Math.floor(span/.76)
+      for(let j=0;j<count;j++){
+       const q=(j+.5-count/2)*.76
+       for(const a of [-.29,.29])this.box(x+(side?0:q+a),.68,z+(side?q+a:0),side?w+.04:.032,.759,side?.032:d+.04,ivory)
        for(const a of [.31,1.05])this.box(x+(side?0:q),a,z+(side?q:0),side?w+.04:.61,.031,side?.61:d+.04,ivory)
       }
      }
@@ -66,14 +67,14 @@ export class Scenery{
    if(!vent)trim(0,top+.138,w+.36,.041,thick+.05,ivory)
    if(sill>0)trim(0,sill-.027,w+.17,.054,thick+.03,color)
    if(style==='arch'){
-    for(const s of [-1,1])for(let k=0;k<8;k++){
-     const theta=(k+.5)*Math.PI/16
-     const u=w/2-.39+.39*Math.cos(theta),y=top-.39+.39*Math.sin(theta)
-     trim(u*s,y,.087,.085,.28,ivory,Math.PI/2+theta*s)
-     trim(s*(u+(w/2-u)/2),y+.035,w/2-u+.04,.088,.2,0xcdaf7c)
+    for(const s of [-1,1])for(let k=0;k<12;k++){
+     const theta=(k+.5)*Math.PI/24
+     const u=w/2-archRise+archRise*Math.cos(theta),y=top-archRise+archRise*Math.sin(theta)
+     trim(u*s,y,.064,.088,.296,ivory,Math.PI/2+theta*s)
     }
    }
   }
+  for(const b of frames)if(b.id.includes(' spring '))this.box(b.x,b.y,b.z,b.w,b.h,b.d,ivory)
   for(const leaf of casements){
    const {x,z,dx,dz,reach}=leaf,yaw=Math.atan2(-dz,dx)
    for(const [i,[t,y,w,h,d]] of members(leaf).entries()){
@@ -123,7 +124,7 @@ export class Scenery{
    n.set(n.x/w,n.y/h,n.z/d).normalize().applyQuaternion(rot)
    n.z-=n.y*slope;n.normalize()
    b.pos.push(p.x,p.y,p.z);b.norm.push(n.x,n.y,n.z)
-   const unique=['art','runner','rug','bathmat','travel','flowers'].includes(mat)
+   const unique=['art','still','folio','runner','rug','bathmat','travel','flowers'].includes(mat)
    const repeat=mat==='parquet'?2.56:mat==='wood'?2.5:mat==='cloth'?.76:2.2
    if(unique)b.uv.push(uv.getX(i),uv.getY(i))
    else if(mat==='checks'){

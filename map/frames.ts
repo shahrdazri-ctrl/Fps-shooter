@@ -9,6 +9,7 @@ export function members({reach,top}:typeof casements[number]){
  for(let i=0;i<=5;i++)rails.push([reach*.5,.072+i*(top-.133)/5,reach,i===0||i===5?.12:.046,.064])
  return rails
 }
+export const archRise=.39
 export const frames:Block[]=[]
 for(const leaf of casements){
  const {x,z,dx,dz}=leaf
@@ -28,5 +29,13 @@ for(const p of portals){
  }
  for(const s of [-1,1])member('jamb '+s,s*(w/2+.048),(sill+top)/2,vent?.05:.111,top-sill,depth)
  member('head',0,top+.06,w+.26,vent?.042:.13,depth)
+ if(style==='arch'){
+  // Stepped backing behind the molded arc, shared with the collision query.
+  const h=archRise/9
+  for(const sign of [-1,1])for(let k=0;k<9;k++){
+   const depth=archRise-Math.sqrt(archRise**2-((k+.5)*h)**2)
+   member('spring '+sign+' '+k,sign*(w-depth)*.5,top-archRise+(k+.5)*h,depth,h,.208)
+  }
+ }
  if(sill>0)member('sill',0,sill-.027,w+.17,.054,depth+.03)
 }
