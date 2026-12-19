@@ -52,7 +52,7 @@ export function path(start:XYZ,target:XYZ){
  }
  return out.reverse()
 }
-export function brain(){return {leap:0,target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
+export function brain(){return {phase:0,variant:-1,leap:0,engage:0,flank:0,target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
 export type Brain=ReturnType<typeof brain>
 const beats=[[10.5,-7.5],[7.5,1.6],[8.5,9],[7.5,-3],[3.9,3.8],[2.8,-7],[8.6,11.5],[3.3,-9.12]]
 export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number):Input{
@@ -60,28 +60,40 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
  let press=0,held=0,dx=0,dz=0
  if((tick+p.id*7)%11===0){
   let nearest=25
+  const prior=b.target,lastSeen=b.past
   b.seen=false
   for(const q of all)if(q.team!==p.team&&q.hp>0){
    const r=dist(p,q)
-   if(r>nearest)continue
+   // Retain a visible target at similar range. Scanning a group must not
+   // reset reaction time on every closer candidate in player-array order.
+   const cost=r-(prior===q.id?1.9:0)
+   if(cost>nearest||r>25)continue
    const bearing=Math.atan2(q.x-p.x,p.z-q.z)
    const hear=q.age<.16&&r<13||q.sprint&&r<5
    if((r<2.8||Math.abs(delta(p.yaw,bearing))<1.32)&&line(o,eye(q))){
-    if(b.target!==q.id||t>b.past+.35)b.reaction=t+.19+rnd()*.26
     b.target=q.id;b.last={x:q.x,y:q.y,z:q.z};b.aimY=q.y+q.h*.74
-    b.seen=true;b.past=t;nearest=r
+    b.seen=true;b.past=t;nearest=cost
    }else if(!b.seen&&hear&&t>b.past+.35){
     b.last={x:Math.round(q.x),y:0,z:Math.round(q.z)}
     b.target=-1;b.past=t-.38;b.plan=0
    }
   }
+  if(b.seen){
+   if(prior!==b.target||t>lastSeen+.35)b.reaction=t+.19+rnd()*.26
+   if(t>lastSeen+.85)b.engage=t
+   if(t>b.engage+4+(b.phase*.37)&&t>b.flank&&nearest>5){
+    b.engage=t;b.flank=t+1.25+b.phase*.13;b.plan=0
+   }
+  }
  }
- const phase=t*3+p.id*2
+ // Independent burst and strafe timings prevent a fixed advantage for one team.
+ if(b.variant<0){b.variant=Math.floor(rnd()*beats.length);b.phase=rnd()*Math.PI*2}
+ const phase=t*3+b.phase
  if(p.rounds[p.slot]===0||(!b.seen&&p.rounds[p.slot]<9))press|=K.reload
  const memory=b.past>0&&t-b.past<1.65
  if(t>b.plan){
   const s=(p.team===0?1:-1)*(b.goal%2===0?1:-1)
-  const [x,z]=beats[(p.id+Math.floor(b.goal/2))%beats.length]
+  const [x,z]=beats[(b.variant+Math.floor(b.goal/2))%beats.length]
   const goal=memory?b.last:{x:x*s,y:0,z}
   if(dist(p,goal)<1.2&&!memory)b.goal++
   b.route=path(p,goal);b.plan=t+.66+rnd()*.38
@@ -97,7 +109,10 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   const dir=b.leap||Math.sign(next.x-p.x)
   const drift=11.49-p.z
   let steer=clamp(2.4*drift-.27*p.vz,-1,1)
-  if(p.ground&&Math.abs(drift)<.31&&Math.abs(p.vz)<1.65&&p.vx*dir>2.96){
+  // Reversing direction on the middle platform needs a run-up to its edge.
+  const edge=Math.abs(p.x)<2?1.26: -3.2
+  const launch=edge-dir*p.x<.69
+  if(launch&&p.ground&&Math.abs(drift)<.31&&Math.abs(p.vz)<1.65&&p.vx*dir>2.96){
    press|=K.jump;b.leap=dir
   }
   // Align before committing. Use full air control across the missing floor.
@@ -109,7 +124,7 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   return {...idle,press,held:b.leap?K.run:0,yaw,pitch:0,x:vx*Math.cos(yaw)+steer*Math.sin(yaw),z:vx*Math.sin(yaw)-steer*Math.cos(yaw)}
  }
  let yaw=p.yaw,pitch=p.pitch*.92
- if(b.seen&&memory){
+ if(b.seen&&memory&&(t>b.flank||dist(b.last,p)<5)){
   const q=b.last,d=Math.hypot(q.x-p.x,q.z-p.z)
   const heading=Math.atan2(q.x-p.x,p.z-q.z)
   const err=delta(yaw,heading)
@@ -118,14 +133,15 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   if(t>b.reaction-.1)held|=K.aim
   if(Math.abs(err)<.18&&t>b.reaction&&Math.sin(phase*1.8)<.83&&!p.reload)held|=K.fire
   dx=Math.cos(yaw)*Math.sin(phase)*.77;dz=Math.sin(yaw)*Math.sin(phase)*.77
-  if(p.hurt<.45&&!p.stance&&p.ground)press|=K.low
+  // A crouch tap at landing speed would become a slide across the scaffold.
+  if(p.hurt<.45&&!p.stance&&p.ground&&Math.hypot(p.vx,p.vz)<4)press|=K.low
  }else if(next){
   dx=next.x-p.x;dz=next.z-p.z
   const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d
   yaw+=clamp(delta(yaw,Math.atan2(dx,-dz)),-.054,.054)
   if(p.stance!==next.posture&&!p.slide&&p.ground&&!p.want!==!next.posture)press|=next.posture===2||p.stance===2?K.prone:K.low
   if(p.ground&&next.y>p.y+.305&&Math.abs(p.x)>5)press|=K.jump
-  if(p.id%3!==1||p.z>10)held|=K.run
+  if(b.variant%3!==1||p.z>10)held|=K.run
   if(p.sprint&&p.ground&&p.cool===0&&Math.abs(p.z+7)<.32&&Math.abs(p.x)<4&&rnd()<.006)press|=K.slide
  }
  // Look ahead by braking distance when fighting near a ledge.

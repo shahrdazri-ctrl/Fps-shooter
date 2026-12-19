@@ -4,6 +4,8 @@ A first-person team deathmatch in two apartments across a courtyard. Cut through
 
 ![Opening view with HUD, teammate and Kestrel carbine in the living room](docs/evidence/living.jpg)
 
+[Watch a short round](docs/evidence/round.webm) with a carbine, respawn and last-second win. This seeded bot match was rendered at fixed simulation intervals. See the [performance measurements](docs/validation.md) for real frame times.
+
 ## Play locally
 
 Use Node.js 22.12 or newer, npm, and a desktop browser with WebGL 2, pointer lock, keyboard, and mouse. Hardware acceleration is strongly recommended. Install dependencies once with an internet connection. The game serves its own assets and sound.

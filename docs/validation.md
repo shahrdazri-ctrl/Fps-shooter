@@ -11,6 +11,8 @@ npm run lint
 npm test
 npm run build
 npx tsx tools/sustain.ts
+COUNT=64 LIMIT=5 npx tsx tools/balance.ts
+SEED=104729 COUNT=48 LIMIT=20 npx tsx tools/balance.ts
 npx tsx tools/survey.ts .cache/survey
 npm start
 ```
@@ -44,6 +46,16 @@ Two independent Chromium contexts connected to a common authoritative server in 
 | An empty reload could evade the final chamber step during a switch | Stored chamber state per weapon and restored it on return. | Pre-insert and post-insert cases pass. |
 | A single 720 rpm estimate depended on only four shot intervals | Extended the readout sequence and checked mixed audio. | 700 rpm measured and simulated over 14 intervals. See [tuning](tuning.md). |
 | Salon looked straight into the kitchen | Fit the furnished wall, relocated the opening and separated dining. | TV error fell from roughly 21 px to 3 px. The [survey](map.md) details the remaining geometry uncertainty. |
+
+The [recording](evidence/round.webm) shows 249 frames of a first-to-five bot round at 960 × 540 with the browser renderer, synthesized sound, normal hit tests and HUD. The viewpoint player goes down near the court, respawns on the south balcony and scores the final point at tick 1055. Run `SEED=9751 node tools/record.mjs .cache/movie` with the development server running. Video frames are separated by five simulation steps and encoded at 24 fps. The clip shows the simulation in game time. The test machine rendered it slower than real time.
+
+## Bot balance after the dining change
+
+The first 64 rounds to five on seeds 9742–9805 exposed a west-side disadvantage. West won 4 rounds, took the first elimination twice and lost 80 lives in under two seconds against just 3 in the east. A spawn-only change left west at 5 wins. The constant burst timing and initial destinations tied to slot numbers were also asymmetric. Making them independent per life, keeping a visible target between scans and adding short flanks after sustained contact produced 26 west wins and 28 first eliminations. Early deaths were 46 on each side. Over the first 32 seeds to 20, west went from 8 to 13 wins.
+
+A separate run on 48 seeds starting at 104729 gave 22 west and 26 east wins to 20. The middle round took about 28 s. West lost 108 lives within two seconds and east lost 78, so a spawn advantage is still possible. Tests exercise all 12 starting positions for headroom, floor, spacing and opposing sightlines. Bots can still arrive together immediately after spawn.
+
+A 600 s repeat with faster engagements exposed one scaffold fall. A wounded bot tapped crouch after landing at running speed and slid off the edge. A regression test now covers that landing. After braking, the simulation finished 8 rounds, with 771 deaths, no falls and no invalid grounded positions across 15 named areas. Timing in ms per tick was 0.050 / 0.422 / 2.258 at median / p95 / p99. All 22 tests, type checking, lint and the production build passed.
 
 ## Rendering and cost
 
