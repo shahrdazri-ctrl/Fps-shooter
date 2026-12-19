@@ -86,6 +86,12 @@ try{
   play('buffer',196,{x:-10,z:-7.13},k=>({press:k===0||k===69?jump:0}))
   play('aperture',92,{x:3.97,z:6.22,yaw:Math.PI/2},k=>({press:k===0?prone:k===61?shot:0,held:aim}))
   play('balcony',234,{x:3.79,y:-.045,z:11.49},k=>({z:1,held:run,press:k===60||k===143?jump:0}))
+  for(const d of [-1,1]){
+   play(d<0?'planter':'planter-reverse',428,{x:-12.75-4.45*d,y:-.045,z:11.294,yaw:d*Math.PI/2,bodyYaw:d*Math.PI/2},k=>{
+    const move=k<124||k>=300
+    return {z:move?1:0,held:move?run:aim,press:[0,70,324].includes(k)?jump:k===230?shot:0}
+   })
+  }
   play('mantle',90,{x:-15.085,z:-8.15,yaw:Math.PI/2},k=>({press:k===0?jump:0}))
   play('mantle-palm',90,{x:-15.085,z:-8.15,yaw:Math.PI/2,pitch:-.69},k=>({press:k===0?jump:0}))
   play('blocked',40,{x:-7.94,z:1.56},k=>({press:k===0?jump:0}))
@@ -122,6 +128,11 @@ try{
  for(const point of result.zero)assert.ok(point.hitPx<2&&point.opticPx<2)
  const {summary:s}=result
  for(const [name,d] of Object.entries(s))console.log(name,d.end.map(n=>+n.toFixed(2)).join(),d.shots.length,d.settle,d.aligned.toFixed(2))
+ for(const d of [-1,1]){
+  const q=s[d<0?'planter':'planter-reverse']
+  assert.ok(q.end[1]>-.06&&d*(q.end[0]+12.75)>4.8)
+  assert.deepEqual(q.shots,[230])
+ }
  assert.equal(s.burst.shots.length,15)
  assert.equal(s.bolt.shots.length,2)
  assert.ok(s.slide.end[0]>6.3&&s.slide.end[3]===2&&s.dive.end[3]===2)

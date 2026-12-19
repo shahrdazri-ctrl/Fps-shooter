@@ -1,7 +1,7 @@
 import type {Scenery} from './world.ts'
 import {generator} from './fabric.ts'
 import {lamps} from '../map/lights.ts'
-import {CROSS,H,portals} from '../map/measurements.ts'
+import {CROSS,H,portals,WEST_STAGE,westLips} from '../map/measurements.ts'
 const light=0xffda8d,gold=0xd6a153,ivory=0xf3dfbc,walnut=0x603522,black=0x292725
 export function decorate(world:Scenery){
  const {box,ball,rod}=world,rnd=generator(10411)
@@ -425,6 +425,35 @@ function exterior({box,rod,ball}:Scenery){
   box(s>0?21.54:-8.54,2.384,10.308,.306,.531,.185,light,'lit')
   rod(s>0?21.54:-8.54,2.678,10.308,.218,.129,black,0,0,.36)
   for(let i=0;i<3;i++)rod(CROSS+s*1.131,-6,10.652+i*.611,.041,11.819,0x62564a)
+ }
+ // The west jump changes level twice. Two enamel troughs on
+ // wrought iron railings line up with the yellow ends of the scaffold.
+ for(const x of westLips){
+  for(const s of [-1,1]){
+   box(x+s*.324,.998,11.093,.044,.056,1.792,0x236862,'iron')
+   box(x+s*.324,.611,11.093,.031,.039,1.778,0x2d7878,'iron')
+   box(x,1.035,11.093+s*.868,.65,.034,.033,0x357b74,'iron')
+   for(const side of [-1,1]){
+    box(x+s*.326,.585,11.093+side*.697,.027,.945,.039,0x262624,'iron')
+    ball(x+s*.326,.87,11.093+side*.697,.031,.041,.041,0xc0a47c)
+   }
+  }
+  for(let k=0;k<4;k++)box(x+(k-1.5)*.146,1.056,11.093,.142,.012,1.685,0x997358,'wood')
+ }
+ for(const s of [-1,1]){
+  for(const t of [-1,1]){
+   const x=WEST_STAGE+s*1.52,z=10.958+t*.639
+   rod(x,-5.67,z,.038,12.26,0x5e6e81)
+   for(let k=0;k<4;k++){
+    box(x,-.07-2.417*k,10.958,.096,.103,1.534,0x3d5465,'iron')
+    box(WEST_STAGE,-.065-2.417*k,z,3.285,.097,.101,0x3a4b57,'iron')
+   }
+  }
+  box(WEST_STAGE+s*1.434,.496,10.958,.286,.027,1.571,0xf5bd2f,'iron')
+  if(s<0)for(let k=0;k<6;k++){
+   box(WEST_STAGE,.495,10.31+.26*k,2.552,.025,.247,k%2?0x71615a:0x907968,'wood')
+   for(const x of [-1.138,1.138])ball(WEST_STAGE+x,.508,10.31+.26*k,.023,.014,.023,0x3e3b3e)
+  }
  }
  for(let j=0;j<10;j++)box(-4.064+j*.371,.926,10.202,.054,1.873,.055,0xb4865a,'wood')
  for(const y of [.271,.926,1.794])box(-2.391,y,10.262,3.719,.081,.066,0xb4865a,'wood')

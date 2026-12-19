@@ -19,7 +19,7 @@ The jambs, heads and sills in [frames.ts](../map/frames.ts) protrude beyond the 
 | Atrium | Clear span between X ±5. Balconies are 1.85 × 5 m. Vault a side rail and cross either 9.97 × 1.84 m roof at Z ±3.64. The middle drops away. | Guide p8, V1 4605–4769. [Roof approach](evidence/roof.jpg). Slope and side rail height uncertain. |
 | Bedrooms | Both run from Z 4.6 to 10. West X −9.1 to −3.3, east X −3.3 to 4.65. | Guide p9, V1 39.4–40.2 s, 5602–5650 and 5810. Western bed on the east wall and lamp by the balcony. [Eastern sightline](evidence/striped.jpg). |
 | Office and Dark Room | West office faces paired doors across the court. The [low aperture](evidence/approach.jpg) at X 4.65, Z 6.22 leads into an enclosed elbow. Turn north at X 6.6 to emerge at Z 4.6. | Guide pp9–10, V1 5810–5914 and 7435–7515. Width 1.34 m, height 1.19 m. The 2.58 m spacing from the full door assumes the same wall plane. Grilles and high openings are separate. |
-| South route | A 6.6 m terrace serves the living room. Both bedrooms share a 15.9 m terrace. A 2.52 × 1.72 m scaffold at X 10 sits between two 1.94 m gaps on the way to Surveillance. | Guide p11, V0 62.65 s and 336–341 s, V1 5542–5650, V4 123.88 s. Number and shape of footholds inferred. |
+| South route | A 6.6 m terrace serves the living room. Both bedrooms share a 15.9 m terrace. To the west a 3.34 × 1.57 m platform at X −12.75 sits 0.485 m up, between two planter rails at 1.05 m. To the east a 2.52 × 1.72 m scaffold at X 10 sits between two 1.94 m gaps on the way to Surveillance. | Guide p11, V0 62.65 s and 336–341 s, V1 5542–5650, V2 2686–2910, V4 123.88 s. The sofa at V2 2898 identifies the western crossing. Heights and gaps inferred. |
 
 ## Scale and camera fit
 
@@ -35,7 +35,7 @@ The historical `python tools/fit.py` fit a 70° vertical field of view with a 3.
 
 `tests/traversal.test.ts` exercises the negative spaces both ways, the blocked stair, step and cover heights, jumps and misses, a dive, two roof bands, the open void, and a low eye under the crawl lintel. An upright capsule sweeps against the static solids including inclined roof faces. Rounded ends also test overhead edges. Diagonal motion is normalized. A 0.21 m step cannot clear a cabinet. A mantle sweeps each segment of the proposed arc to supported cover, then repeats the sweep during movement. Floors end at the balcony edges. Falling below −3.4 m ends the life. Glass is intact and solid. Shots pass between the rail bars. A continuous body and throw proxy keeps players and grenades behind the rails.
 
-The [camera table](reference/cameras.csv) contains the 42 stationary views, including low and reverse inspections. Run `WIDTH=640 HEIGHT=360 node tools/compare.mjs .cache/views` with the development server running. Camera 0 is the fitted opening. The remaining cameras are inspection poses. No claim of 12 independently calibrated views is supported. A route test checks connectivity in this build. It cannot recover the source's lengths.
+The [camera table](reference/cameras.csv) contains the 46 stationary views, including low and reverse inspections. Run `WIDTH=640 HEIGHT=360 node tools/compare.mjs .cache/views` with the development server running. Camera 0 is the fitted opening. The remaining cameras are inspection poses. No claim of 12 independently calibrated views is supported. A route test checks connectivity in this build. It cannot recover the source's lengths.
 
 ### The west kitchen return
 

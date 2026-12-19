@@ -40,7 +40,9 @@ export function traverse(a:XYZ,b:XYZ,h:number){
  return !c||c.time>=1-1e-5||c.time>0&&Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)*(1-c.time)<.00001
 }
 export function mantle(p:Player,dx:number,dz:number){
- const hit=ray({x:p.x,y:p.y+.44,z:p.z},{x:dx,y:0,z:dz},t.ledgeReach,INTERACT)
+ const direction={x:dx,y:0,z:dz}
+ const hit=ray({x:p.x,y:p.y+.592,z:p.z},direction,t.ledgeReach,INTERACT)
+  ??ray({x:p.x,y:p.y+.44,z:p.z},direction,t.ledgeReach,INTERACT)
  if(!hit)return null
  const rail=hit.box.kind==='rail'&&hit.box.id.includes('court side')
  if(!rail&&hit.box.kind!=='cover')return null

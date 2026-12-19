@@ -38,5 +38,5 @@ writeFileSync(path+'/floor.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox
 <text x="-23" y="13.5">BLUE   glazing         RUST   high openings         GREEN   crawl         DASHES   jumps</text>
 <text x="10" y="13.6">0</text><text x="12.6" y="13.6">2 m</text></g>
 <path d="M10.4 13.24v.3h2v-.3" stroke="#fff" stroke-width=".06" fill="none"/>
-<path d="M6.6 11.3h2.3m2.2 0h2.3" stroke="#ffce65" stroke-width=".14" stroke-dasharray=".22 .13"/>
+<path d="M6.6 11.3h2.3m2.2 0h2.3M-16.4 11.3h2m3.3 0h2" stroke="#ffce65" stroke-width=".14" stroke-dasharray=".22 .13"/>
 </svg>\n`)

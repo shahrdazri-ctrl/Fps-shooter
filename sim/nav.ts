@@ -1,4 +1,4 @@
-import {CROSS,VISIBLE} from '../map/measurements.ts'
+import {CROSS,WEST_STAGE,VISIBLE} from '../map/measurements.ts'
 import {support,clear,ray,clamp,type XYZ} from '../physics/world.ts'
 import {eye,delta,type Player} from './controller.ts'
 import {K,idle,type Input} from './tuning.ts'
@@ -29,6 +29,8 @@ export function buildNav(){
  for(const s of [-1,1]){
   const a=graph.get(code(CROSS+3.5*s,11.5)),b=graph.get(code(CROSS+1*s,11.5))
   if(a&&b){a.links.push(b);b.links.push(a)}
+  const planter=graph.get(code(WEST_STAGE+s*3.75,11.5)),planks=graph.get(code(WEST_STAGE+s*1.25,11.5))
+  if(planter&&planks){planter.links.push(planks);planks.links.push(planter)}
  }
 }
 export function nearest(p:XYZ){
@@ -53,11 +55,46 @@ export function path(start:XYZ,target:XYZ){
  }
  return out.reverse()
 }
-export function brain(){return {phase:0,variant:-1,leap:0,engage:0,flank:0,target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
+export function brain(){return {phase:0,variant:-1,leap:0,bridge:0,engage:0,flank:0,target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
 export type Brain=ReturnType<typeof brain>
 const beats=[[19.5,-7.5],[7.5,1.6],[8.5,9],[19.5,-3],[3.9,3.8],[2.8,-7],[18.6,11.5],[3.3,-9.12]]
 const westBeats=[[-18.5,-7.5],[-7.5,1.6],[-13.5,7.5],[-19.5,5.4],[-3.9,3.8],[-2.8,-7],[-6.5,11.5],[-12.5,-11.21]]
+// On the west crossing a player first climbs an end planter, jumps
+// onto the raised deck, then takes off for the other balcony. Commit to
+// one direction across both gaps. These are ordinary controller inputs.
+function westCrossing(p:Player,b:Brain):Input{
+ const dir=b.bridge,along=dir*(p.x-WEST_STAGE),speed=p.vx*dir
+ const yaw=p.yaw+clamp(delta(p.yaw,dir*Math.PI/2),-.063,.063)
+ const drift=11.294-p.z
+ const steer=clamp(4.5*drift-.25*p.vz,-1,1)
+ let go=1,turn=steer,held=K.run,press=0
+ if(p.mantle){go=turn=held=0}
+ else if(!p.ground){
+  if(along>3.52)held=0
+ }else if(p.stance&&!p.slide){
+  press=p.stance===2?K.prone:K.low
+  go=turn=held=0
+ }else if(along< -2.2){
+  if(p.y<.81){
+   // Approach squarely. Keep enough distance from the AC casing.
+   held=0
+   go=clamp((-4.48-along)*4,-.8,.88)
+   if(Math.abs(drift)>.08&&along< -4.59)go=Math.min(go,.2)
+   if(along>=-4.66&&Math.abs(drift)<.066&&Math.abs(p.vz)<.65&&p.ads<.15){
+    go=1;turn=0;press=K.jump
+   }
+  }else if(speed>3.21)press=K.jump
+ }else if(along<2.13){
+  if(along>.77&&speed>4.48)press=K.jump
+ }else if(along>4.32&&p.y<.2){
+  b.bridge=0;b.plan=0;b.route.length=0
+  held=go=0
+ }
+ const vx=go*dir
+ return {...idle,yaw,pitch:p.pitch*.91,held,press,x:vx*Math.cos(yaw)+turn*Math.sin(yaw),z:vx*Math.sin(yaw)-turn*Math.cos(yaw)}
+}
 export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number):Input{
+ if(b.bridge)return westCrossing(p,b)
  const t=tick/120,o=eye(p)
  let press=0,held=0,dx=0,dz=0
  if((tick+p.id*7)%11===0){
@@ -105,6 +142,14 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
  }
  while(b.route.length&&dist(b.route[0],p)<.32)b.route.shift()
  const next=b.route[0]
+ if(next&&p.z>10.55&&Math.abs(p.x-WEST_STAGE)<6){
+  const onStage=Math.abs(p.x-WEST_STAGE)<1.87
+  const cross=b.route.find(v=>v.z>10&&Math.abs(v.x-WEST_STAGE)<1.87)
+  if(cross||onStage){
+   b.bridge=onStage?Math.sign(b.route[b.route.length-1].x-p.x)||1:Math.sign(WEST_STAGE-p.x)
+   return westCrossing(p,b)
+  }
+ }
  if(b.leap&&p.ground)b.leap=0
  const gap=next&&p.z>10.7&&next.z>10.8&&Math.abs(next.x-p.x)>1.72&&Math.abs(p.x-CROSS)<4
  if(gap||b.leap){

@@ -99,6 +99,12 @@ cover('Wentry leaf',-5.17,-8.67,.086,2.49,1.44,cream)
 // V1 188–200 s. The striped room shares the bedroom terrace.
 // Its portal turns north under an enclosed service duct.
 export const CROSS=10
+// A second, higher crossing is visible from the bedroom in V2 2686–2910.
+// Stand on the turquoise guards and jump along the wall to the planks.
+export const WEST_STAGE=-12.75
+export const westLips=[-16.4,-9.1]
+for(const x of westLips)cover('Planter '+x,x,11.093,.64,.519,1.736,0x369c92,'iron',.531)
+deck('West scaffold',WEST_STAGE,10.958,3.34,1.57,'wood',0x9d8467,.485)
 const rose=0xc89c93,paper=0xe0c19a
 deck('Esalon',14,0,18,9.2,'parquet',0xa06c48)
 deck('Ekitchen',18.5,-7.3,9,5.4,'tile',cream)
@@ -207,7 +213,7 @@ export const casements=portals.filter(p=>p.style==='french').flatMap(p=>[-1,1].m
 }))
 export function room(x:number,z:number){
  const w=x<0,a=Math.abs(x)
- if(z>10)return x< -16?'Terrace':x>13?'Watch balcony':x>7?'Scaffold':'South balcony'
+ if(z>10)return x< -16?'Terrace':x>13?'Watch balcony':x>7||x< -9.45?'Scaffold':'South balcony'
  if(z>4.6)return x< -16.4?'Living room':x< -9.1?'Gallery':x< -3.3?'West bedroom':x<4.65?'East bedroom':x<7.37&&z<6.99?'Duct':x<16.4?'East hall':'Surveillance'
  if(z< -10)return 'Bath'
  if(z< -4.6)return a<5?(z< -8.45&&x>1?'Bath':'Landing'):w?(x< -14?'West kitchen':'Entry'):x>14?'East kitchen':'East entry'
@@ -230,4 +236,8 @@ export const cameras:[string,number,number,number,number,number][]=[
  ['Kitchen exit low',-18.477,1.123,-7.34,1.63738,-.06545],
  ['West worktop',-18.311,.879,-4.947,1.1098,-.01937],
  ['Reverse kitchen',-11.55,1.5,-6.831,-1.604,-.074],
- ['Dining approach',-18.44,1.435,-1.76,.01,-.045]]
+ ['Dining approach',-18.44,1.435,-1.76,.01,-.045],
+ ['Planter approach',-7.93,1.599,10.742,-1.617,-.033],
+ ['West stage',-9.1,2.53,11.12,-1.661,-.224],
+ ['Landing on planks',-12.825,2.125,10.78,-1.684,-.346],
+ ['West exterior reverse',-17.55,1.57,11.14,1.616,-.124]]
