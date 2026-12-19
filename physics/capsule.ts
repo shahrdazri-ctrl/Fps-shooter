@@ -50,6 +50,18 @@ export function cast(solids:readonly Block[],p:XYZ,h:number,r:number,dx:number,d
  const loY=Math.min(p.y,p.y+dy),hiY=Math.max(p.y,p.y+dy)+h
  const plane=contact(solids[0])
  for(const b of solids){
+  // Fine wooden rails only enter the shot and debris casts. Their local
+  // up is identical to world up, so the capsule itself is unchanged.
+  if(b.axis){
+   const {x:c,z:s}=b.axis,x=p.x-b.x,z=p.z-b.z
+   const origin={x:c*x+s*z,y:p.y,z:c*z-s*x}
+   const q=cast([{...b,x:0,z:0,axis:undefined}],origin,h,r,c*dx+s*dz,dy,c*dz-s*dx)
+   if(q&&q.time<=first){
+    first=q.time
+    hit={...q,box:b,nx:c*q.nx-s*q.nz,nz:c*q.nz+s*q.nx}
+   }
+   continue
+  }
   const extent=.5*(b.h+Math.abs(b.slope)*b.d)
   if(b.y+extent<loY||b.y-extent>hiY||b.x+b.w*.5<loX||b.x-b.w*.5>hiX||
      b.z+b.d*.5<loZ||b.z-b.d*.5>hiZ)continue

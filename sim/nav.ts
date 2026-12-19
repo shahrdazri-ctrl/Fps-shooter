@@ -1,4 +1,4 @@
-import {CROSS} from '../map/measurements.ts'
+import {CROSS,VISIBLE} from '../map/measurements.ts'
 import {support,clear,ray,clamp,type XYZ} from '../physics/world.ts'
 import {eye,delta,type Player} from './controller.ts'
 import {K,idle,type Input} from './tuning.ts'
@@ -6,7 +6,7 @@ type Node=XYZ&{key:number,posture:number,links:Node[]}
 export const dist=(a:XYZ,b:XYZ)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
 export function line(a:XYZ,b:XYZ){
  const n=dist(a,b)||1
- return !ray(a,{x:(b.x-a.x)/n,y:(b.y-a.y)/n,z:(b.z-a.z)/n},n)
+ return !ray(a,{x:(b.x-a.x)/n,y:(b.y-a.y)/n,z:(b.z-a.z)/n},n,VISIBLE)
 }
 const graph=new Map<number,Node>()
 const code=(x:number,z:number)=>Math.round(x*2)*100+Math.round(z*2)

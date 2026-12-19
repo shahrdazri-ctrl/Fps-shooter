@@ -1,3 +1,4 @@
+import {members} from '../map/frames.ts'
 import * as T from 'three'
 import {charts,WIDTH,HEIGHT} from '../map/atlas.ts'
 import {blocks,H,portals,casements,type Block} from '../map/measurements.ts'
@@ -73,15 +74,11 @@ export class Scenery{
     }
    }
   }
-  for(const {x,z,dx,dz,reach,top} of casements){
-   const yaw=Math.atan2(-dz,dx)
-   const bar=(t:number,y:number,w:number,h:number,d:number,col=ivory)=>{
-    this.box(x+t*dx,y,z+t*dz,w,h,d,col,'plain',yaw)
+  for(const leaf of casements){
+   const {x,z,dx,dz,reach}=leaf,yaw=Math.atan2(-dz,dx)
+   for(const [i,[t,y,w,h,d]] of members(leaf).entries()){
+    this.box(x+t*dx,y,z+t*dz,w,h,d,i===3?brass:ivory,'plain',yaw)
    }
-   for(const t of [0,reach])bar(t,top/2,.089,top,.081)
-   bar(reach*.5,top*.5,.037,top,.05)
-   for(let i=0;i<=5;i++)bar(reach*.5,.072+i*(top-.133)/5,reach,i===0||i===5?.12:.046,.064)
-   bar(reach-.032,1.145,.063,.256,.159,brass)
    this.ball(x+dx*(reach-.032),1.184,z+dz*(reach-.032),.126,.082,.131,0x65442a)
   }
   this.decor=true;decorate(this)

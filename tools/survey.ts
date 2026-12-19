@@ -1,3 +1,4 @@
+import {frames} from '../map/frames.ts'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import {blocks,portals,cameras} from '../map/measurements.ts'
 const path=process.argv[2]||'docs/reference'
@@ -6,8 +7,8 @@ function csv(name:string,columns:string,rows:(string|number)[][]){
  const data=rows.map(r=>r.map(x=>typeof x==='number'?+x.toFixed(6):x).join(','))
  writeFileSync(path+'/'+name+'.csv',[columns,...data,''].join('\n'))
 }
-csv('solids','id,kind,x_m,y_m,z_m,width_m,height_m,depth_m,dy_dz,material,color,mask',
- blocks.map(b=>[b.id,b.kind,b.x,b.y,b.z,b.w,b.h,b.d,b.slope,b.mat,b.color.toString(16).padStart(6,'0'),b.mask]))
+csv('solids','id,kind,x_m,y_m,z_m,width_m,height_m,depth_m,dy_dz,material,color,mask,axis_x,axis_z',
+ [...blocks,...frames].map(b=>[b.id,b.kind,b.x,b.y,b.z,b.w,b.h,b.d,b.slope,b.mat,b.color.toString(16).padStart(6,'0'),b.mask,b.axis?.x??1,b.axis?.z??0]))
 csv('openings','id,style,plane,plane_m,center_m,width_m,sill_m,top_m',
  portals.map(p=>[p.id,p.style,p.axis,p.at,p.c,p.width,p.sill,p.top]))
 csv('cameras','index,name,x_m,eye_y_m,z_m,yaw_rad,pitch_rad',

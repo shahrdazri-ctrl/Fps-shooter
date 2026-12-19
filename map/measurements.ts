@@ -1,7 +1,10 @@
 // Metres. X east, -Z north. All tape lengths are hypotheses, never surveyed dimensions.
 export const H=3.55
-export const BODY=1, SHOT=2, THROW=4, ALL=7
-export type Block={id:string,x:number,y:number,z:number,w:number,h:number,d:number,mat:string,color:number,mask:number,kind:string,slope:number}
+export const BODY=1, SHOT=2, THROW=4, CAMERA=8, INTERACT=16, VISIBLE=32, COSMETIC=64
+export const DETAIL=SHOT|VISIBLE|COSMETIC
+const GUARD=BODY|THROW|CAMERA|INTERACT
+export const ALL=GUARD|DETAIL
+export type Block={id:string,x:number,y:number,z:number,w:number,h:number,d:number,mat:string,color:number,mask:number,kind:string,slope:number,axis?:{x:number,z:number}}
 export type Portal={id:string,axis:'x'|'z',at:number,c:number,width:number,top:number,sill:number,style:string}
 export const blocks:Block[]=[],portals:Portal[]=[]
 function box(id:string,x:number,y:number,z:number,w:number,h:number,d:number,mat:string,color:number,kind='wall',mask=ALL,slope=0){
@@ -30,12 +33,12 @@ function cover(id:string,x:number,z:number,w:number,h:number,d:number,color=0x68
  box(id,x,y+h/2,z,w,h,d,mat,color,'cover')
 }
 function rail(id:string,x:number,z:number,len:number,alongZ=false){
- box(id,x,.5,z,alongZ?.08:len,1,alongZ?len:.08,'iron',0x302a29,'rail',BODY|THROW)
+ box(id,x,.5,z,alongZ?.08:len,1,alongZ?len:.08,'iron',0x302a29,'rail',GUARD)
  for(let j=0;j<=len/.18;j++){
   const t=j*.18-len/2
-  box(id+j,x+(alongZ?0:t),.49,z+(alongZ?t:0),.026,.96,.026,'iron',0x302a29,'bar',SHOT)
+  box(id+j,x+(alongZ?0:t),.49,z+(alongZ?t:0),.026,.96,.026,'iron',0x302a29,'bar',DETAIL)
  }
- box(id+'top',x,1,z,alongZ?.065:len,.07,alongZ?len:.065,'iron',0x392e25,'bar',SHOT)
+ box(id+'top',x,1,z,alongZ?.065:len,.07,alongZ?len:.065,'iron',0x392e25,'bar',DETAIL)
 }
 const cream=0xe9d9ba,pink=0xe3a68b,oak=0xb97947,green=0x919779
 // The west flat has a return off the dining room. The two sets of
@@ -192,13 +195,13 @@ for(const v of portals.filter(v=>v.style==='glass'||v.style==='shutter')){
 // Short rectangular body proxies preserve passage down the central clear lane.
 export const casements=portals.filter(p=>p.style==='french').flatMap(p=>[-1,1].map(sign=>{
  const across=p.c+sign*p.width/2
- const reach=p.width*.486,angle=p.id==='Egarden'||p.id==='Ecourt doors'?-.21:.315,run=-sign*Math.sin(angle)
+ const reach=p.width*.486,angle=p.id==='Egarden'?-.21:p.id==='Ecourt doors'?.087:.315,run=-sign*Math.sin(angle)
  const x=p.axis==='x'?p.at:across,z=p.axis==='x'?across:p.at
  const dx=p.axis==='x'?Math.sign(p.at)*Math.cos(angle):run
  const dz=p.axis==='x'?run:-Math.cos(angle)
  for(let j=0;j<5;j++){
   const r=reach*(j+.5)/5
-  box(p.id+' leaf '+sign+' '+j,x+r*dx,p.top/2,z+r*dz,.064+Math.abs(dx)*reach/5,p.top,.064+Math.abs(dz)*reach/5,'wood',cream,'leaf',BODY|THROW)
+  box(p.id+' leaf '+sign+' '+j,x+r*dx,p.top/2,z+r*dz,.064+Math.abs(dx)*reach/5,p.top,.064+Math.abs(dz)*reach/5,'wood',cream,'leaf',GUARD)
  }
  return {x,z,dx,dz,reach,top:p.top}
 }))

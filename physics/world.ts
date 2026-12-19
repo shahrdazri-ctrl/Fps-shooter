@@ -1,3 +1,4 @@
+import {frames} from '../map/frames.ts'
 import {cast,contact,distance,tolerance,type Contact} from './capsule.ts'
 import {blocks,BODY,SHOT,type Block} from '../map/measurements.ts'
 export const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
@@ -7,10 +8,14 @@ const bins=new Map<number,Block[]>()
 function cells(x:number,z:number,u:number,v:number,fn:(key:number)=>void){
  for(let a=Math.floor(x/2);a<=Math.floor(u/2);a++)for(let b=Math.floor(z/2);b<=Math.floor(v/2);b++)fn(a*1000+b)
 }
-for(const b of blocks)cells(b.x-b.w/2,b.z-b.d/2,b.x+b.w/2,b.z+b.d/2,k=>{
+for(const b of [...blocks,...frames]){
+ const w=b.axis?Math.abs(b.axis.x)*b.w+Math.abs(b.axis.z)*b.d:b.w
+ const d=b.axis?Math.abs(b.axis.z)*b.w+Math.abs(b.axis.x)*b.d:b.d
+ cells(b.x-w/2,b.z-d/2,b.x+w/2,b.z+d/2,k=>{
  if(!bins.has(k))bins.set(k,[])
- bins.get(k)!.push(b)
-})
+  bins.get(k)!.push(b)
+ })
+}
 const visited=new Map<Block,number>()
 let search=0
 function around(x:number,z:number,u:number,v:number,r:number,layer=BODY) {
@@ -33,17 +38,19 @@ export function ray(o:XYZ,d:XYZ,max=40,layer=SHOT,pad=0):Hit|null{
  const farX=clamp(o.x+d.x*max,-25,25),farZ=clamp(o.z+d.z*max,-14,14)
  for(const b of around(o.x,o.z,farX,farZ,pad,layer)){
   let near=0,far=max,nx=0,ny=0,nz=0
+  const c=b.axis?.x??1,sn=b.axis?.z??0
+  const x=o.x-b.x,z=o.z-b.z
   for(let i=0;i<3;i++){
-   const u=i===0?o.x-b.x:i===1?o.y-b.y-b.slope*(o.z-b.z):o.z-b.z
-   const s=i===0?d.x:i===1?d.y-b.slope*d.z:d.z
+   const u=i===0?x*c+z*sn:i===1?o.y-b.y-b.slope*z:z*c-x*sn
+   const s=i===0?d.x*c+d.z*sn:i===1?d.y-b.slope*d.z:d.z*c-d.x*sn
    const l=(i===0?b.w:i===1?b.h:b.d)/2
    if(Math.abs(s)<1e-9){if(Math.abs(u)>l){far=-1;break} continue}
-   const a=(-l-u)/s,c=(l-u)/s
-   if(Math.min(a,c)>near){near=Math.min(a,c);const n=-Math.sign(s);nx=i===0?n:0;ny=i===1?n:0;nz=i===2?n:-ny*b.slope}
-   far=Math.min(far,Math.max(a,c))
+   const a=(-l-u)/s,end=(l-u)/s
+   if(Math.min(a,end)>near){near=Math.min(a,end);const n=-Math.sign(s);nx=i===0?n:0;ny=i===1?n:0;nz=i===2?n:-ny*b.slope}
+   far=Math.min(far,Math.max(a,end))
    if(near>far)break
   }
-  if(far>=near&&far>1e-7&&near<max){max=near;hit={dist:near,nx,ny,nz,box:b}}
+  if(far>=near&&far>1e-7&&near<max){max=near;hit={dist:near,nx:nx*c-nz*sn,ny,nz:nz*c+nx*sn,box:b}}
  }
  return hit
 }
@@ -117,6 +124,9 @@ function climb(p:Body,b:Block,r:number,step:number,dx:number,dz:number){
 }
 function settle(p:Body,r:number,step:number,attached:boolean,fromY:number){
  p.ground=false
+ // A glancing hit on trim can steer the remaining motion uphill.
+ // The slope tangent then has positive Y even with zero jump impulse.
+ if(attached)p.vy=Math.min(0,p.vy)
  if(p.vy>tolerance)return
  let reach=attached?.088:skin*2
  // A descending step can use the height of one tread, but the same

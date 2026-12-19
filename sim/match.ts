@@ -1,9 +1,10 @@
+import {barrel} from './barrel.ts'
 import {player,control,eye,aim,type Player,type Cue} from './controller.ts'
 import {dt,guns,idle,rules,type Input} from './tuning.ts'
 import {ray,clear,support,type XYZ} from '../physics/world.ts'
 import {THROW,salon} from '../map/measurements.ts'
 import {brain,buildNav,decide,dist,line,nearest,type Brain} from './nav.ts'
-export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,to?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,side?:number,weight?:number}
+export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,to?:XYZ,muzzle?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,side?:number,weight?:number}
 type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
 const starts=[
@@ -117,11 +118,12 @@ export class Match {
     if(t<length){length=t;victim=q;mul=scale}
    }
   }
-  const muzzle=offset(o,dir,p.slot===2?.41:.69)
-  muzzle.x+=Math.cos(p.yaw)*.13*(1-p.ads);muzzle.z+=Math.sin(p.yaw)*.13*(1-p.ads);muzzle.y-=.095+.11*(1-p.ads)
-  const n=dist(o,muzzle),d={x:(muzzle.x-o.x)/n,y:(muzzle.y-o.y)/n,z:(muzzle.z-o.z)/n}
-  const block=ray(o,d,Math.min(n,length),undefined,.013)
-  if(block){e.to=offset(o,d,block.dist);e.material=block.box.mat;return}
+  const {hit:block,tip:muzzle,direction:d,length:n}=barrel(p)
+  e.muzzle=muzzle
+  if(block&&block.dist<length){
+   e.to=offset(o,d,block.dist+.014);e.material=block.box.mat;return
+  }
+  if(length<n)e.muzzle=offset(o,d,Math.max(0,length-.055))
   e.to=offset(o,dir,length);e.material=wall?.box.mat
   // The short segment from eye to barrel is not sufficient at the far lip of a counter.
   if(length>n){

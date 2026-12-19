@@ -1,6 +1,6 @@
 import {dt,tune as t,guns,K,rules,type Input} from './tuning.ts'
 import {clamp,clear,travel,ray,support,type XYZ} from '../physics/world.ts'
-import {BODY} from '../map/measurements.ts'
+import {CAMERA,INTERACT} from '../map/measurements.ts'
 export const approach=(a:number,b:number,step:number)=>a+clamp(b-a,-step,step)
 export const ease=(a:number,b:number,k:number)=>a+(b-a)*(1-Math.exp(-k*dt))
 export const delta=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
@@ -28,7 +28,7 @@ export function arc(m:Mantle,k:number):XYZ{
  return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*smooth(Math.min(k*2.17,1))+.055*Math.sin(Math.PI*k),z:a.z+(b.z-a.z)*f}
 }
 export function mantle(p:Player,dx:number,dz:number){
- const hit=ray({x:p.x,y:p.y+.44,z:p.z},{x:dx,y:0,z:dz},.72,BODY)
+ const hit=ray({x:p.x,y:p.y+.44,z:p.z},{x:dx,y:0,z:dz},.72,INTERACT)
  if(!hit)return null
  const rail=hit.box.kind==='rail'&&hit.box.id.includes('court side')
  if(!rail&&hit.box.kind!=='cover')return null
@@ -172,7 +172,7 @@ function move(p:Player,u:Input,emit:Emit){
  p.eye=targetEye+(distance+c*dt)*decay
  p.eyeRate=(p.eyeRate-omega*c*dt)*decay
  if(p.eye>p.h-.11){
-  const headroom=ray({x:p.x,y:p.y+.35,z:p.z},{x:0,y:1,z:0},p.eye-.35,BODY,.105)
+  const headroom=ray({x:p.x,y:p.y+.35,z:p.z},{x:0,y:1,z:0},p.eye-.35,CAMERA,.105)
   if(headroom){p.eye=.35+headroom.dist;p.eyeRate=Math.min(0,p.eyeRate)}
  }
 }

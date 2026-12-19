@@ -1,3 +1,4 @@
+import {barrel} from '../sim/barrel.ts'
 import {blocks,room} from '../map/measurements.ts'
 import {guns} from '../sim/tuning.ts'
 import {type Player} from '../sim/controller.ts'
@@ -55,6 +56,11 @@ export function drawHUD(state:State,p:Player,dt:number,events:Event[],mode:strin
   for(const a of [-1,1]){line(x+a*gap,y,x+a*(gap+6),y);line(x,y+a*gap,x,y+a*(gap+6))}
  }
  if(p.hp&&(p.slot!==1||p.ads<.99))rect(x-1.5,y-1.5,3,3,p.ads>.8?'#ff4015':paper)
+ if(p.hp&&!p.swap&&!p.reload&&barrel(p).hit){
+  // A near obstruction is shown even with the full scope overlay.
+  for(const s of [-1,1])line(x+7*s,y+19,x+3*s,y+15,'#ffb15b',2)
+  line(x-4,y+15,x+4,y+15,'#ffb15b',2)
+ }
  if(confirm>0)for(const a of [-1,1])for(const b of [-1,1])line(x+a*6,y+b*6,x+a*13,y+b*13,kill>0?red:paper,2)
  if(kill>0)text('+100   ELIMINATION',x+54,y-22,14,'#ffdb8e')
  if(!p.hp){

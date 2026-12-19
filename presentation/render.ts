@@ -153,7 +153,7 @@ export class Render{
     this.zoom.fov=45-a*24;this.zoom.updateProjectionMatrix()
     r.setRenderTarget(this.scope);r.clear();r.render(scene,this.zoom);r.setRenderTarget(null)
     const u=this.uniform,v=rig.lens
-    const radius=.055/(2*Math.tan(28*Math.PI/180)*Math.max(.09,-rig.items[1].root.position.z-.119))
+    const radius=.055/(2*Math.tan(28*Math.PI/180)*Math.max(.09,-rig.items[1].root.position.z/rig.items[1].root.scale.z-.119))
     u.radius.value.set(radius/c.aspect,radius);u.center.value.set(.5+v.x/2,.5+v.y/2)
     u.opacity.value=clamp((p.ads-.24)/.45,0,1)
     r.render(this.lens,this.plane)

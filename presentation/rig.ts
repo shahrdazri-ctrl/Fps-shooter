@@ -1,9 +1,10 @@
+import {barrel} from '../sim/barrel.ts'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {surface} from './fabric.ts'
-import {clamp,ray} from '../physics/world.ts'
-import {aim,eye,smooth,type Player} from '../sim/controller.ts'
+import {clamp} from '../physics/world.ts'
+import {smooth,type Player} from '../sim/controller.ts'
 import {guns,scopeCurve,highCarry,tune} from '../sim/tuning.ts'
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const alloy=0x414953,edge=0x677079,brass=0xc78c4d,poly=0x1d222a,wrap=0x30353d,skin=0x985438
@@ -202,9 +203,8 @@ export class ViewRig {
   const swap=Math.sin(Math.PI*p.swap/.38)
   const low=p.slide>0?Math.sin(Math.PI*p.slide/tune.slide):p.dive?1:0
   const mantle=p.mantle?Math.sin(Math.PI*p.mantle.frac):0
-  const f=aim(p.yaw,p.pitch)
-  const wall=ray(eye(p),f,.86)
-  const tuck=(wall?1-clamp((wall.dist-.19)/.6,0,1):0)*free
+  const {fraction}=barrel(p)
+  const tuck=smooth(clamp((1-fraction)*2.3,0,1))*free
   const inert=motion*free*(1-reload)
   this.lag.x=clamp(this.lag.x-(p.yaw-this.prevYaw)*.048,-.034,.034)*Math.exp(-seconds*12)
   this.lag.y=clamp(this.lag.y-(p.pitch-this.prevPitch)*.051,-.026,.026)*Math.exp(-seconds*14)
@@ -245,6 +245,11 @@ export class ViewRig {
    const carry=new T.Quaternion().setFromEuler(new T.Euler(h.pitch,h.yaw+dir*.085,h.roll+.041*Math.cos(stride)*motion,'YXZ'))
    w.root.quaternion.slerp(carry,high)
   }
+  // Keep the optic centred even with the barrel against a wall. As
+  // space closes the hand targets follow the shortened shoulder reach.
+  const retract=Math.max(.215,fraction)
+  w.root.position.multiplyScalar(retract)
+  w.root.scale.setScalar(retract)
   w.mag.position.y=-.039-away*.29;w.mag.position.x=-away*.057
   w.mag.rotation.z=.27*away
   w.slide.position.z=.04*Math.exp(-p.age*47)+.092*bolt

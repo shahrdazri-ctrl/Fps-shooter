@@ -11,9 +11,9 @@ export const tune={
  gravity:18,jump:5.55,slide:.54,drag:1.38,dive:4.45,fov:88
 }
 export const guns=[
- {name:'Kestrel 35',type:'CARBINE',zoom:1.599,mag:35,res:140,rpm:700,ads:.196,damage:27,reload:1.73,insert:1.12,kick:.017,spread:.041,auto:true},
- {name:'Morrow 5',type:'BOLT ACTION',zoom:1.213,mag:5,res:30,rpm:57,ads:.37,damage:112,reload:2.4,insert:1.63,kick:.081,spread:.075,auto:false},
- {name:'Lark 12',type:'PISTOL',zoom:1.15,mag:12,res:60,rpm:405,ads:.147,damage:39,reload:1.31,insert:.82,kick:.033,spread:.032,auto:false}
+ {name:'Kestrel 35',type:'CARBINE',reach:.729,extend:.164,drop:.105,offset:.115,zoom:1.599,mag:35,res:140,rpm:700,ads:.196,damage:27,reload:1.73,insert:1.12,kick:.017,spread:.041,auto:true},
+ {name:'Morrow 5',type:'BOLT ACTION',reach:.883,extend:.275,drop:.119,offset:.168,zoom:1.213,mag:5,res:30,rpm:57,ads:.37,damage:112,reload:2.4,insert:1.63,kick:.081,spread:.075,auto:false},
+ {name:'Lark 12',type:'PISTOL',reach:.468,extend:.131,drop:.058,offset:.151,zoom:1.15,mag:12,res:60,rpm:405,ads:.147,damage:39,reload:1.31,insert:.82,kick:.033,spread:.032,auto:false}
 ]
 export const rules={size:6,limit:50,seconds:360,hp:100,respawn:2.3,regenDelay:3.2,regen:35}
 export const K={fire:1,aim:2,run:4,jump:8,low:16,prone:32,reload:64,throw:128,slide:256,dive:512}

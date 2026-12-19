@@ -109,3 +109,7 @@ Use `npx tsx tools/stop.ts .cache/brake.csv` for [the current trace](reference/b
 | V1 229–248 landing | 14 | 3.24 m/s | 1.177 → 0.384 | 1.487 → 0.662 |
 
 At focal lengths of 270 and 330 px, the new mean errors on the terrace are 0.326 and 0.351 m/s. At a fixed 300 px but varying eye height from 1.45 to 1.72 m, the mean error at those endpoints is 0.277 and 0.279 m/s. These alternatives also improve on the baseline. Directional factors, aimed acceleration and the dead zone are engineering choices. Side and back sprint targets are 96.9% and 93.1% of forward speed. A small dead zone below 0.02 prevents analog creep. Hip braking remains quick above established aimed speed.
+
+### Near cover
+
+[The world bore](../sim/barrel.ts) follows the direction of the sight before applying spread, with a weapon-specific sight height, forward reach and hip offset. Values are chosen relative to the three rig dimensions. A 16 mm sweep tests the line from the eye. A second ray from the clear tip to the selected target catches a lip farther forward. The shot event carries its own muzzle and endpoint to remote flash, smoke and impact playback. Orange marks near the reticle warn of a close obstruction. A shorter visual rig with the same angular sight alignment retracts into the shoulder. Its position is excluded from authoritative shot evaluation. Brass and sparks use swept contacts, including sloped roofs.
