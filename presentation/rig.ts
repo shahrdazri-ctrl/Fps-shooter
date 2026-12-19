@@ -168,6 +168,7 @@ export class ViewRig {
  camera=new T.PerspectiveCamera(56,1,.012,5)
  items=guns.map((_,i)=>weapon(i))
  arms=[-1,1].map(side=>({side,palm:hand(side),...sleeve()}))
+ fill=new T.HemisphereLight(0xe6edf5,0x926952,1.7)
  flash=new T.PointLight(0xff9753,0,1.7)
  flare=new T.Group()
  lag=v()
@@ -177,7 +178,7 @@ export class ViewRig {
  constructor(){
   const main=new T.DirectionalLight(0xffe4c1,2.4);main.position.set(-3,4,1)
   const rim=new T.DirectionalLight(0xb8daff,2.95);rim.position.set(1,3,-4)
-  this.scene.add(main,rim,new T.HemisphereLight(0xe6edf5,0x926952,1.7),this.flash,this.flare)
+  this.scene.add(main,rim,this.fill,this.flash,this.flare)
   for(const a of this.arms)this.scene.add(a.palm,a.m)
   for(const w of this.items)this.scene.add(w.root)
   for(let j=0;j<6;j++){

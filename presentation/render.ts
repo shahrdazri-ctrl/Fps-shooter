@@ -3,7 +3,8 @@ import {Actor} from './actors.ts'
 import {Scenery} from './world.ts'
 import {ViewRig} from './rig.ts'
 import {game,prefs} from './input.ts'
-import {tracing} from './lighting.ts'
+import {Effects} from './effects.ts'
+import {irradiance,tracing} from './lighting.ts'
 import {eye,smooth,type Player} from '../sim/controller.ts'
 import type {State,Event} from '../sim/match.ts'
 import {line} from '../sim/nav.ts'
@@ -24,11 +25,14 @@ export class Render{
  flash=0
  last=0
  width=0;height=0
+ fx=new Effects()
+ tint=new T.Color()
+ fill=new T.HemisphereLight(0xfff3dd,0xbc866b,1.9)
  grenades:T.Mesh[]=[]
  constructor(){
   this.scene.background=new T.Color(0xfbe9c9)
   this.scene.fog=new T.FogExp2(0xffe4c5,.022)
-  this.scene.add(this.world.scene,new T.HemisphereLight(0xfff3dd,0xbc866b,1.9))
+  this.scene.add(this.world.scene,this.fill,this.fx.root)
   const sun=new T.DirectionalLight(0xffefde,1.6)
   sun.position.set(-3,7,4);this.scene.add(sun)
   this.renderer.autoClear=false;this.renderer.info.autoReset=false
@@ -64,6 +68,7 @@ export class Render{
   for(const c of [this.camera,this.rig.camera]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()}
  }
  effects(events:Event[],p:Player){
+  this.fx.queue.push(...events)
   for(const e of events)if(e.type==='shot'&&e.by===p.id&&e.life===p.life)this.flash=prefs.flash
  }
  draw(state:State,p:Player,time:number,seconds:number,freeCam=false){
@@ -92,6 +97,13 @@ export class Render{
    const b=state.bombs[i];this.grenades[i].visible=!!b
    if(b)this.grenades[i].position.copy(b)
   }
+  this.fx.root.visible=!freeCam
+  this.fx.update(seconds,p,state.players,prefs.flash)
+  irradiance(c.position.x,c.position.y,c.position.z,this.tint)
+  const daylight=Math.min(1,this.tint.b*1.9)
+  this.rig.fill.color.set(0xffdfa3).lerp(new T.Color(0xe1f1ff),daylight)
+  this.rig.fill.intensity=1.04+daylight*2.13
+  this.fill.intensity=1.65+daylight*.59
   r.info.reset();r.clear();r.render(scene,c)
   if(!freeCam&&p.hp>0){
    rig.update(p,seconds,time,prefs.motion,this.flash)

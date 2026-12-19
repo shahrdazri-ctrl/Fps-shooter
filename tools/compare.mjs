@@ -8,9 +8,9 @@ page.on('pageerror',console.error)
 page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,500))})
 await page.goto(process.env.URL||'http://127.0.0.1:5173')
 await page.waitForFunction(()=>window.parallax)
-const cameras=await page.evaluate(()=>{
+const cameras=await page.evaluate(async()=>{
  const a=window.parallax
- a.freeze(true)
+ a.freeze(true);await a.lightmap
  return a.cameras
 })
 async function take(key,cam,slot=-1,ads=0,mode='combined',hud=false){

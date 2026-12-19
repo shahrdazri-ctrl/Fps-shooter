@@ -6,7 +6,7 @@ import {audio,sound} from './presentation/sound.ts'
 import {bind,el,input,game,locked,prefs,look,clearInput,held} from './presentation/input.ts'
 import {Remote} from './net/remote.ts'
 import {cameras,room} from './map/measurements.ts'
-import {bounceWeight,directWeight} from './presentation/lighting.ts'
+import {bounceWeight,directWeight,lightmap} from './presentation/lighting.ts'
 import {aim} from './sim/controller.ts'
 import {ray} from './physics/world.ts'
 const render=new Render()
@@ -111,6 +111,6 @@ function run(now:number){
  requestAnimationFrame(run)
 }
 if(import.meta.env.DEV||import.meta.env.VITE_TEST==='1'){
- Object.assign(window,{parallax:{render,cameras,drawHUD,freeze:(v:boolean)=>freeze=v,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
+ Object.assign(window,{parallax:{render,lightmap,cameras,drawHUD,freeze:(v:boolean)=>freeze=v,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
 }
 menu();requestAnimationFrame(run)

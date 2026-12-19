@@ -1,20 +1,23 @@
 import * as T from 'three'
-import {blocks,H,portals} from '../map/measurements.ts'
+import {charts,WIDTH,HEIGHT} from '../map/atlas.ts'
+import {blocks,H,portals,type Block} from '../map/measurements.ts'
 import {surface} from './fabric.ts'
 import {incident,irradiance,shade} from './lighting.ts'
 import {decorate} from './interior.ts'
-type Batch={pos:number[],norm:number[],uv:number[],color:number[],bounce:number[],index:number[]}
+type Batch={coords:number[],pos:number[],norm:number[],uv:number[],color:number[],bounce:number[],index:number[]}
 const brass=0xc49b59,ivory=0xf8e4c4
 export class Scenery{
  batches=new Map<string,Batch>()
  scene=new T.Group()
+ current?:Block
+ decor=false
  debug=new T.Group()
  constructor(){
   for(const b of blocks){
    const {x,y,z,w,h,d,color,mat,kind}=b
    if(kind!=='rail'){
     if(kind==='window')this.box(x,y,z,w,h,d,0xfff6da,'lit')
-    else this.box(x,y,z,w,h,d,color,mat,0,0,0,b.slope)
+    else {this.current=b;this.box(x,y,z,w,h,d,color,mat,0,0,0,b.slope);this.current=undefined}
    }
    const edge=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(w,h,d)),new T.LineBasicMaterial({color:0x4cfaff}))
    edge.position.set(x,y,z);this.debug.add(edge)
@@ -66,22 +69,25 @@ export class Scenery{
     }
    }
   }
-  decorate(this)
-  for(const [name,b] of this.batches){
+  this.decor=true;decorate(this)
+  for(const [key,b] of this.batches){
+   const name=key.split(':')[0]
    const g=new T.BufferGeometry()
-   for(const [key,a,len] of [['position',b.pos,3],['normal',b.norm,3],['uv',b.uv,2],['color',b.color,3],['bounce',b.bounce,3]] as const)g.setAttribute(key,new T.Float32BufferAttribute(a,len))
+   for(const [key,a,len] of [['position',b.pos,3],['normal',b.norm,3],['uv',b.uv,2],['color',b.color,3],['bounce',b.bounce,3],['atlasUv',b.coords,2]] as const)g.setAttribute(key,new T.Float32BufferAttribute(a,len))
    g.setIndex(b.index)
    const mat=new T.MeshBasicMaterial({vertexColors:true,map:['plain','lit'].includes(name)?null:surface(name)})
-   shade(mat)
+   shade(mat,name)
    const obj=new T.Mesh(g,mat)
-   this.scene.add(obj)
+   obj.name=key;this.scene.add(obj)
   }
   this.batches.clear()
   this.debug.visible=false;this.scene.add(this.debug)
  }
  add(g:T.BufferGeometry,x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat:string,ry=0,rx=0,rz=0,slope=0){
-  const b=this.batches.get(mat)??{pos:[],norm:[],uv:[],color:[],bounce:[],index:[]}
-  this.batches.set(mat,b)
+  const key=mat+(!this.decor?'':z>14||y< -1?':exterior':':'+(x<0?'w':'e')+(z< -4.6?'n':z>4.6?'s':'c'))
+  const faces=this.current&&charts.get(this.current)
+  const b=this.batches.get(key)??{coords:[],pos:[],norm:[],uv:[],color:[],bounce:[],index:[]}
+  this.batches.set(key,b)
   const start=b.pos.length/3,base=new T.Color(col),p=new T.Vector3(),n=new T.Vector3(),a=new T.Color()
   const rot=new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ'))
   const uv=g.attributes.uv
@@ -96,7 +102,10 @@ export class Scenery{
    if(unique)b.uv.push(uv.getX(i),uv.getY(i))
    else if(Math.abs(n.y)>.65)b.uv.push(p.x/repeat,p.z/repeat)
    else b.uv.push((Math.abs(n.z)>.58?p.x:p.z)/repeat,p.y/repeat)
-   const direct=incident(p.x,p.y,p.z,n).multiply(base)
+   const face=faces?.[n.x>.99?0:n.x<-.99?1:n.y>.99?2:n.y<-.99?3:n.z>.99?4:5]
+   if(face?.x)b.coords.push((face.x+uv.getX(i)*face.w)/WIDTH,(face.y+(1-uv.getY(i))*face.h)/HEIGHT)
+   else b.coords.push(-1,-1)
+   const direct=face?.x?base.clone():incident(p.x,p.y,p.z,n).multiply(base)
    irradiance(p.x+n.x*.4,p.y+n.y*.36,p.z+n.z*.4,a).multiply(base).multiplyScalar(.85)
    if(mat==='lit'){direct.copy(base).multiplyScalar(1.85);a.setRGB(0,0,0)}
    const ao=p.y<.04&&p.y>-.3&&n.y<.4?.59:1
@@ -106,9 +115,9 @@ export class Scenery{
   g.dispose()
  }
  box=(x:number,y:number,z:number,w:number,h:number,d:number,color:number,mat='plain',ry=0,rx=0,rz=0,slope=0)=>{
-  const seg=(v:number)=>v<1.4?1:Math.ceil(v/.64)
+  const seg=(v:number)=>v<1.4||y< -1||z>14?1:Math.ceil(v/(this.decor?1.17:.86))
   this.add(new T.BoxGeometry(1,1,1,seg(w),seg(h),seg(d)),x,y,z,w,h,d,color,mat,ry,rx,rz,slope)
  }
  rod=(x:number,y:number,z:number,r:number,h:number,col=brass,rx=0,rz=0,ratio=1,mat='plain')=>this.add(new T.CylinderGeometry(ratio,1,1,10),x,y,z,r,h,r,col,mat,0,rx,rz)
- ball=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat='plain',ry=0,rx=0,rz=0)=>this.add(new T.SphereGeometry(.5,9,7),x,y,z,w,h,d,col,mat,ry,rx,rz)
+ ball=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat='plain',ry=0,rx=0,rz=0)=>this.add(new T.SphereGeometry(.5,7,5),x,y,z,w,h,d,col,mat,ry,rx,rz)
 }

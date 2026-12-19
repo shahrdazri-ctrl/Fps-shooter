@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {WIDTH,HEIGHT} from '../map/atlas.ts'
 import gi from '../map/irradiance.json'
 import {lamps} from '../map/lights.ts'
 import {blocks,BODY} from '../map/measurements.ts'
@@ -47,12 +48,30 @@ function voxelize(){
  map.format=T.RedFormat;map.needsUpdate=true;return map
 }
 const field={value:voxelize()}
-export function shade(m:T.MeshBasicMaterial){
+const atlas={value:new T.DataTexture(new Uint8Array([140,80,230,0]),1,1)}
+atlas.value.needsUpdate=true
+const atlasReady={value:0}
+export const lightmap=fetch('/transport.bin').then(async res=>{
+ if(!res.ok||!res.body)throw Error('Missing light bake')
+ const bytes=new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
+ if(bytes.length!==WIDTH*HEIGHT*4)throw Error('Lightmap mismatch. Run npm run bake.')
+ const map=new T.DataTexture(bytes,WIDTH,HEIGHT)
+ map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
+ atlas.value.dispose();atlas.value=map;atlasReady.value=1
+}).catch(e=>console.warn('Using probe lighting',e))
+export const flashPos={value:new T.Vector3()}
+export const flashPower={value:0}
+export function shade(m:T.MeshBasicMaterial,name:string){
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{directWeight,bounceWeight,tracing,field})
-  s.vertexShader='attribute vec3 bounce; varying vec3 ind; varying vec3 pos; varying vec3 wn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n ind=bounce; pos=position; wn=normal;')
+  const gloss=['tile','checks','parquet','iron'].includes(name)?.66:['wood','roof'].includes(name)?.23:0
+  Object.assign(s.uniforms,{directWeight,bounceWeight,tracing,field,atlas,atlasReady,flashPos,flashPower,sheen:{value:gloss}})
+  s.vertexShader='attribute vec2 atlasUv; varying vec2 lu; attribute vec3 bounce; varying vec3 ind; varying vec3 pos; varying vec3 wn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n lu=atlasUv; ind=bounce; pos=position; wn=normal;')
   s.fragmentShader=`varying vec3 ind; varying vec3 pos; varying vec3 wn;
+  varying vec2 lu;
   uniform highp sampler3D field;
+  uniform highp sampler2D atlas;
+  uniform float atlasReady,sheen,flashPower;
+  uniform vec3 flashPos;
   uniform float directWeight,bounceWeight,tracing;
   float visibility(){
    vec3 rd=normalize(vec3(-.76,.73,.42));
@@ -68,6 +87,32 @@ export function shade(m:T.MeshBasicMaterial){
   }
   `+s.fragmentShader.replace('#include <color_fragment>',`float shade=1.;
   if(tracing>.5 && length(pos-cameraPosition)<7. && wn.y>-.2)shade=visibility();
-  diffuseColor.rgb*=vColor.rgb*directWeight*shade+ind*bounceWeight;`)
+  vec3 d=vColor.rgb;
+  vec3 gi=ind;
+  vec3 highlights=vec3(0.);
+  if(lu.x>0.){
+    vec4 t=texture2D(atlas,lu);
+    float occ=t.b;
+    float sky=t.g*t.g*1.62;
+    float lamp=t.r*t.r*3.95;
+    vec3 skyC=vec3(.72,.828,1.);
+    vec3 warm=vec3(1.,.695,.391);
+    vec3 sun=vec3(1.,.83,.63);
+    vec3 light=warm*lamp+skyC*(.106+sky*1.37)+sun*t.a*2.38;
+    light*=.39+.61*occ;
+    d*=mix(vec3(.59,.53,.47),light,atlasReady);
+    gi*=.62*occ+.22;
+    if(sheen>.01 && wn.y>.8){
+     vec3 reflected=reflect(normalize(pos-cameraPosition),wn);
+     float spec=pow(max(0.,dot(reflected,normalize(vec3(-.79,.68,.47)))),22.);
+     float fresnel=pow(1.-clamp(abs(dot(reflected,wn)),.0,1.),3.);
+     highlights=sheen*(spec*sun*sky*.39+skyC*sky*.31*fresnel+lamp*warm*.042*fresnel);
+    }
+  }
+  if(flashPower>0.){
+    vec3 v=flashPos-pos;
+    d+=flashPower*vec3(1.,.39,.10)*max(.0,dot(wn,normalize(v)))/(.55+dot(v,v));
+  }
+  diffuseColor.rgb=diffuseColor.rgb*(d*directWeight*shade+gi*bounceWeight)+highlights*directWeight;`)
  }
 }
