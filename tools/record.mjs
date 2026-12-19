@@ -33,7 +33,7 @@ try{
    for(let k=0;k<120/fps&&!m.state.over;k++)m.step(blank)
    const s=m.state,p=s.players[0],events=m.events.splice(0)
    const time=frame++/fps
-   a.sound(events,p,time)
+   a.sound(events,p,events.length?(events[0].tick-1)/120:time)
    r.effects(events,p)
    r.draw(s,p,time,1/fps)
    a.drawHUD(s,p,1/fps,events,'LOCAL  /  TDM')

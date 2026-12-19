@@ -4,7 +4,7 @@ import {PreviousStep} from './presentation/interpolate.ts'
 import {idle,rules} from './sim/tuning.ts'
 import {Render} from './presentation/render.ts'
 import {drawHUD} from './presentation/hud.ts'
-import {audio,sound} from './presentation/sound.ts'
+import {audio,sound,soundStats,resetSound} from './presentation/sound.ts'
 import {bind,el,input,game,locked,prefs,look,clearInput,held,commands} from './presentation/input.ts'
 import {Remote} from './net/remote.ts'
 import {cameras,room} from './map/measurements.ts'
@@ -33,6 +33,7 @@ function menu(){
 }
 function start(online:boolean){
  if(!active){
+  resetSound()
   life=-1;round=-1
   if(online){
    remote=new Remote(()=>{home();if(locked)document.exitPointerLock();el('note').textContent='Server unavailable. Play locally or join again.'})
@@ -44,6 +45,7 @@ function start(online:boolean){
 function syncLife(state:State,id:number){
  const p=state.players[id]
  if(p.life===life&&state.round===round)return
+ if(round!==state.round)resetSound()
  life=p.life;round=state.round
  commands.reset(p.yaw,p.pitch,p.ads,p.slot)
  previous.clear()
@@ -140,7 +142,7 @@ function run(now:number){
  requestAnimationFrame(run)
 }
 if(import.meta.env.DEV||import.meta.env.VITE_TEST==='1'){
- Object.assign(window,{parallax:{render,audio,sound,lightmap,cameras,drawHUD,freeze:(v:boolean)=>freeze=v,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>clock.dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
+ Object.assign(window,{parallax:{render,audio,sound,soundStats,lightmap,cameras,drawHUD,freeze:(v:boolean)=>freeze=v,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>clock.dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
 }
 lightmap.then(()=>{render.last=0})
 menu();requestAnimationFrame(run)

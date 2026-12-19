@@ -1,3 +1,4 @@
+import {runners} from '../map/footing.ts'
 import type {Scenery} from './world.ts'
 import {generator} from './fabric.ts'
 import {lamps} from '../map/lights.ts'
@@ -55,7 +56,7 @@ export function decorate(world:Scenery){
   }
  }
  // Carpet, sideboard, cabinet doors, books and loose papers.
- box(-19.79,.009,7.63,3.18,.013,3.7,0xffe2bc,'rug')
+ box(...runners[0])
  box(-16.875,1.037,4.09,.793,.058,2.494,0x482218,'wood')
  box(-17.162,.11,4.09,.103,.14,2.41,walnut)
  for(let j=0;j<4;j++){
@@ -140,7 +141,7 @@ export function decorate(world:Scenery){
  }
  picture(-10.817,1.833,-.69,1.049,1.308,'x',-1)
  plant(-11.138,.848,-1.1,.581)
- box(-12.553,.012,-.614,2.134,.018,3.886,0xc7d4ad,'rug')
+ box(...runners[1])
  // Long gallery. The two window recesses are closed behind the curtains.
  picture(-12.75,1.996,9.836,1.746,1.124,'z',-1)
  for(let i=0;i<16;i++)box(-13.47+.096*i,.442,9.525,.042,.747,.11,0xd4d4c8,'iron')
@@ -274,7 +275,7 @@ export function decorate(world:Scenery){
  rod(-11.215,1.954,-12.419,.138,.252,light,0,0,1.16,'lit')
  box(-3.234,.979,-9.751,2.919,.827,.247,0x706048,'cloth')
  for(const dx of [-.94,0,.94])ball(-3.234+dx,1.097,-9.294,.941,.198,.784,0x9c815e,'cloth')
- box(0,.009,-7.02,8,.013,1.52,0xffffff,'runner')
+ box(...runners[2])
  for(let j=0;j<25;j++){
   const x=-3.696+j*.307
   for(const s of [-1,1])box(x,.018,-7.02+s*.318,.062,.008,.786,0xd8ccb2,'cloth',s*-.62)
@@ -331,7 +332,7 @@ export function decorate(world:Scenery){
  box(9.776,1.429,-4.738,2.036,1.714,.069,0x2c2322)
  for(let i=0;i<9;i++)box(8.937+i*.193,1.383,-4.662,.151,.97,.116,[0x635444,0x994929,0x6d725d][i%3],'cloth')
  // Bedrooms and both studies
- box(-6.817,.011,7.473,2.802,.018,3.081,0xb89977,'rug')
+ box(...runners[3])
  box(-3.561,.721,6.55,.175,1.44,1.978,0x765037,'wood')
  for(const sign of [-1,1])ball(-4.041,.747,6.548+sign*.441,.797,.336,.752,0xffeaaf,'cloth',sign*.09,0,-.165)
  box(-5.391,.681,6.55,1.817,.159,1.894,0x888475,'damask')
@@ -349,7 +350,7 @@ export function decorate(world:Scenery){
   box(x+.913,1.084,z+.234,.518,.429,.045,0x596568)
   for(let k=0;k<9;k++)box(x+.221+rnd()*.241,.78+.004*k,z+.112+rnd()*.23,.232,.008,.294,ivory,'plain',rnd())
  }
- box(.713,.012,7.567,2.549,.018,3.808,0xb3ac92,'rug')
+ box(...runners[4])
  box(-3.024,.662,7.225,.167,1.36,2.189,0x725242,'wood')
  for(const j of [-1,1])ball(-2.59,.734,7.218+j*.502,.913,.291,.921,0xffebca,'cloth',.091*j,0,-.127)
  box(-1.206,.687,7.242,1.794,.166,2.141,0xd9bb87,'damask')
@@ -366,7 +367,7 @@ export function decorate(world:Scenery){
  // Photographic workspace and suspended contact prints.
  box(7.974,.947,-.924,4.412,.078,.821,0x77716b,'iron')
  box(10.11,.948,.623,.871,.073,2.31,0x77716b,'iron')
- box(8.283,.012,.17,3.21,.017,.982,0x34343d,'rug')
+ box(...runners[5])
  for(let j=0;j<2;j++){
   const z=-.168-j*.257,y=2.293-j*.365
   box(7.92,y,z,5.428,.013,.014,0x332120)
