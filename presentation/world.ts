@@ -1,0 +1,114 @@
+import * as T from 'three'
+import {blocks,H,portals} from '../map/measurements.ts'
+import {surface} from './fabric.ts'
+import {incident,irradiance,shade} from './lighting.ts'
+import {decorate} from './interior.ts'
+type Batch={pos:number[],norm:number[],uv:number[],color:number[],bounce:number[],index:number[]}
+const brass=0xc49b59,ivory=0xf8e4c4
+export class Scenery{
+ batches=new Map<string,Batch>()
+ scene=new T.Group()
+ debug=new T.Group()
+ constructor(){
+  for(const b of blocks){
+   const {x,y,z,w,h,d,color,mat,kind}=b
+   if(kind!=='rail'){
+    if(kind==='window')this.box(x,y,z,w,h,d,0xfff6da,'lit')
+    else this.box(x,y,z,w,h,d,color,mat,0,0,0,b.slope)
+   }
+   const edge=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(w,h,d)),new T.LineBasicMaterial({color:0x4cfaff}))
+   edge.position.set(x,y,z);this.debug.add(edge)
+   if(kind==='wall'){
+    const side=w<d,span=side?d:w
+    if(y-h/2<.05&&h>.5){
+     for(const [e,t,col] of [[.093,.185,ivory],[.18,.042,0xb48c56],[.23,.034,ivory],[.966,.059,ivory],[1,.019,0xa28659]]){
+      if(h<e+.02)continue
+      this.box(x,e,z,w+(side?.05:0),t,d+(!side?.05:0),col)
+     }
+     if(h>1&&Math.abs(x)>4.9&&Math.abs(z)<10.1){
+      this.box(x,.53,z,w+(side?.015:0),.86,d+(side?0:.015),0xe5cca0,'wood')
+      for(let j=0;j<Math.floor(span/.76);j++){
+       const q=(j+.5-span/.76/2)*.76
+       for(const a of [-.29,.29])this.box(x+(side?0:q+a),.58,z+(side?q+a:0),side?w+.04:.032,.56,side?.032:d+.04,ivory)
+       for(const a of [.31,.85])this.box(x+(side?0:q),a,z+(side?q:0),side?w+.04:.61,.031,side?.61:d+.04,ivory)
+      }
+     }
+    }
+    if(y+h/2>=H-.01){
+     for(const [level,breadth] of [[.069,.15],[.14,.088],[.193,.041]])this.box(x,H-level,z,w+(side?breadth:0),.084,d+(side?0:breadth),ivory)
+    }
+   }
+  }
+  for(const v of portals){
+   const {at,c,width:w,sill,top,style}=v,a=v.axis==='x'
+   const trim=(u:number,y:number,len:number,h:number,t:number,col:number,ang=0)=>this.box(a?at:u+c,y,a?u+c:at,a?t:len,h,a?len:t,col,'plain',0,a?-ang:0,a?0:ang)
+   const vent=style==='vent'||style==='crawl'
+   const color=vent?0x514439:ivory
+   const thick=vent?.38:.298
+   if(style==='broken')continue
+   for(const s of [-1,1]){
+    trim(s*(w/2+.048),(sill+top)/2,vent?.05:.111,top-sill,thick,color)
+    trim(s*(w/2+.115),(sill+top)/2,.02,top-sill,thick-.036,0x92744b)
+    if(style==='french'||style==='glass'){
+     trim(s*w*.417,(top+sill)/2,w*.17,top-sill,.082,ivory)
+     for(let k=0;k<4;k++)trim(s*w*.417,sill+(top-sill)*(k+.5)/4,w*.13,(top-sill)/4-.071,.092,0x819295)
+    }
+   }
+   trim(0,top+.06,w+.26,vent?.042:.13,thick,color)
+   if(!vent)trim(0,top+.138,w+.36,.041,thick+.05,ivory)
+   if(sill>0)trim(0,sill-.027,w+.17,.054,thick+.03,color)
+   if(style==='arch'){
+    for(const s of [-1,1])for(let k=0;k<8;k++){
+     const theta=(k+.5)*Math.PI/16
+     const u=w/2-.39+.39*Math.cos(theta),y=top-.39+.39*Math.sin(theta)
+     trim(u*s,y,.087,.085,.28,ivory,Math.PI/2+theta*s)
+     trim(s*(u+(w/2-u)/2),y+.035,w/2-u+.04,.088,.2,0xcdaf7c)
+    }
+   }
+  }
+  decorate(this)
+  for(const [name,b] of this.batches){
+   const g=new T.BufferGeometry()
+   for(const [key,a,len] of [['position',b.pos,3],['normal',b.norm,3],['uv',b.uv,2],['color',b.color,3],['bounce',b.bounce,3]] as const)g.setAttribute(key,new T.Float32BufferAttribute(a,len))
+   g.setIndex(b.index)
+   const mat=new T.MeshBasicMaterial({vertexColors:true,map:['plain','lit'].includes(name)?null:surface(name)})
+   shade(mat)
+   const obj=new T.Mesh(g,mat)
+   this.scene.add(obj)
+  }
+  this.batches.clear()
+  this.debug.visible=false;this.scene.add(this.debug)
+ }
+ add(g:T.BufferGeometry,x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat:string,ry=0,rx=0,rz=0,slope=0){
+  const b=this.batches.get(mat)??{pos:[],norm:[],uv:[],color:[],bounce:[],index:[]}
+  this.batches.set(mat,b)
+  const start=b.pos.length/3,base=new T.Color(col),p=new T.Vector3(),n=new T.Vector3(),a=new T.Color()
+  const rot=new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ'))
+  const uv=g.attributes.uv
+  for(let i=0;i<g.attributes.position.count;i++){
+   p.fromBufferAttribute(g.attributes.position,i).multiply(new T.Vector3(w,h,d)).applyQuaternion(rot)
+   p.y+=p.z*slope;p.x+=x;p.y+=y;p.z+=z
+   n.fromBufferAttribute(g.attributes.normal,i).applyQuaternion(rot)
+   n.z-=n.y*slope;n.normalize()
+   b.pos.push(p.x,p.y,p.z);b.norm.push(n.x,n.y,n.z)
+   const unique=mat==='art'||mat==='runner'||mat==='rug'
+   const repeat=mat==='parquet'?2.56:mat==='wood'?2.5:mat==='cloth'?.76:2.2
+   if(unique)b.uv.push(uv.getX(i),uv.getY(i))
+   else if(Math.abs(n.y)>.65)b.uv.push(p.x/repeat,p.z/repeat)
+   else b.uv.push((Math.abs(n.z)>.58?p.x:p.z)/repeat,p.y/repeat)
+   const direct=incident(p.x,p.y,p.z,n).multiply(base)
+   irradiance(p.x+n.x*.4,p.y+n.y*.36,p.z+n.z*.4,a).multiply(base).multiplyScalar(.85)
+   if(mat==='lit'){direct.copy(base).multiplyScalar(1.85);a.setRGB(0,0,0)}
+   const ao=p.y<.04&&p.y>-.3&&n.y<.4?.59:1
+   b.color.push(direct.r*ao,direct.g*ao,direct.b*ao);b.bounce.push(a.r*ao,a.g*ao,a.b*ao)
+  }
+  for(const j of g.index!.array)b.index.push(start+j)
+  g.dispose()
+ }
+ box=(x:number,y:number,z:number,w:number,h:number,d:number,color:number,mat='plain',ry=0,rx=0,rz=0,slope=0)=>{
+  const seg=(v:number)=>v<1.4?1:Math.ceil(v/.64)
+  this.add(new T.BoxGeometry(1,1,1,seg(w),seg(h),seg(d)),x,y,z,w,h,d,color,mat,ry,rx,rz,slope)
+ }
+ rod=(x:number,y:number,z:number,r:number,h:number,col=brass,rx=0,rz=0,ratio=1,mat='plain')=>this.add(new T.CylinderGeometry(ratio,1,1,10),x,y,z,r,h,r,col,mat,0,rx,rz)
+ ball=(x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat='plain',ry=0,rx=0,rz=0)=>this.add(new T.SphereGeometry(.5,9,7),x,y,z,w,h,d,col,mat,ry,rx,rz)
+}

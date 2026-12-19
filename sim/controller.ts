@@ -1,0 +1,173 @@
+import {dt,tune as t,guns,K,rules,type Input} from './tuning.ts'
+import {clamp,clear,travel,ray,support,type XYZ} from '../physics/world.ts'
+import {BODY} from '../map/measurements.ts'
+export const approach=(a:number,b:number,step:number)=>a+clamp(b-a,-step,step)
+export const ease=(a:number,b:number,k:number)=>a+(b-a)*(1-Math.exp(-k*dt))
+export const delta=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
+type Mantle={start:XYZ,end:XYZ,frac:number}
+export function player(id:number){
+ return {id,team:id%2,bot:true,life:0,frags:0,deaths:0,hp:rules.hp,dead:0,hurt:10,damageYaw:0,
+ x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],ground:true,land:0,
+ stance:0,want:0,lowTime:0,jumpBuffer:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
+ sprint:false,rush:0,stride:0,turn:0,slot:0,to:0,swap:0,rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
+ reload:0,empty:false,ads:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
+}
+export type Player=ReturnType<typeof player>
+export function eye(p:Player):XYZ{return {x:p.x,y:p.y+Math.min(p.eye,p.h-.08),z:p.z}}
+export function aim(yaw:number,pitch:number){return {x:Math.sin(yaw)*Math.cos(pitch),y:Math.sin(pitch),z:-Math.cos(yaw)*Math.cos(pitch)}}
+export const smooth=(k:number)=>k*k*(3-2*k)
+export function arc(m:Mantle,k:number):XYZ{
+ const {start:a,end:b}=m,f=smooth(clamp((k-.47)/.53,0,1))
+ return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*smooth(Math.min(k*2.17,1))+.055*Math.sin(Math.PI*k),z:a.z+(b.z-a.z)*f}
+}
+export function mantle(p:Player,dx:number,dz:number){
+ const hit=ray({x:p.x,y:p.y+.44,z:p.z},{x:dx,y:0,z:dz},.72,BODY)
+ if(!hit||hit.box.kind!=='cover')return null
+ const start={x:p.x,y:p.y,z:p.z}
+ const x=p.x+(hit.dist+.36)*dx,z=p.z+(hit.dist+.36)*dz,y=support(x,z,p.y+1.13,.13)
+ if(y<p.y+.39||Math.abs(y-hit.box.y-hit.box.h/2)>.01)return null
+ const m={start,end:{x,y,z},frac:0}
+ for(let j=0;j<=24;j++){const q=arc(m,j/24);if(!clear(q.x,q.y,q.z,p.h))return null}
+ return m
+}
+export type Cue='shot'|'dry'|'bolt'|'reload'|'seat'|'swap'|'step'|'land'|'slide'|'dive'|'throw'|'blast'|'bounce'|'down'
+export type Emit=(type:Cue,p:Player)=>void
+function posture(p:Player,level:number){
+ while(level<2&&!clear(p.x,p.y,p.z,t.height[level],t.radius-.001))level++
+ p.stance=level;p.h=t.height[level]
+}
+function move(p:Player,u:Input,emit:Emit){
+ const sx=Math.sin(p.yaw),cz=Math.cos(p.yaw)
+ const factor=1/Math.max(1,Math.hypot(u.x,u.z)),dx=(u.x*cz+u.z*sx)*factor,dz=(u.x*sx-u.z*cz)*factor
+ const speed=Math.hypot(p.vx,p.vz),moving=Math.hypot(dx,dz)>.02
+ const run=!!(u.held&K.run)&&moving&&!(u.held&(K.aim|K.fire))&&!p.reload
+ p.cool=Math.max(0,p.cool-dt);p.land*=Math.exp(-12*dt)
+ if(p.mantle){
+  const m=p.mantle
+  m.frac=Math.min(1,m.frac+dt/.45)
+  const q=arc(m,m.frac)
+  if(clear(q.x,q.y,q.z,p.h))Object.assign(p,q)
+  else p.mantle=null
+  if(m.frac>=1){p.mantle=null;p.ground=true}
+  return
+ }
+ let slide=!!(u.press&K.slide),dive=!!(u.press&K.dive)
+ if(u.press&K.low)p.lowTime=.0001
+ if(p.lowTime>0){
+  p.lowTime+=dt
+  if(!(u.held&K.low)){
+   if(speed>4.25)slide=true
+   else p.want=p.stance===0?1:0
+   p.lowTime=0
+  }else if(p.lowTime>=.213){
+   if(speed>4.25)dive=true
+   else p.want=2
+   p.lowTime=0
+  }
+ }
+ if(u.press&K.prone)p.want=p.stance===2?0:2
+ if(!p.cool&&p.ground&&speed>4.1&&p.stance===0&&(slide||dive)){
+  p.cool=.88;p.want=dive?2:0;p.slide=dive?0:t.slide;p.dive=dive
+  if(dive){p.vy=t.dive;p.ground=false}
+  const s=(dive?7.2:8.46)/speed;p.vx*=s;p.vz*=s
+  emit(dive?'dive':'slide',p)
+ }
+ if(u.press&K.jump){
+  if(p.stance&&p.ground){p.want=0;p.slide=0}
+  else p.jumpBuffer=.12
+ }
+ if(p.jumpBuffer>0&&p.ground&&!p.slide){
+  p.jumpBuffer=0
+  p.mantle=mantle(p,moving?dx:sx,moving?dz:-cz)
+  if(p.mantle){p.vx=p.vz=p.vy=0;p.sprint=false;return}
+  p.vy=t.jump;p.ground=false
+ }
+ p.jumpBuffer=Math.max(0,p.jumpBuffer-dt)
+ p.slide=Math.max(0,p.slide-dt)
+ posture(p,p.slide||p.dive?2:p.want)
+ p.sprint=run&&!p.stance&&p.ground&&!p.slide&&!p.dive&&p.age>.14
+ p.rush=ease(p.rush,Number(p.sprint),p.sprint?10:18)
+ const target=(p.stance===2?t.crawl:p.stance===1?2.34:p.sprint?t.run:t.walk)*(1-.42*p.ads)*(p.slot===1?.93:1)
+ if(p.slide){
+  const drag=Math.exp(-dt*t.drag)
+  p.vx=p.vx*drag+dx*dt*2;p.vz=p.vz*drag+dz*dt*2
+ }else{
+  const x=dx*target-p.vx,z=dz*target-p.vz
+  const rate=p.ground?(moving?t.accel*(1-.19*p.ads):t.brake):p.dive?1.35:5.8
+  const k=Math.min(1,rate*dt/(Math.hypot(x,z)||1))
+  p.vx+=x*k;p.vz+=z*k
+ }
+ const a=p.x,b=p.z,was=p.ground
+ p.vy-=t.gravity*dt
+ const impact=p.vy
+ travel(p,dt,t.radius,t.step)
+ if(p.ground&&!was){p.land=clamp(-impact*.018,0,.2);p.dive=false;emit('land',p)}
+ // Try to turn torso, then keep the previous orientation, then tuck feet.
+ let yaw=p.bodyYaw+clamp(delta(p.bodyYaw,p.yaw),-dt*10,dt*10)
+ if(p.stance===2&&!p.dive&&!p.slide){
+  const free=(x:number,z:number,w:number)=>clear(x-.52*Math.sin(w),p.y+.06,z+.52*Math.cos(w),.48,.225)
+  if(!free(p.x,p.z,yaw)){
+   yaw=p.bodyYaw
+   if(!free(p.x,p.z,yaw)&&free(a,b,yaw)&&clear(a,p.y,b,p.h)){p.x=a;p.z=b;p.vx=p.vz=0}
+  }
+ }
+ p.bodyYaw=yaw
+ if(p.ground&&!p.slide){
+  const before=Math.floor(p.stride/Math.PI)
+  p.stride+=Math.hypot(p.x-a,p.z-b)*Math.PI/(p.sprint?1.63:p.stance?.79:1.27)
+  if(Math.floor(p.stride/Math.PI)!==before)emit('step',p)
+ }
+ p.eye=ease(p.eye,t.eye[p.stance],p.slide?24:15)
+}
+export function control(p:Player,u:Input,emit:Emit=()=>{}){
+ p.yaw=u.yaw;p.pitch=clamp(u.pitch,-1.52,1.52)
+ p.hurt+=dt
+ if(p.hurt>rules.regenDelay)p.hp=Math.min(rules.hp,p.hp+rules.regen*dt)
+ if(p.sprint)p.recovery=.106
+ move(p,u,emit)
+ p.recovery=Math.max(0,p.recovery-dt);p.age+=dt
+ if(p.slot===1&&p.age>=.55&&p.age<.55+dt)emit('bolt',p)
+ if(p.age>.21)p.shots=0
+ p.kickV-=dt*(230*p.kick+22*p.kickV);p.kick+=dt*p.kickV
+ p.sway*=Math.exp(-dt*10)
+ p.cycle=Math.max(-dt,p.cycle-dt)
+ if(u.slot>=0&&u.slot<3&&p.slot!==u.slot&&!p.swap){
+  p.swap=.38;p.to=u.slot;p.reload=0;p.fireQueue=0;emit('swap',p)
+ }
+ if(p.swap>0){
+  p.swap=Math.max(0,p.swap-dt)
+  if(p.swap<.19&&p.slot!==p.to){p.slot=p.to;p.age=10;p.cycle=.15;p.shots=0}
+ }
+ const i=p.slot,g=guns[i]
+ if(u.press&K.fire)p.fireQueue=.15
+ const trigger=p.fireQueue>0||!!(u.held&K.fire&&g.auto)
+ p.fireQueue=Math.max(0,p.fireQueue-dt)
+ if(p.reload>0){
+  if(trigger&&p.rounds[i]>0)p.reload=0
+  else{
+   const before=p.reload
+   p.reload+=dt
+   if(before<g.insert&&p.reload>=g.insert){
+    const n=Math.min(g.mag-p.rounds[i],p.reserve[i]);p.rounds[i]+=n;p.reserve[i]-=n;emit('seat',p)
+   }
+   if(p.reload>=g.reload+(p.empty?.26:0)){p.reload=0;if(p.empty)emit('bolt',p)}
+  }
+ }
+ if((u.press&K.reload)&&!p.reload&&!p.swap&&!p.mantle&&p.rounds[i]<g.mag&&p.reserve[i]>0){
+  p.reload=.0001;p.empty=!p.rounds[i];emit('reload',p)
+ }
+ const ready=!p.reload&&!p.swap&&!p.mantle
+ if(ready&&p.grenades&&u.press&K.throw){p.grenades--;p.recovery=.32;emit('throw',p)}
+ const ads=!!(ready&&u.held&K.aim)
+ p.ads=approach(p.ads,+ads,dt/(g.ads*(ads?1:.78)))
+ if(!trigger||!ready||p.cycle>1e-7||p.recovery>0)return
+ p.fireQueue=0
+ if(!p.rounds[i]){if(u.press&K.fire)emit('dry',p);return}
+ p.cycle=(p.age>60/g.rpm+dt?0:p.cycle)+60/g.rpm
+ p.spread=g.spread*(1-.997*smooth(p.ads))*(1+.09*Math.hypot(p.vx,p.vz)+p.shots*.037)
+ p.rounds[i]--;p.serial++;p.shots++;p.age=0
+ emit('shot',p)
+ const kick=g.kick*(p.shots===1?1.26:.91)*(1-.26*p.ads)
+ p.kick+=kick*.59;p.kickV+=kick*9
+ p.sway+=kick*.29*Math.sin(p.serial*2.21)
+}

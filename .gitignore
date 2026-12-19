@@ -1,0 +1,10 @@
+node_modules
+dist
+.cache
+*.local
+*.log
+*.tsbuildinfo
+.DS_Store
+*.mp4
+*.npy
+.env*

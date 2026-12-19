@@ -1,0 +1,114 @@
+import {support,clear,ray,clamp,type XYZ} from '../physics/world.ts'
+import {eye,delta,type Player} from './controller.ts'
+import {K,idle,type Input} from './tuning.ts'
+type Node=XYZ&{key:number,posture:number,links:Node[]}
+export const dist=(a:XYZ,b:XYZ)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)
+export function line(a:XYZ,b:XYZ){
+ const n=dist(a,b)||1
+ return !ray(a,{x:(b.x-a.x)/n,y:(b.y-a.y)/n,z:(b.z-a.z)/n},n)
+}
+const graph=new Map<number,Node>()
+const code=(x:number,z:number)=>Math.round(x*2)*100+Math.round(z*2)
+export function buildNav(){
+ if(graph.size)return
+ for(let x=-14;x<=14;x+=.5)for(let z=-10;z<=12;z+=.5){
+  const y=support(x,z,1.12,.08),key=code(x,z)
+  if(y<-.51||!clear(x,y,z,.7,.347))continue
+  const posture=clear(x,y,z,1.8,.347)?0:clear(x,y,z,1.24,.347)?1:2
+  graph.set(key,{key,x,y,z,posture,links:[]})
+ }
+ for(const a of graph.values())for(const d of [1,-1,100,-100,101,-101,99,-99]){
+  const b=graph.get(a.key+d)
+  if(!b||b.y-a.y>1.1||a.y-b.y>1.15)continue
+  if(b.y-a.y>.22&&Math.abs(d)!==100&&Math.abs(d)!==1)continue
+  const x=(a.x+b.x)/2,z=(a.z+b.z)/2
+  if(clear(x,Math.max(a.y,b.y)+.02,z,.7,.334))a.links.push(b)
+ }
+ for(const s of [-1,1]){
+  const a=graph.get(code(3.5*s,11.5)),b=graph.get(code(1*s,11.5))
+  if(a&&b){a.links.push(b);b.links.push(a)}
+ }
+}
+export function nearest(p:XYZ){
+ let best:Node|undefined,n=Infinity
+ for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){
+  const a=graph.get(code(p.x,p.z)+j*100+i)
+  if(!a||!a.links.length)continue
+  const d=dist(a,p)
+  if(d<n){n=d;best=a}
+ }
+ return best
+}
+export function path(start:XYZ,target:XYZ){
+ const a=nearest(start),b=nearest(target),out:Node[]=[]
+ if(!a||!b)return out
+ const previous=new Map<Node,Node>(),queue=[a]
+ previous.set(a,a)
+ for(let j=0;j<queue.length;j++){
+  const item=queue[j]
+  if(item===b){for(let m=b;m!==a;m=previous.get(m)!)out.push(m);break}
+  for(const n of item.links)if(!previous.has(n)){queue.push(n);previous.set(n,item)}
+ }
+ return out.reverse()
+}
+export function brain(){return {target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
+export type Brain=ReturnType<typeof brain>
+const beats=[[10.5,-7.5],[7.5,1.6],[8.5,9],[7.5,-3],[3.9,3.8],[2.8,-7],[8.6,11.5]]
+export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number):Input{
+ const t=tick/120,o=eye(p)
+ let press=0,held=0,dx=0,dz=0
+ if((tick+p.id*7)%11===0){
+  let nearest=25
+  b.seen=false
+  for(const q of all)if(q.team!==p.team&&q.hp>0){
+   const r=dist(p,q)
+   if(r>nearest)continue
+   const bearing=Math.atan2(q.x-p.x,p.z-q.z)
+   const hear=q.age<.16&&r<13||q.sprint&&r<5
+   if((r<2.8||Math.abs(delta(p.yaw,bearing))<1.32)&&line(o,eye(q))){
+    if(b.target!==q.id||t>b.past+.35)b.reaction=t+.19+rnd()*.26
+    b.target=q.id;b.last={x:q.x,y:q.y,z:q.z};b.aimY=q.y+q.h*.74
+    b.seen=true;b.past=t;nearest=r
+   }else if(!b.seen&&hear&&t>b.past+.35){
+    b.last={x:Math.round(q.x),y:0,z:Math.round(q.z)}
+    b.target=-1;b.past=t-.38;b.plan=0
+   }
+  }
+ }
+ const phase=t*3+p.id*2
+ if(p.rounds[p.slot]===0||(!b.seen&&p.rounds[p.slot]<9))press|=K.reload
+ const memory=b.past>0&&t-b.past<1.65
+ if(t>b.plan){
+  const s=(p.team===0?1:-1)*(b.goal%2===0?1:-1)
+  const [x,z]=beats[(p.id+Math.floor(b.goal/2))%beats.length]
+  const goal=memory?b.last:{x:x*s,y:0,z}
+  if(dist(p,goal)<1.2&&!memory)b.goal++
+  b.route=path(p,goal);b.plan=t+.66+rnd()*.38
+  b.stuck=dist(b.origin,p)<.23&&!b.seen?b.stuck+1:0
+  b.origin={x:p.x,y:p.y,z:p.z}
+  if(b.stuck>1||!b.route.length&&!memory){b.goal+=2;b.stuck=0;press|=K.jump}
+ }
+ while(b.route.length&&dist(b.route[0],p)<.32)b.route.shift()
+ const next=b.route[0]
+ let yaw=p.yaw,pitch=p.pitch*.92
+ if(b.seen&&memory){
+  const q=b.last,d=Math.hypot(q.x-p.x,q.z-p.z)
+  const heading=Math.atan2(q.x-p.x,p.z-q.z)
+  const err=delta(yaw,heading)
+  yaw+=clamp(err,-.056,.056)+Math.sin(phase)*.032
+  pitch= Math.atan2(b.aimY-o.y,d)+Math.cos(phase*1.4)*.025
+  if(t>b.reaction-.1)held|=K.aim
+  if(Math.abs(err)<.18&&t>b.reaction&&Math.sin(phase*1.8)<.83&&!p.reload)held|=K.fire
+  dx=Math.cos(yaw)*Math.sin(phase)*.77;dz=Math.sin(yaw)*Math.sin(phase)*.77
+  if(p.hurt<.45&&!p.stance&&p.ground)press|=K.low
+ }else if(next){
+  dx=next.x-p.x;dz=next.z-p.z
+  const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d
+  yaw+=clamp(delta(yaw,Math.atan2(dx,-dz)),-.054,.054)
+  if(p.stance!==next.posture&&!p.slide&&p.ground&&!p.want!==!next.posture)press|=next.posture===2||p.stance===2?K.prone:K.low
+  if(p.ground&&(next.y>p.y+.275||d>1.88))press|=K.jump
+  if(p.id%3!==1||p.z>10)held|=K.run
+  if(p.sprint&&p.ground&&p.cool===0&&Math.abs(p.z+7)<.32&&Math.abs(p.x)<4&&rnd()<.006)press|=K.slide
+ }
+ return {...idle,press,held,yaw,pitch,x:dx*Math.cos(yaw)+dz*Math.sin(yaw),z:dx*Math.sin(yaw)-dz*Math.cos(yaw)}
+}

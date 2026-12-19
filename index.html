@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Parallax • Courtyard</title><link rel="stylesheet" href="/presentation/style.css">
+</head><body>
+<canvas id="game"></canvas><canvas id="hud"></canvas>
+<main id="menu">
+<div class="brand"><i></i><i></i><i></i><span>PARALLAX &nbsp; / &nbsp; 01</span></div>
+<section id="home">
+<div class="kicker"><b>07</b> &nbsp; COURTYARD &nbsp; / &nbsp; TEAM DEATHMATCH</div>
+<h1>PARALLAX</h1>
+<div id="hint">Six per team &nbsp; / &nbsp; First to 50 &nbsp; / &nbsp; Six minutes</div>
+<div class="row"><button id="play">PLAY <span>»</span></button><button id="online">JOIN SERVER</button></div>
+<div class="row"><button id="options">SETTINGS</button><button id="restart" hidden>NEW ROUND</button><button id="quit" hidden>LEAVE</button></div>
+<p id="note" role="status"></p>
+</section>
+<section id="settings" hidden>
+<h2>SETTINGS</h2>
+<div id="sliders"></div>
+<details><summary>Key bindings</summary><div id="keys"></div></details>
+<button id="back">DONE</button>
+</section>
+<footer> <span>W A S D &nbsp; Move</span><span>Shift &nbsp; Sprint</span><span>C &nbsp; Slide</span><span>Hold C &nbsp; Dive</span><span>R &nbsp; Reload</span><span>Esc &nbsp; Menu</span></footer>
+</main><script type="module" src="/main.ts"></script></body></html>

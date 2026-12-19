@@ -1,0 +1,104 @@
+import * as T from 'three'
+import {Actor} from './actors.ts'
+import {Scenery} from './world.ts'
+import {ViewRig} from './rig.ts'
+import {game,prefs} from './input.ts'
+import {tracing} from './lighting.ts'
+import {eye,smooth,type Player} from '../sim/controller.ts'
+import type {State,Event} from '../sim/match.ts'
+import {clamp} from '../physics/world.ts'
+export class Render{
+ renderer=new T.WebGLRenderer({canvas:game,antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true})
+ scene=new T.Scene()
+ camera=new T.PerspectiveCamera(70,1,.027,110)
+ world=new Scenery()
+ rig=new ViewRig()
+ actors:Actor[]=[]
+ scope=new T.WebGLRenderTarget(512,512)
+ zoom=new T.PerspectiveCamera(25,1,.04,110)
+ lens=new T.Scene()
+ plane=new T.OrthographicCamera(-1,1,1,-1,0,2)
+ uniform={view:{value:this.scope.texture},center:{value:new T.Vector2(.5,.5)},radius:{value:new T.Vector2(.15,.36)},opacity:{value:0}}
+ ratio=1
+ flash=0
+ last=0
+ width=0;height=0
+ grenades:T.Mesh[]=[]
+ constructor(){
+  this.scene.background=new T.Color(0xfbe9c9)
+  this.scene.fog=new T.FogExp2(0xffe4c5,.022)
+  this.scene.add(this.world.scene,new T.HemisphereLight(0xfff3dd,0xbc866b,1.9))
+  const sun=new T.DirectionalLight(0xffefde,1.6)
+  sun.position.set(-3,7,4);this.scene.add(sun)
+  this.renderer.autoClear=false;this.renderer.info.autoReset=false
+  this.lens.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+   uniforms:this.uniform,depthTest:false,depthWrite:false,transparent:true,
+   vertexShader:'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}',
+   fragmentShader:`varying vec2 v;uniform sampler2D view;uniform vec2 center,radius;uniform float opacity;
+   void main(){
+   vec2 p=(v-center)/radius;
+   float r=length(p);
+   if(r>1.)discard;
+   vec3 c=texture2D(view,p*.5+.5).rgb*(1.-smoothstep(.69,1.02,r)*.92);
+   float line=min(abs(p.x),abs(p.y));
+   c=mix(vec3(.007),c,smoothstep(.001,.005+step(.39,r)*.008,line));
+   if(r<.008)c=vec3(.95,.08,.01);
+   gl_FragColor=vec4(c,opacity);
+   #include <colorspace_fragment>
+   }`
+  })))
+  for(let i=0;i<12;i++){
+   const actor=new Actor(i%2);this.actors.push(actor);this.scene.add(actor.root,actor.shadow)
+   const ball=new T.Mesh(new T.IcosahedronGeometry(.067,1),new T.MeshStandardMaterial({color:0x53482c}))
+   this.scene.add(ball);this.grenades.push(ball)
+  }
+  this.resize()
+ }
+ resize(){
+  this.width=innerWidth;this.height=innerHeight
+  const low=prefs.quality==='Low'
+  tracing.value=+prefs.quality.startsWith('High')
+  const scale=Math.min(devicePixelRatio,Math.sqrt((low?700000:tracing.value?3800000:2073600)/(innerHeight*innerWidth)),low?.76:1.5)
+  this.renderer.setPixelRatio(scale);this.renderer.setSize(innerWidth,innerHeight,false)
+  for(const c of [this.camera,this.rig.camera]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()}
+ }
+ effects(events:Event[],p:Player){
+  for(const e of events)if(e.type==='shot'&&e.by===p.id&&e.life===p.life)this.flash=prefs.flash
+ }
+ draw(state:State,p:Player,time:number,seconds:number,freeCam=false){
+  const {scene,camera:c,rig,renderer:r}=this
+  if(this.width!==innerWidth||this.height!==innerHeight)this.resize()
+  const a=smooth(p.ads),bob=Math.min(1,Math.hypot(p.vx,p.vz)*.23)*Number(p.ground&&!p.slide)*(1-a)*prefs.motion
+  if(!freeCam){
+   const o=eye(p)
+   c.position.set(o.x,p.hp?o.y+(Math.sin(p.stride*2)*.019*bob-p.land*prefs.motion):p.y+.48,o.z)
+   const roll=p.hp?(-p.vx*Math.cos(p.yaw)-p.vz*Math.sin(p.yaw))*.0037*(p.slide?3:1)*prefs.motion:-.6
+   c.rotation.set(p.pitch+p.kick,-p.yaw-p.sway,roll,'YXZ')
+   c.fov=prefs.fov+3*p.rush-(p.slot===1?11:8)*a
+  }
+  c.updateProjectionMatrix()
+  for(const [i,actor] of this.actors.entries()){
+   const q=state.players[i]
+   actor.root.visible=actor.shadow.visible=!!q&&q.id!==p.id&&!freeCam
+   if(actor.root.visible)actor.update(q)
+   const b=state.bombs[i];this.grenades[i].visible=!!b
+   if(b)this.grenades[i].position.copy(b)
+  }
+  r.info.reset();r.clear();r.render(scene,c)
+  if(!freeCam&&p.hp>0){
+   rig.update(p,seconds,time,prefs.motion,this.flash)
+   r.clearDepth();r.render(rig.scene,rig.camera)
+   if(p.slot===1&&p.ads>.24){
+    this.zoom.position.copy(c.position);this.zoom.quaternion.copy(c.quaternion)
+    this.zoom.fov=45-a*24;this.zoom.updateProjectionMatrix()
+    r.setRenderTarget(this.scope);r.clear();r.render(scene,this.zoom);r.setRenderTarget(null)
+    const u=this.uniform,v=rig.lens
+    const radius=.055/(2*Math.tan(28*Math.PI/180)*Math.max(.09,-rig.items[1].root.position.z-.119))
+    u.radius.value.set(radius/c.aspect,radius);u.center.value.set(.5+v.x/2,.5+v.y/2)
+    u.opacity.value=clamp((p.ads-.24)/.45,0,1)
+    r.render(this.lens,this.plane)
+   }
+  }
+  this.flash=0
+ }
+}

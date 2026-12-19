@@ -1,0 +1,153 @@
+import {player,control,eye,aim,type Player,type Cue} from './controller.ts'
+import {dt,guns,idle,rules,type Input} from './tuning.ts'
+import {ray,clear,support,type XYZ} from '../physics/world.ts'
+import {THROW} from '../map/measurements.ts'
+import {brain,buildNav,decide,dist,line,nearest,type Brain} from './nav.ts'
+export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,to?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string}
+type Bomb=XYZ&{v:XYZ,by:number,time:number}
+export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
+const spawns=[[-11.8,-1.63],[-10.32,-3.4],[-12.1,-6.43],[-8.85,-8.37],[-11,2.62],[-7.45,3.52],[-6.82,6.15],[-9.45,8.95],[-4.12,7.22],[-11.76,11.1],[-9.75,5.37],[-6.57,-7.13],[-4.2,2.2]]
+function sphere(o:XYZ,d:XYZ,c:XYZ,r:number){
+ const x=c.x-o.x,y=c.y-o.y,z=c.z-o.z,t=x*d.x+y*d.y+z*d.z
+ const det=t*t-x*x-y*y-z*z+r*r
+ return det<0||t<0?Infinity:Math.max(.01,t-Math.sqrt(det))
+}
+export function zones(p:Player){
+ const out:([XYZ,number,number])[]=[]
+ const sx=Math.sin(p.bodyYaw),cz=Math.cos(p.bodyYaw)
+ const part=(f:number,l:number,k:number,r:number,m=1)=>out.push([{x:p.x+sx*f+cz*l,y:p.y+k,z:p.z-cz*f+sx*l},r,m])
+ if(p.stance===2){
+ part(.04,0,.51,.164,1.65)
+ for(let i=0;i<5;i++)part(-.16-i*.227,0,.33,.224,i<3?1:.72)
+ }else{
+ part(0,0,p.h-.16,.17,1.65)
+ part(0,0,p.h-.49,.265);part(0,0,p.h-.73,.225)
+ for(const s of [-1,1]){
+ part(.1,.259*s,p.h-.52,.121,.79)
+ for(let j=1;j<=4;j++)part(0,s*.135,(p.h-.85)*j/4,.144,.78)
+ }
+ }
+ return out
+}
+export const offset=(a:XYZ,d:XYZ,s:number)=>({x:a.x+s*d.x,y:a.y+s*d.y,z:a.z+s*d.z})
+export class Match {
+ state:State={round:0,tick:0,players:[],scores:[0,0],seconds:0,limit:0,over:false,bombs:[]}
+ events:Event[]=[]
+ brains:Brain[]=[]
+ serial=0
+ seed=9742
+ recent:{point:XYZ,time:number}[]=[]
+ constructor(public config={...rules}){
+  buildNav();this.restart()
+ }
+ rnd=()=>((this.seed=Math.imul(1664525,this.seed)+1013904223>>>0)/4294967296)
+ restart(){
+  const old=this.state.players
+  this.state={round:this.state.round+1,tick:0,players:[],scores:[0,0],seconds:this.config.seconds,limit:this.config.limit,over:false,bombs:[]}
+  this.recent=[];this.events=[]
+  for(let i=0;i<this.config.size*2;i++){
+   const p=player(i);p.bot=old[i]?.bot??i!==0;this.spawn(p);this.state.players.push(p)
+  }
+ }
+ spawn(p:Player){
+  const s=this.state
+  const candidates=spawns.flatMap(([x,z])=>[-1,1].map(f=>({x:x*f,y:support(x*f,z,.15),z})))
+  let best=-Infinity,winner:XYZ|undefined
+  for(const v of candidates){
+   if(v.y<-.3||!clear(v.x,v.y,v.z,1.8,.35)||!nearest(v))continue
+   let weight=this.rnd()*3+(v.x*(p.team?1:-1)>0?4:0)
+   if(!p.life&&v.x===spawns[p.id>>1]?.[0]*(p.team?-1:1)&&v.z===spawns[p.id>>1][1])weight+=75
+   for(const q of s.players)if(q.hp>0&&q!==p){
+    const d=dist(q,v)
+    if(d<1.3)weight-=200
+    if(q.team!==p.team){
+     weight-=Math.max(0,9-d)*1.5
+     if(line(eye(q),{...v,y:v.y+1.5}))weight-=20
+    }else if(d>2&&d<6)weight+=.6
+   }
+   for(const r of this.recent)if(dist(v,r.point)<2&&s.tick-r.time<750)weight-=6
+   if(weight>best){best=weight;winner=v}
+  }
+  if(!winner)throw Error('No supported spawn')
+  const yaw=(p.team?-1:1)*1.53
+  Object.assign(p,player(p.id),winner,{life:p.life+1,bot:p.bot,frags:p.frags,deaths:p.deaths,yaw,bodyYaw:yaw,hp:this.config.hp})
+  this.brains[p.id]=brain()
+  this.recent.push({point:winner,time:s.tick});this.recent=this.recent.slice(-26)
+ }
+ damage(p:Player,by:Player,n:number){
+  if(p.hp<=0)return false
+  p.hurt=0;p.hp=Math.max(0,p.hp-n)
+  p.damageYaw=Math.atan2(by.x-p.x,p.z-by.z)
+  if(p.hp>0)return false
+  p.dead=this.config.respawn;p.deaths++;p.reload=p.swap=p.fireQueue=0
+  this.emit('down',p)
+  this.recent.push({point:{x:p.x,y:p.y,z:p.z},time:this.state.tick})
+  if(p!==by){by.frags++;this.state.scores[by.team]++}
+  return true
+ }
+ emit=(type:Cue,p:Player)=>{
+  const o=eye(p)
+  const e:Event={...o,type,id:++this.serial,by:p.id,tick:this.state.tick,slot:p.slot,life:p.life}
+  this.events.push(e)
+  if(type==='shot')this.shoot(e,p)
+  if(type==='throw'){
+   const v=aim(p.yaw,p.pitch+.115)
+   this.state.bombs.push({...o,by:p.id,time:1.82,v:{x:v.x*14+p.vx,y:v.y*14,z:v.z*14+p.vz}})
+  }
+ }
+ shoot(e:Event,p:Player){
+  const o=eye(p),f=Math.sqrt(this.rnd())*p.spread,a=this.rnd()*2*Math.PI
+  const dir=aim(p.yaw+p.sway+Math.cos(a)*f,p.pitch+p.kick+Math.sin(a)*f)
+  const wall=ray(o,dir,44)
+  let length=wall?.dist??44,victim:Player|undefined,mul=1
+  for(const q of this.state.players)if(q.hp>0&&q.team!==p.team){
+   for(const [c,r,scale] of zones(q)){
+    const t=sphere(o,dir,c,r)
+    if(t<length){length=t;victim=q;mul=scale}
+   }
+  }
+  const muzzle=offset(o,dir,p.slot===2?.41:.69)
+  muzzle.x+=Math.cos(p.yaw)*.13*(1-p.ads);muzzle.z+=Math.sin(p.yaw)*.13*(1-p.ads);muzzle.y-=.095+.11*(1-p.ads)
+  const n=dist(o,muzzle),d={x:(muzzle.x-o.x)/n,y:(muzzle.y-o.y)/n,z:(muzzle.z-o.z)/n}
+  const block=ray(o,d,Math.min(n,length),undefined,.013)
+  if(block){e.to=offset(o,d,block.dist);e.material=block.box.mat;return}
+  e.to=offset(o,dir,length);e.material=wall?.box.mat
+  if(victim){
+   e.hit=victim.id;e.head=mul>1;e.material='cloth'
+   e.kill=this.damage(victim,p,guns[p.slot].damage*mul)
+  }
+ }
+ step(inputs:Map<number,Input>){
+  const s=this.state
+  if(s.over)return
+  s.tick++;s.seconds=Math.max(0,this.config.seconds-s.tick*dt)
+  for(const p of s.players){
+   if(p.hp<=0){if((p.dead-=dt)<=0)this.spawn(p);continue}
+   const cmd=p.bot?decide(p,this.brains[p.id],s.players,s.tick,this.rnd):inputs.get(p.id)??{...idle,yaw:p.yaw,pitch:p.pitch}
+   control(p,cmd,this.emit)
+   if(p.y< -3.4||Math.abs(p.x)>16||p.z>14)this.damage(p,p,999)
+  }
+  for(let i=s.bombs.length-1;i>=0;i--){
+   const b=s.bombs[i],v=b.v,by=s.players[b.by]
+   v.y-=dt*14
+   const speed=Math.hypot(v.x,v.y,v.z)||.001
+   const dir={x:v.x/speed,y:v.y/speed,z:v.z/speed},hit=ray(b,dir,speed*dt,THROW,.057)
+   Object.assign(b,offset(b,dir,hit?Math.max(0,hit.dist-.001):speed*dt))
+   if(hit){
+    const vn=(v.x*hit.nx+v.y*hit.ny+v.z*hit.nz)*1.6
+    v.x=(v.x-vn*hit.nx)*.78;v.z=(v.z-vn*hit.nz)*.78;v.y=(v.y-vn*hit.ny)*.78
+    if(speed>2)this.events.push({x:b.x,y:b.y,z:b.z,id:++this.serial,tick:s.tick,type:'bounce',by:b.by,life:by.life,slot:0})
+   }
+   if((b.time-=dt)<=0){
+    s.bombs.splice(i,1)
+    const event:Event={x:b.x,y:b.y,z:b.z,type:'blast',id:++this.serial,tick:s.tick,slot:0,by:b.by,life:by.life}
+    this.events.push(event)
+    for(const q of s.players)if(q.hp>0&&(q===by||q.team!==by.team)&&dist(q,b)<5.5&&line(b,eye(q))){
+     event.kill=this.damage(q,by,210-dist(q,b)*36)||event.kill;event.hit=q.id
+    }
+   }
+  }
+  if(s.seconds<=0||Math.max(...s.scores)>=s.limit)s.over=true
+  if(this.events.length>512)this.events.splice(0,256)
+ }
+}
