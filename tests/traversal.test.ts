@@ -224,3 +224,37 @@ test('gallery slide recovers while the player taps aim and keeps contact phase',
  }
  assert.ok(p.x> -9.1&&p.sprint&&p.ground)
 })
+test('sighted diagonal, braking, dead zone and turn through sprint carry',()=>{
+ const q=start(-10,-7.13)
+ q.ads=1
+ drive(q,1,1,68,K.aim,0,Math.PI/4)
+ const speed=Math.hypot(q.vx,q.vz)
+ assert.ok(speed>2.84&&speed<=2.91&&Math.abs(q.vz)<1e-10)
+ const x=q.x
+ drive(q,0,0,32,K.aim)
+ assert.ok(q.vx>.36&&q.vx<.70)
+ drive(q,.009,0,10,K.aim)
+ const stop=q.x
+ assert.ok(stop-x>.43&&stop-x<.50)
+ drive(q,.01,.01,155,K.aim)
+ assert.equal(q.x,stop)
+ drive(q,0,1,65,K.run,0,Math.PI/2)
+ assert.ok(q.sprint&&q.vx>7.9&&q.ads===0)
+ drive(q,0,1,2,K.run,0,Math.PI)
+ assert.ok(q.vx>7&&q.vz>0&&q.sprint)
+})
+test('analog magnitude and normalized axes scale without diagonal speed gain',()=>{
+ const speed=(x:number,z:number,held:number)=>{
+  const p=start(-11,-7.13)
+  drive(p,x,z,38,held)
+  return Math.hypot(p.vx,p.vz)
+ }
+ assert.ok(Math.abs(speed(.4,0,0)/speed(1,0,0)-.4)<1e-9)
+ assert.ok(speed(1,1,0)<=speed(0,1,0))
+ assert.ok(speed(0,-1,K.run)<speed(1,0,K.run))
+ assert.ok(speed(1,0,K.run)<speed(0,1,K.run))
+ assert.ok(speed(0,-1,K.run)>7)
+ const p=start(-15.085,-8.15)
+ drive(p,.2,0,1,0,K.jump)
+ assert.ok(p.mantle)
+})

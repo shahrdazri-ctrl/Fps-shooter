@@ -48,7 +48,8 @@ function posture(p:Player,level:number){
 }
 function move(p:Player,u:Input,emit:Emit){
  const sx=Math.sin(p.yaw),cz=Math.cos(p.yaw)
- const factor=1/Math.max(1,Math.hypot(u.x,u.z)),dx=(u.x*cz+u.z*sx)*factor,dz=(u.x*sx-u.z*cz)*factor
+ const inputLength=Math.hypot(u.x,u.z)
+ const factor=inputLength>.02?1/Math.max(1,inputLength):0,dx=(u.x*cz+u.z*sx)*factor,dz=(u.x*sx-u.z*cz)*factor
  const speed=Math.hypot(p.vx,p.vz),moving=Math.hypot(dx,dz)>.02
  const run=!!(u.held&K.run)&&moving&&!(u.held&(K.aim|K.fire))&&!p.reload
  p.cool=Math.max(0,p.cool-dt);p.land*=Math.exp(-12*dt)
@@ -88,7 +89,8 @@ function move(p:Player,u:Input,emit:Emit){
  }
  if(p.jumpBuffer>0&&p.ground&&!p.slide){
   p.jumpBuffer=0
-  p.mantle=mantle(p,moving?dx:sx,moving?dz:-cz)
+  const direction=Math.hypot(dx,dz)
+  p.mantle=mantle(p,moving?dx/direction:sx,moving?dz/direction:-cz)
   if(p.mantle){p.vx=p.vz=p.vy=0;p.sprint=false;return}
   p.vy=t.jump;p.ground=false
  }
@@ -100,13 +102,24 @@ function move(p:Player,u:Input,emit:Emit){
  if(p.slide&&clear(p.x,p.y,p.z,t.slideHeight,t.radius))p.h=t.slideHeight
  p.sprint=run&&!p.stance&&p.ground&&!p.slide&&!p.dive&&p.age>.14
  p.rush=ease(p.rush,Number(p.sprint),p.sprint?10:18)
- const target=(p.stance===2?t.crawl:p.stance===1?t.crouch:p.sprint?t.run:!p.ground&&run?t.airRun:t.walk)*(1-.42*p.ads)*(p.slot===1?.93:1)
+ // Preserve fractional input. Blend the directional weights by angle,
+ // including diagonal and backward sprints. Reversals retain momentum.
+ const length=inputLength||1
+ const sideWeight=(u.x/length)**2,backWeight=(Math.min(0,u.z)/length)**2
+ const directional=1-sideWeight*(1-(run?t.runSide:t.strafeScale))-backWeight*(1-(run?t.runBack:t.backScale))
+ const hip=p.stance===2?t.crawl:p.stance===1?t.crouch:p.sprint?t.run:!p.ground&&run?t.airRun:t.walk
+ const sight=p.stance?hip*t.lowAimScale:t.aimWalk
+ const target=(hip+(sight-hip)*p.ads)*directional*(p.slot===1?.93:1)
  if(p.slide){
   const drag=Math.exp(-dt*t.drag)
   p.vx=p.vx*drag+dx*dt*2;p.vz=p.vz*drag+dz*dt*2
  }else{
   const x=dx*target-p.vx,z=dz*target-p.vz
-  const rate=p.ground?(moving?t.accel*(1-.19*p.ads):t.brake):p.dive?1.35:5.8
+  // Braking measurements are from established ADS walking speeds.
+  // Preserve the faster hip brake when clearing sprint velocity.
+  const floorAccel=t.accel+(t.aimAccel-t.accel)*p.ads
+  const brake=t.brake+(t.aimBrake-t.brake)*p.ads*smooth(clamp((t.walk+.75-speed)/1.06,0,1))
+  const rate=p.ground?(moving?floorAccel:brake):p.dive?1.35:5.8
   const k=Math.min(1,rate*dt/(Math.hypot(x,z)||1))
   p.vx+=x*k;p.vz+=z*k
  }

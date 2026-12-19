@@ -6,6 +6,7 @@ import {game,prefs} from './input.ts'
 import {textureCache} from './fabric.ts'
 import {Effects} from './effects.ts'
 import {irradiance,tracing} from './lighting.ts'
+import {guns} from '../sim/tuning.ts'
 import {eye,smooth,type Player} from '../sim/controller.ts'
 import type {State,Event} from '../sim/match.ts'
 import {line} from '../sim/nav.ts'
@@ -108,7 +109,9 @@ export class Render{
    c.position.set(o.x+lateral*Math.cos(p.yaw),p.hp?o.y+lift-p.land*prefs.motion*(1-a):p.y+.48,o.z+lateral*Math.sin(p.yaw))
    const roll=p.hp?p.lean*prefs.motion*(1-.84*a):-.6
    c.rotation.set(p.pitch+p.kick,-p.yaw-p.sway,roll,'YXZ')
-   c.fov=prefs.fov-(p.slot===1?11:8)*a
+   // Interpolate projection scale. A sight multiplies focal length at
+   // every preferred FOV. Its physical rear housing lives on the rig.
+   c.fov=2*Math.atan(Math.tan(prefs.fov*Math.PI/360)/(1+(guns[p.slot].zoom-1)*a))*180/Math.PI
   }
   c.updateProjectionMatrix()
   c.updateMatrixWorld()

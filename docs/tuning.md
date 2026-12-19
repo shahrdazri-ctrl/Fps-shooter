@@ -45,9 +45,9 @@ Run `npx tsx tools/crossing.ts .cache/crossing.csv` for the [paired trial](refer
 | --- | --- | --- |
 | Simulation | 120 Hz | Chosen to keep individual steps short and fractional cycles accurate. Render cadence does not select the tick size. |
 | Collider and eyes | 0.32 m radius, heights 1.80 / 1.24 / 0.70, eyes 1.62 / 1.07 / 0.52 m | Inferred human scale for standing, crouching and prone. V2 281.20 s has a give-up prompt and cannot calibrate prone. V6 361.10 s also has uncertain posture. |
-| Walking and sprint | 3.55 and 8.1 m/s, crawl 1.21 m/s, crouch 2.34 m/s | Sprint inferred above. Air target 6.25 m/s with limited acceleration preserves double jumps. Other speeds chosen for short cross-room engagements. Rifle factor 0.93. Full aim factor 0.58. The V0 reverse thresholds still need a calibrated input match. |
-| Acceleration and stopping | 29 and 36 m/s² | Chosen to allow reversal over a short kitchen approach. Velocity is capped along the input vector. |
-| Footfall travel | 1.63 m sprint, 1.27 walk, 0.79 low | Chosen distances drive both sound and stride. |
+| Walking and sprint | 3.55 and 8.1 m/s, crawl 2.21 m/s, crouch 2.83 m/s | Sprint inferred above. Air target 6.25 m/s with limited acceleration preserves double jumps. Other speeds chosen for short cross-room engagements. Rifle factor 0.93. Upright aimed 2.91 m/s. The V0 reverse thresholds still need a calibrated input match. |
+| Acceleration and stopping | 29 and 36 m/s² at hip, 21 and 8.75 m/s² when aiming | Chosen to allow reversal over a short kitchen approach. Velocity is capped along the input vector. |
+| Footfall travel | 2.18 m sprint, 1.27 walk, 0.91 crouch, 0.69 crawl | Chosen distances drive both sound and stride. |
 | Slide | 8.46 m/s entry, 0.54 s, drag 1.38/s | Chosen for entry through the low passage and sideways cover changes. Eye follows an analytic damped step with rate 34/s. |
 | Dive and jump | 7.2 m/s dive with 4.45 m/s up, 5.55 m/s jump, 18 m/s² gravity | Chosen for the roof and double jump. Low landing and failed leaps are tested. |
 | Weapon timing | Carbine aim 196 ms, insert 1.12 s, reload 1.73 s. Pistol aim 147 ms, insert 0.82 s, reload 1.31 s. Swap 380 ms, nominal sprint recovery 106 ms. | Chosen for readable hand motion and responsiveness. No same-weapon timing validation for these values. |
@@ -94,3 +94,18 @@ python tools/rhythm.py ../sources ../analysis > .cache/rhythm.csv
 npx tsx tools/glide.ts .cache/slide.csv
 npx tsx tools/counter.ts .cache/counter.csv
 ```
+
+### Sighted movement and stopping
+
+In V1 Gunfight, an automatic with a circular sight moves down the tiled landing and approaches the bedroom from the balcony. Its background focal length is different from hip fire. At 640 × 360, the landing at 206–248 gives a median 298.4 px (middle half 288.8–305.5). The balcony at 1399–1456 gives 294.1 px (244.8–315.9). Fits close to head-on are weak in isolation. The opposite approach with the heavier 50-round gun at 2451–2473 gives 263.4 px and slower travel. That setup is excluded. For the carbine, 1.599× focal scaling gives 298.0 px at the default 88° vertical setting. The separate viewmodel projection stays fixed. The previous fixed 8° reduction gave only 214.5 px.
+
+Reproduce [floor measurements](reference/ground.csv) with `OPENBLAS_NUM_THREADS=1 python tools/ground.py ../sources`. Pyramidal Lucas–Kanade tracks candidate floor patches over 3 or 4 display intervals. Reject tracks with more than 1.05 px round trip error, then intersect the start rays with a horizontal floor. Fit translation and small angle corrections by robust reprojection, with architectural directions as priors. Retain windows with at least 12 tracked corners and over 53% within 1.75 px. Rails, the gun and the player's own shadow can contaminate the estimate. Windows overlap. Speed assumes a level 1.62 m eye and fixed zoom over each window. Neither the stick position nor the exact release is visible.
+
+Use `npx tsx tools/stop.ts .cache/brake.csv` for [the current trace](reference/brake.csv). The [baseline](reference/brake-before.csv) used 2.059 m/s, braking at 36 m/s². Hold a diagonal on the terrace, then release near frame 1411. The new run brakes from 2.90 m/s over about 0.47 m. It comes to rest at 1421, with very small visual motion around 1424–1427. Changing inferred release by two frames moves the mean absolute error from 0.236 to 0.406 or 0.289 m/s. A continuing diagonal on the landing checks speed in another room. Both sequences informed the choice.
+
+| Clip at a 300 px focal length | Retained windows | Median sustained speed | Mean absolute speed error before → after | Largest error before → after |
+| --- | ---: | ---: | ---: | ---: |
+| V1 1401–1429 terrace | 24 | 2.83 m/s before braking | 0.921 → 0.236 | 2.188 → 0.548 |
+| V1 229–248 landing | 14 | 3.24 m/s | 1.177 → 0.384 | 1.487 → 0.662 |
+
+At focal lengths of 270 and 330 px, the new mean errors on the terrace are 0.326 and 0.351 m/s. At a fixed 300 px but varying eye height from 1.45 to 1.72 m, the mean error at those endpoints is 0.277 and 0.279 m/s. These alternatives also improve on the baseline. Directional factors, aimed acceleration and the dead zone are engineering choices. Side and back sprint targets are 96.9% and 93.1% of forward speed. A small dead zone below 0.02 prevents analog creep. Hip braking remains quick above established aimed speed.

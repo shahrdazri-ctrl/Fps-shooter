@@ -2,19 +2,19 @@
   {
     "weapon": 0,
     "opticPx": 0,
-    "hitPx": 3.934209959891632e-14,
+    "hitPx": 5.4661600566276897e-14,
     "material": "plaster"
   },
   {
     "weapon": 1,
     "opticPx": 0,
-    "hitPx": 4.15016980896227e-14,
+    "hitPx": 4.1466242330765415e-14,
     "material": "plaster"
   },
   {
     "weapon": 2,
     "opticPx": 0,
-    "hitPx": 3.934209959891632e-14,
+    "hitPx": 3.931259577937362e-14,
     "material": "plaster"
   }
 ]
