@@ -16,8 +16,8 @@ try{
   a.freeze(true);await a.lightmap
   const r=a.render,m=a.local(),rig=r.rig
   const shot=1,aim=2,run=4,jump=8,prone=32,reload=64,slide=256,dive=512
-  const frames=['name,tick,seconds,axis_x,axis_z,buttons,edges,slot,x,y,z,vx,vy,vz,stance,eye,camera_y,yaw,pitch,roll,ads,fire_ready,rounds,reload,accepted,sight_u,sight_v,grip_u,grip_v,mag_u,mag_v,muzzle_u,muzzle_v,rotation_x,rotation_y,rotation_z,phase,stride,wrist_u,wrist_v,world_fov']
-  const summary={}
+  const frames=['name,tick,seconds,axis_x,axis_z,buttons,edges,slot,x,y,z,vx,vy,vz,stance,eye,camera_y,yaw,pitch,roll,ads,fire_ready,rounds,reload,accepted,sight_u,sight_v,grip_u,grip_v,mag_u,mag_v,muzzle_u,muzzle_v,rotation_x,rotation_y,rotation_z,phase,stride,wrist_u,wrist_v,world_fov,body_yaw,rear,roll_over,jump_rest']
+  const summary={},contactError=[]
   // Set an explicit starting coordinate and freeze all other players to isolate traces.
   function play(name,ticks,init,cmd){
    m.seed=9742;m.restart()
@@ -41,7 +41,7 @@ try{
     if(p.ads>0&&firstAim<0)firstAim=k
     if(p.ads>=1&&settle<0)settle=k
     r.positionCamera(p)
-    rig.update(p,1/120,k/120,1,0)
+    rig.update(p,1/120,k/120,1,0,r.camera)
     const weapon=rig.items[p.slot]
     const optic=rig.lens
     if(p.ads===1&&p.age>(p.slot===1?1:.3)&&!p.reload&&!p.swap){
@@ -52,12 +52,19 @@ try{
     if(events.length)contacts.push([k,...events.map(e=>e.type)])
     const left=rig.arms.find(arm=>arm.side===-1)
     const q=left.palm.position
+    if(name==='mantle-palm'&&k>=8&&k<=18){
+     // Known edge and direction in this fixture. Project independently
+     // of the viewmodel lens to test the actual two-camera composition.
+     const mark=vector.set(-14.58,1.023,-8.322).project(r.camera)
+     const actual=q.clone().project(rig.camera)
+     contactError.push(Math.hypot((actual.x-mark.x)*320,(actual.y-mark.y)*180))
+    }
     const wrist=q.clone().set(-.023,-.052,.054).applyQuaternion(left.palm.quaternion).add(q)
     const band=wrist.lerp(left.m.position,.19)
     const mag=weapon.mag.getWorldPosition(vector)
     const uv=project(mag)
     const phase=p.mantle?'mantle':p.dive?'dive':p.slide?'slide':p.ground?p.sprint?'sprint':'supported':'air'
-    frames.push([name,k,(k+1)/120,u.x,u.z,u.held,u.press,p.slot,p.x,p.y,p.z,p.vx,p.vy,p.vz,p.stance,p.eye,r.camera.position.y,p.yaw+p.sway,p.pitch+p.kick,r.camera.rotation.z,p.ads,ready,p.rounds[p.slot],p.reload,+firing,.5+optic.x*.5,.5-optic.y*.5,...project(q),...uv,...project(rig.muzzle),...weapon.root.rotation.toArray().slice(0,3),phase,p.stride,...project(band),r.camera.fov].map(x=>typeof x==='number'?+x.toFixed(6):x).join(','))
+    frames.push([name,k,(k+1)/120,u.x,u.z,u.held,u.press,p.slot,p.x,p.y,p.z,p.vx,p.vy,p.vz,p.stance,p.eye,r.camera.position.y,p.yaw+p.sway,p.pitch+p.kick,r.camera.rotation.z,p.ads,ready,p.rounds[p.slot],p.reload,+firing,.5+optic.x*.5,.5-optic.y*.5,...project(q),...uv,...project(rig.muzzle),...weapon.root.rotation.toArray().slice(0,3),phase,p.stride,...project(band),r.camera.fov,p.bodyYaw,p.rear,p.rollOver,p.jumpRest].map(x=>typeof x==='number'?+x.toFixed(6):x).join(','))
    }
    summary[name]={ticks,peak,firstAim,settle,shots,seat,aligned,end:[p.x,p.y,p.z,p.stance,p.rounds[p.slot]],metres:Math.hypot(pos.x-p.x,pos.z-p.z),contacts}
   }
@@ -74,10 +81,13 @@ try{
   play('slide',138,{x:1.36,z:6.22,yaw:Math.PI/2},k=>({z:1,held:k<55?run:aim,press:k===49?slide:k===85?shot:0}))
   play('duct',316,{x:1.36,z:6.22,yaw:Math.PI/2},k=>({z:k<273?1:0,held:k<55?run:0,press:k===49?slide:0,yaw:Math.PI/2*Math.max(0,Math.min(1,(131-k)/44))}))
   play('dive',161,{x:-10,z:-6.9,yaw:0},k=>({z:1,x:-.82,held:run,press:k===32?dive:0}))
-  play('crawl',180,{x:9.17,z:7.25,yaw:0},k=>({x:0,press:k===0?prone:0,yaw:k*.035}))
+  play('crawl',180,{x:2,z:6.87,yaw:0,bodyYaw:0},k=>({x:0,press:k===0?prone:0,yaw:k*.035}))
+  play('bed-turn',215,{x:-6.79,z:6.55,yaw:0,bodyYaw:0},k=>({press:k===0?prone:0,yaw:2*Math.PI*Math.max(0,k-36)/175}))
+  play('buffer',196,{x:-10,z:-7.13},k=>({press:k===0||k===69?jump:0}))
   play('aperture',92,{x:3.97,z:6.22,yaw:Math.PI/2},k=>({press:k===0?prone:k===61?shot:0,held:aim}))
   play('balcony',234,{x:3.79,y:-.045,z:11.49},k=>({z:1,held:run,press:k===60||k===143?jump:0}))
   play('mantle',90,{x:-15.085,z:-8.15,yaw:Math.PI/2},k=>({press:k===0?jump:0}))
+  play('mantle-palm',90,{x:-15.085,z:-8.15,yaw:Math.PI/2,pitch:-.69},k=>({press:k===0?jump:0}))
   play('blocked',40,{x:-7.94,z:1.56},k=>({press:k===0?jump:0}))
   play('scope',120,{x:-8,z:11.49,y:-.045,slot:1},k=>({held:k>=8&&k<80?aim:0}))
   play('bolt',194,{x:-8,z:11.49,y:-.045,slot:1},k=>({held:aim,press:k===60||k===122||k===189?shot:0}))
@@ -101,11 +111,14 @@ try{
    const xyz=r.camera.position.clone().copy(e.to).project(r.camera)
    zero.push({weapon:i,opticPx:Math.hypot(optic.x*320,optic.y*180),hitPx:Math.hypot(xyz.x*320,xyz.y*180),material:e.material})
   }
-  return {zero,summary,csv:frames.join('\n')+'\n'}
+  return {zero,summary,contactError,csv:frames.join('\n')+'\n'}
  })
  writeFileSync(dir+'/ticks.csv',result.csv)
  writeFileSync(dir+'/summary.json',JSON.stringify(result.summary,null,2))
  writeFileSync(dir+'/alignment.json',JSON.stringify(result.zero,null,2))
+ writeFileSync(dir+'/palm.json',JSON.stringify(result.contactError,null,2))
+ assert.equal(result.contactError.length,11)
+ assert.ok(Math.max(...result.contactError)<.5)
  for(const point of result.zero)assert.ok(point.hitPx<2&&point.opticPx<2)
  const {summary:s}=result
  for(const [name,d] of Object.entries(s))console.log(name,d.end.map(n=>+n.toFixed(2)).join(),d.shots.length,d.settle,d.aligned.toFixed(2))

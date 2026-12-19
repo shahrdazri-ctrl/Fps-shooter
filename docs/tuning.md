@@ -113,3 +113,9 @@ At focal lengths of 270 and 330 px, the new mean errors on the terrace are 0.326
 ### Near cover
 
 [The world bore](../sim/barrel.ts) follows the direction of the sight before applying spread, with a weapon-specific sight height, forward reach and hip offset. Values are chosen relative to the three rig dimensions. A 16 mm sweep tests the line from the eye. A second ray from the clear tip to the selected target catches a lip farther forward. The shot event carries its own muzzle and endpoint to remote flash, smoke and impact playback. Orange marks near the reticle warn of a close obstruction. A shorter visual rig with the same angular sight alignment retracts into the shoulder. Its position is excluded from authoritative shot evaluation. Brass and sparks use swept contacts, including sloped roofs.
+
+### Traversal choices
+
+The 120 ms jump buffer retains a press at tick 69 for a level landing at tick 73. A press at tick 46 expires. A second jump spends up to 9.5% vertical impulse with a linear 0.96 s recovery, retaining enough height for successive balcony launches. The 213 ms low hold separates tap from dive. A shared 880 ms cooldown prevents repeated launch. These are design values, tested with [deterministic input](../tests/stance.test.ts).
+
+The [rear clearance model](../sim/footprint.ts) sweeps 1.26 m behind the shoulder capsule at radius 0.277 m. Boots tuck when the path is short. Aiming past a wall rolls the shoulders with a 16/s blend. Yaw stays under player control. The hit volumes and third-person knees follow the same available length. This remains an approximation for poses tightly folded against a wall. The 450 ms climb validates 24 swept chords, checks support from above and rechecks at 120 Hz. The support palm plants between 13% and 35% and releases by 59%. At takeoff a mantle interrupts reload, with any seated ammunition preserved. An empty chamber still requires closing after the climb.

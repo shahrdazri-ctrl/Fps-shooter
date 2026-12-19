@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import {smooth,type Player} from '../sim/controller.ts'
-import {rules,guns} from '../sim/tuning.ts'
+import {smooth,plant,delta,type Player} from '../sim/controller.ts'
+import {rules,guns,tune} from '../sim/tuning.ts'
 import {clamp,support} from '../physics/world.ts'
 
 // In this local frame +Z is forwards. One skinned draw per character.
@@ -159,7 +159,11 @@ export class Actor{
   const cy=Math.cos(p.bodyYaw),sy=Math.sin(p.bodyYaw),sup=p.ground
   const step=Math.min(1,pace)*(1-low)*Number(sup)
   const h=(.936-Math.min(.333,(1.62-p.eye)*.62))*(1-low)+.307*low+.015*step*Math.abs(Math.sin(p.stride))-.135*down
-  const twist=p.bodyYaw-p.yaw
+  const twist=delta(p.yaw,p.bodyYaw)
+  const slide=Number(!!p.slide),rear=down?1.16:slide?.42:p.rear
+  const unfold=clamp(rear/tune.legReach,0,1)
+  const roll=p.rollOver*low*Math.PI
+  const rise=p.mantle?Math.sin(p.mantle.frac*Math.PI):0
   this.root.position.set(p.x,p.y,p.z);this.root.rotation.y=Math.PI-p.bodyYaw
   this.shadow.visible=sup
   const north=support(p.x,p.z-.1,p.y+.15,.02),south=support(p.x,p.z+.1,p.y+.15,.02)
@@ -167,17 +171,18 @@ export class Actor{
   this.shadow.position.set(p.x,p.y+.02,p.z)
   this.shadow.quaternion.setFromAxisAngle(right,Math.atan(slope))
   this.shadow.scale.z=1+low
-  body.position.set(0,h,-low*.51)
-  body.rotation.set(low*1.31+(1-low)*(.085+.16*p.rush-.13*p.pitch),twist*.68,p.hurt<.15?.105:Math.sin(p.stride)*.039*step,'YXZ')
+  body.position.set(0,h-.129*rise,-low*unfold*.51-.12*slide)
+  body.rotation.set(low*(.94+.37*unfold)+(1-low)*(.085+.16*p.rush-.13*p.pitch+.49*rise),twist*(.68-.62*low),p.hurt<.15?.105:Math.sin(p.stride)*.039*step,'YXZ')
+  body.rotateY(roll)
   face.position.set(0,p.eye*(1-down)+.182*down,.054+.03*low)
-  face.rotation.set(-p.pitch*.69+down*1.2,twist,down*.65,'YXZ')
+  face.rotation.set(-p.pitch*.69+down*1.2,twist,down*.65+Math.sin(roll)*.43,'YXZ')
   const re=p.reload/(guns[p.slot].reload+(p.empty?.26:0))
   const drop=Math.sin(re*Math.PI)
   const kick=Math.exp(-p.age*24),pistol=p.slot===2
-  weapon.position.set(-.121,p.eye-.232+low*.13-p.rush*.096+drop*.029,.313-.054*kick)
+  weapon.position.set(-.121,p.eye-.232+low*.13-p.rush*.096+drop*.029-.39*rise,.313-.054*kick)
   weapon.position.applyAxisAngle(up,twist)
   weapon.position.y+=Math.sin(p.pitch)*.288
-  weapon.rotation.set(-p.pitch-kick*.13-.36*drop-.148*p.rush,twist-.69*p.rush,-.55*drop,'YXZ')
+  weapon.rotation.set(-p.pitch-kick*.13-.36*drop-.148*p.rush,twist-.69*p.rush,-.55*drop+.26*Math.sin(roll)-rise*.74,'YXZ')
   weapon.scale.z=pistol?.46:p.slot===1?1.19:1
   mag.quaternion.copy(weapon.quaternion)
   const reach=smooth(clamp(p.reload/.25,0,1))*smooth(clamp((guns[p.slot].insert+.38-p.reload)/.38,0,1))
@@ -191,15 +196,21 @@ export class Actor{
    const vx=-cy*p.vx-sy*p.vz,vz=sy*p.vx-cy*p.vz
    const k=lead*(.24+p.rush*.145)/Math.max(.01,Math.hypot(vx,vz))
    hip.copy(body.position);hip.x=s*.11
-   foot.set(s*(.148+.061*low)+vx*k,0,vz*k-low*1.298)
+   const toe=clamp(rear-.048,0,1.22)
+   foot.set(s*(.148+.016*low)+vx*k,0,vz*k-low*toe+.235*slide+.12*s*rise)
    const y=support(p.x-cy*foot.x+sy*foot.z,p.z-sy*foot.x-cy*foot.z,p.y+.22,.075)
    const lift=sup?Math.max(0,Math.cos(phase))*.14*step:low?.13:.16+.071*s
-   foot.y=.082+(sup?clamp(y-p.y,-.335,.22):0)+lift
-   solve(b,l,hip,foot,bend.set(s*.146,-low,1-low),.458)
+   foot.y=.082+(sup?clamp(y-p.y,-.335,.22):0)+lift+rise*(.154+.075*s)+low*(1-unfold)*.127
+   // Low shoulders and folded knees keep both legs above the deck.
+   solve(b,l,hip,foot,bend.set(s*(.146+.31*low),low*(1-.72*unfold),1-low),.458-low*(.025+.122*(1-unfold)))
    b[l+2].rotation.set(Math.atan(slope)*-cy-.325*low,s*.147,0)
    a0.set(s*.224,.415,0).applyQuaternion(body.quaternion).add(body.position)
    a1.set(s*.036,i?-.048:-.085,i?.374*weapon.scale.z:0).applyQuaternion(weapon.quaternion).add(weapon.position)
    if(i)a1.lerp(target.copy(mag.position).addScaledVector(right,.052),reach)
+   if(i&&p.mantle){
+    const contact=plant(p.mantle),x=contact.x-p.x,z=contact.z-p.z
+    a1.lerp(target.set(-cy*x-sy*z,contact.y-p.y,sy*x-cy*z),contact.weight)
+   }
    solve(b,a,a0,a1,bend.set(s*.75,-.96,-.15),.325)
    b[a+2].quaternion.copy(weapon.quaternion)
   }

@@ -4,7 +4,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {surface} from './fabric.ts'
 import {clamp} from '../physics/world.ts'
-import {smooth,type Player} from '../sim/controller.ts'
+import {smooth,plant,type Player} from '../sim/controller.ts'
 import {guns,scopeCurve,highCarry,tune} from '../sim/tuning.ts'
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const alloy=0x414953,edge=0x677079,brass=0xc78c4d,poly=0x1d222a,wrap=0x30353d,skin=0x985438
@@ -187,7 +187,7 @@ export class ViewRig {
    const f=mesh(this.flare,new T.OctahedronGeometry(.04),m,0,0,0);f.rotation.z=j*1.05;f.scale.set(.48,2.78,1)
   }
  }
- update(p:Player,seconds:number,time:number,motion:number,flash:number){
+ update(p:Player,seconds:number,time:number,motion:number,flash:number,world?:T.PerspectiveCamera){
   const i=p.slot,w=this.items[i],g=guns[i],scope=i===1
   for(const a of this.items)a.root.visible=w===a
   const a=smooth(p.ads),free=1-a
@@ -267,7 +267,18 @@ export class ViewRig {
    palm.position.copy(grip.applyMatrix4(w.root.matrixWorld))
    palm.quaternion.copy(w.root.quaternion)
    palm.rotateX(left&&i!==2?-1.11*(1-mag)-.12:.05);palm.rotateZ(left?.53*(1-mag):.09)
-   if(left&&mantle)palm.position.lerp(v(-.21,-.15,-.51),mantle)
+   if(left&&p.mantle&&world){
+    const q=plant(p.mantle)
+    const at=world.worldToLocal(v(q.x,q.y,q.z))
+    // A shorter viewmodel lens must still project the palm to the
+    // same screen pixel as the world ledge. Fade when looking away.
+    const factor=Math.tan(this.camera.fov*Math.PI/360)/Math.tan(world.fov*Math.PI/360)
+    at.x*=factor;at.y*=factor
+    const reach=q.weight*clamp((-at.z-.03)/.12,0,1)
+    at.clampLength(0,.58)
+    palm.position.lerp(at,reach)
+    palm.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-1.56,.07,.12)),reach)
+   }
    const wrist=v(.023*s,-.052,.054).applyQuaternion(palm.quaternion).add(palm.position)
    const shoulder=v(.21*s,-.223,.124),pole=v(.67*s,-1,.25),dir=wrist.clone().sub(shoulder)
    const l=dir.length();dir.normalize();pole.addScaledVector(dir,-pole.dot(dir)).normalize()

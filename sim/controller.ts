@@ -1,14 +1,15 @@
+import {alignBody} from './footprint.ts'
 import {dt,tune as t,guns,K,rules,type Input} from './tuning.ts'
-import {clamp,clear,travel,ray,support,type XYZ} from '../physics/world.ts'
+import {clamp,clear,travel,ray,support,sweepCapsule,type XYZ} from '../physics/world.ts'
 import {CAMERA,INTERACT} from '../map/measurements.ts'
 export const approach=(a:number,b:number,step:number)=>a+clamp(b-a,-step,step)
 export const ease=(a:number,b:number,k:number)=>a+(b-a)*(1-Math.exp(-k*dt))
 export const delta=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
-type Mantle={start:XYZ,end:XYZ,frac:number}
+export type Mantle={start:XYZ,end:XYZ,ledge:XYZ,frac:number}
 export function player(id:number){
  return {id,team:id%2,bot:true,life:0,frags:0,deaths:0,hp:rules.hp,dead:0,hurt:10,damageYaw:0,
  x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],eyeRate:0,ground:true,land:0,
- stance:0,want:0,lowTime:0,jumpBuffer:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
+ stance:0,want:0,lowTime:0,jumpBuffer:0,jumpRest:0,rear:0,rollOver:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
  sprint:false,rush:0,stride:0,lean:0,turn:0,slot:0,to:0,swap:0,chamber:guns.map(()=>false),rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
  reload:0,empty:false,ads:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
 }
@@ -27,17 +28,35 @@ export function arc(m:Mantle,k:number):XYZ{
  const {start:a,end:b}=m,f=smooth(clamp((k-.47)/.53,0,1))
  return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*smooth(Math.min(k*2.17,1))+.055*Math.sin(Math.PI*k),z:a.z+(b.z-a.z)*f}
 }
+export function plant(m:Mantle){
+ const {start,end,ledge,frac}=m
+ const dx=end.x-start.x,dz=end.z-start.z,n=Math.hypot(dx,dz)||1
+ const weight=smooth(clamp(frac/.13,0,1))*smooth(clamp((.59-frac)/.24,0,1))
+ return {x:ledge.x+.172*dz/n,y:ledge.y+.033,z:ledge.z-.172*dx/n,weight}
+}
+export function traverse(a:XYZ,b:XYZ,h:number){
+ if(!clear(b.x,b.y,b.z,h,t.radius))return false
+ const c=sweepCapsule(a,h,t.radius,b.x-a.x,b.y-a.y,b.z-a.z)
+ return !c||c.time>=1-1e-5||c.time>0&&Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)*(1-c.time)<.00001
+}
 export function mantle(p:Player,dx:number,dz:number){
- const hit=ray({x:p.x,y:p.y+.44,z:p.z},{x:dx,y:0,z:dz},.72,INTERACT)
+ const hit=ray({x:p.x,y:p.y+.44,z:p.z},{x:dx,y:0,z:dz},t.ledgeReach,INTERACT)
  if(!hit)return null
  const rail=hit.box.kind==='rail'&&hit.box.id.includes('court side')
  if(!rail&&hit.box.kind!=='cover')return null
  const start={x:p.x,y:p.y,z:p.z}
  const reach=hit.dist+(rail?.04:.36)
- const x=p.x+reach*dx,z=p.z+reach*dz,y=support(x,z,p.y+(rail?1.36:1.13),.13)
- if(y<p.y+.39||Math.abs(y-hit.box.y-hit.box.h/2)>.01)return null
- const m={start,end:{x,y,z},frac:0}
- for(let j=0;j<=24;j++){const q=arc(m,j/24);if(!clear(q.x,q.y,q.z,p.h))return null}
+ const x=p.x+reach*dx,z=p.z+reach*dz,y=support(x,z,p.y+(rail?1.36:t.ledgeMax),.13)
+ if(y<p.y+t.ledgeMin||Math.abs(y-hit.box.y-hit.box.h/2)>.01)return null
+ const contact=ray({x,y:y+.03,z},{x:0,y:-1,z:0},.06,INTERACT)
+ if(!contact||contact.ny<.67||contact.box!==hit.box)return null
+ const m={start,end:{x,y,z},ledge:{x:p.x+hit.dist*dx,y,z:p.z+hit.dist*dz},frac:0}
+ let last=start
+ for(let j=1;j<=24;j++){
+  const q=arc(m,j/24)
+  if(!traverse(last,q,p.h))return null
+  last=q
+ }
  return m
 }
 export type Cue='shot'|'dry'|'bolt'|'reload'|'seat'|'swap'|'step'|'land'|'slide'|'dive'|'throw'|'blast'|'bounce'|'down'
@@ -52,14 +71,19 @@ function move(p:Player,u:Input,emit:Emit){
  const factor=inputLength>.02?1/Math.max(1,inputLength):0,dx=(u.x*cz+u.z*sx)*factor,dz=(u.x*sx-u.z*cz)*factor
  const speed=Math.hypot(p.vx,p.vz),moving=Math.hypot(dx,dz)>.02
  const run=!!(u.held&K.run)&&moving&&!(u.held&(K.aim|K.fire))&&!p.reload
+ p.jumpRest=Math.max(0,p.jumpRest-dt)
  p.cool=Math.max(0,p.cool-dt);p.land*=Math.exp(-12*dt)
  if(p.mantle){
   const m=p.mantle
-  m.frac=Math.min(1,m.frac+dt/.45)
+  m.frac=Math.min(1,m.frac+dt/t.mantleTime)
   const q=arc(m,m.frac)
-  if(clear(q.x,q.y,q.z,p.h))Object.assign(p,q)
-  else p.mantle=null
-  if(m.frac>=1){p.mantle=null;p.ground=true}
+  if(!traverse(p,q,p.h)){p.mantle=null;p.ground=false;return}
+  Object.assign(p,q)
+  p.rush=ease(p.rush,0,17);p.lean=ease(p.lean,0,13)
+  alignBody(p)
+  if(m.frac>=1){
+   p.mantle=null;p.ground=true;p.recovery=Math.max(p.recovery,.044)
+  }
   return
  }
  let slide=!!(u.press&K.slide),dive=!!(u.press&K.dive)
@@ -70,7 +94,7 @@ function move(p:Player,u:Input,emit:Emit){
    if(speed>4.25)slide=true
    else p.want=p.stance===0?1:0
    p.lowTime=0
-  }else if(p.lowTime>=.213){
+  }else if(p.lowTime>=t.lowHold){
    if(speed>4.25)dive=true
    else p.want=2
    p.lowTime=0
@@ -78,21 +102,26 @@ function move(p:Player,u:Input,emit:Emit){
  }
  if(u.press&K.prone)p.want=p.stance===2?0:2
  if(!p.cool&&p.ground&&speed>4.1&&p.stance===0&&(slide||dive)){
-  p.cool=.88;p.want=dive?2:0;p.slide=dive?0:t.slide;p.dive=dive
+  p.cool=t.lowCooldown;p.want=dive?2:0;p.slide=dive?0:t.slide;p.dive=dive
   if(dive){p.vy=t.dive;p.ground=false}
-  const s=(dive?7.2:8.46)/speed;p.vx*=s;p.vz*=s
+  const s=(dive?t.diveSpeed:t.slideSpeed)/speed;p.vx*=s;p.vz*=s
   emit(dive?'dive':'slide',p)
  }
  if(u.press&K.jump){
   if(p.stance&&p.ground){p.want=0;p.slide=0}
-  else p.jumpBuffer=.12
+  else p.jumpBuffer=t.jumpBuffer
  }
  if(p.jumpBuffer>0&&p.ground&&!p.slide){
   p.jumpBuffer=0
   const direction=Math.hypot(dx,dz)
   p.mantle=mantle(p,moving?dx/direction:sx,moving?dz/direction:-cz)
-  if(p.mantle){p.vx=p.vz=p.vy=0;p.sprint=false;return}
-  p.vy=t.jump;p.ground=false
+  if(p.mantle){
+   p.vx=p.vz=p.vy=0;p.sprint=p.ground=false;p.lowTime=0
+   p.reload=0;p.fireQueue=0
+   return
+  }
+  p.vy=t.jump*(1-t.jumpPenalty*p.jumpRest/t.jumpRefresh)
+  p.jumpRest=t.jumpRefresh;p.ground=false
  }
  p.jumpBuffer=Math.max(0,p.jumpBuffer-dt)
  p.slide=Math.max(0,p.slide-dt)
@@ -119,7 +148,7 @@ function move(p:Player,u:Input,emit:Emit){
   // Preserve the faster hip brake when clearing sprint velocity.
   const floorAccel=t.accel+(t.aimAccel-t.accel)*p.ads
   const brake=t.brake+(t.aimBrake-t.brake)*p.ads*smooth(clamp((t.walk+.75-speed)/1.06,0,1))
-  const rate=p.ground?(moving?floorAccel:brake):p.dive?1.35:5.8
+  const rate=p.ground?(moving?floorAccel:brake):p.dive?t.diveAccel:t.airAccel
   const k=Math.min(1,rate*dt/(Math.hypot(x,z)||1))
   p.vx+=x*k;p.vz+=z*k
  }
@@ -132,21 +161,7 @@ function move(p:Player,u:Input,emit:Emit){
  const rise=p.y-priorY
  if(p.ground&&was&&Math.abs(rise)>.03&&Math.abs(rise)<=t.step+.001)p.eye-=rise
  if(p.ground&&!was){p.land=clamp(-impact*.018,0,.2);p.dive=false;emit('land',p)}
- // Try to turn torso, then keep the previous orientation, then tuck feet.
- let yaw=p.bodyYaw+clamp(delta(p.bodyYaw,p.yaw),-dt*10,dt*10)
- if(p.stance===2&&!p.dive&&!p.slide){
-  const free=(x:number,z:number,w:number)=>clear(x-.52*Math.sin(w),p.y+.06,z+.52*Math.cos(w),.48,.225)
-  if(!free(p.x,p.z,yaw)){
-   yaw=p.bodyYaw
-   if(!free(p.x,p.z,yaw)){
-    const travelYaw=Math.atan2(p.vx,-p.vz)
-    // Pull knees in while turning to enter a crawl at right angles.
-    if(moving&&free(p.x,p.z,travelYaw))yaw=travelYaw
-    else if(free(a,b,yaw)&&clear(a,p.y,b,p.h)){p.x=a;p.z=b;p.vx=p.vz=0}
-   }
-  }
- }
- p.bodyYaw=yaw
+ alignBody(p)
  if(p.ground&&!p.slide){
   const before=Math.floor(p.stride/Math.PI)
   const moved=Math.hypot(p.x-a,p.z-b)
@@ -211,7 +226,7 @@ export function control(p:Player,u:Input,emit:Emit=()=>{}){
   }
  }
  // Returning to a seated empty reload must still run the bolt.
- if( !p.swap&&!p.reload&&p.chamber[i]){p.empty=true;p.reload=g.reload}
+ if(!p.swap&&!p.reload&&!p.mantle&&p.chamber[i]){p.empty=true;p.reload=g.reload}
  if((u.press&K.reload)&&!p.reload&&!p.swap&&!p.mantle&&p.rounds[i]<g.mag&&p.reserve[i]>0){
   p.reload=.0001;p.empty=!p.rounds[i];emit('reload',p)
  }

@@ -23,7 +23,12 @@ export function zones(p:Player){
  const part=(f:number,l:number,k:number,r:number,m=1)=>out.push([{x:p.x+sx*f+cz*l,y:p.y+k,z:p.z-cz*f+sx*l},r,m])
  if(p.stance===2){
  part(.04,0,p.eye-.01,.164,1.65)
- for(let i=0;i<5;i++)part(-.16-i*.227,0,.33,.224,i<3?1:.72)
+ if(p.slide){
+  part(0,0,p.eye-.25,.23)
+  part(0,0,.32,.25)
+ }else{
+  for(let i=0;i<=5;i++)part(-p.rear*i/5,0,i<3?.33:.238,i<3?.232:.189,i<3?1:.72)
+ }
  }else{
  part(0,0,p.eye+.02,.17,1.65)
  part(0,0,p.h-.49,.265);part(0,0,p.h-.73,.225)

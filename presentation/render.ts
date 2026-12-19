@@ -146,7 +146,7 @@ export class Render{
   this.fill.intensity=1.65+daylight*.59
   r.info.reset();r.clear();r.render(scene,c)
   if(!freeCam&&p.hp>0){
-   rig.update(p,seconds,time,prefs.motion,this.flash)
+   rig.update(p,seconds,time,prefs.motion,this.flash,c)
    r.clearDepth();r.render(rig.scene,rig.camera)
    if(p.slot===1&&p.ads>.24){
     this.zoom.position.copy(c.position);this.zoom.quaternion.copy(c.quaternion)
