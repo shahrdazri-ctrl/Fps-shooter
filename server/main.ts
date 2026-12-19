@@ -32,8 +32,9 @@ ws.on('connection',socket=>{
  if(!clients.size)match.restart()
  const p=match.state.players[candidate.id]
  p.bot=false
- if(match.state.tick>0)match.spawn(p)
- const c:Client={id:p.id,ack:0,queue:[],last:{...idle,yaw:p.yaw},received:0,life:p.life,seen:performance.now()}
+ // Joining takes over the current life of this seat. Leaving and rejoining
+ // cannot refresh a magazine, health or the respawn timer.
+ const c:Client={id:p.id,ack:0,queue:[],last:{...idle,yaw:p.yaw,pitch:p.pitch},received:0,life:p.life,seen:performance.now()}
  clients.set(socket,c)
  socket.send(JSON.stringify({id:p.id,s:match.state,events:[],ack:0}))
  socket.on('message',buf=>{
@@ -65,7 +66,7 @@ setInterval(()=>{
   const inputs=new Map<number,Input>()
   for(const c of clients.values()){
    const p=match.state.players[c.id]
-   if(p.life!==c.life||p.hp<=0){c.queue=[];c.last={...idle,yaw:p.yaw};c.life=p.life}
+   if(p.life!==c.life||p.hp<=0){c.queue=[];c.last={...idle,yaw:p.yaw,pitch:p.pitch};c.life=p.life}
    const u=c.queue.shift()
    if(u){c.last=u;c.ack=u.seq}
    else c.last={...c.last,slot:-1,press:0,held:now-c.seen>200?0:c.last.held,x:now-c.seen>200?0:c.last.x,z:now-c.seen>200?0:c.last.z}

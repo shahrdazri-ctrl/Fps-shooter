@@ -1,20 +1,16 @@
+import {selectSpawn,type Recent} from './spawn.ts'
 import {upper,toWorld} from './posture.ts'
 import {carriage,gait,knee} from './gait.ts'
 import {contact,shotDirection,shotKey} from './ballistics.ts'
 import {barrel} from './barrel.ts'
 import {player,control,eye,aim,type Player,type Cue} from './controller.ts'
 import {dt,guns,idle,rules,type Input} from './tuning.ts'
-import {ray,clear,support,type XYZ} from '../physics/world.ts'
+import {ray,clear,type XYZ} from '../physics/world.ts'
 import {THROW,salon} from '../map/measurements.ts'
-import {brain,buildNav,decide,dist,line,nearest,type Brain} from './nav.ts'
+import {brain,buildNav,decide,dist,line,type Brain} from './nav.ts'
 export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,shotId?:string,direction?:XYZ,normal?:XYZ,blocked?:boolean,to?:XYZ,muzzle?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,side?:number,weight?:number}
 type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
-const starts=[
- [[salon[0],salon[2]],[-19.45,-3.4],[-20.92,-8.25],[-15.85,-8.37],[-7.48,8.95],[-18.35,.93],[-7.3,3.25],[-20.17,-6.43],[-13.78,7.19],[-6.16,11.1],[-19.41,7.15],[-6.57,-7.13],[-4.2,2.2]],
- [[20.865,-.02],[19.32,-3.4],[20.92,-8.25],[17.85,-8.37],[18.45,8.95],[8.53,3.52],[8.62,6.15],[21.1,-6.43],[13.12,7.72],[20.76,11.1],[19.75,5.37],[6.57,-7.13],[12.2,2.2]]
-]
-const spawns=starts.flat().map(([x,z])=>({x,y:support(x,z,.15),z}))
 function sphere(o:XYZ,d:XYZ,c:XYZ,r:number){
  const x=c.x-o.x,y=c.y-o.y,z=c.z-o.z,t=x*d.x+y*d.y+z*d.z
  const det=t*t-x*x-y*y-z*z+r*r
@@ -64,7 +60,7 @@ export class Match {
  brains:Brain[]=[]
  serial=0
  seed=9742
- recent:{point:XYZ,time:number}[]=[]
+ recent:Recent[]=[]
  constructor(public config={...rules}){
   buildNav();this.restart()
  }
@@ -79,30 +75,11 @@ export class Match {
  }
  spawn(p:Player){
   const s=this.state
-  const preferred=starts[p.team][p.id>>1]
-  let best=-Infinity,winner:XYZ|undefined
-  for(const v of spawns){
-   if(v.y<-.3||!clear(v.x,v.y,v.z,1.8,.35)||!nearest(v))continue
-   let weight=this.rnd()*3+(v.x*(p.team?1:-1)>0?4:0)
-   // The duel variant uses mirrored starts facing across the north lane.
-   if(this.config.size===1&&v.x===(p.team?1:-1)*6.57&&v.z===-7.13)weight+=110
-   if(!p.life&&v.x===preferred?.[0]&&v.z===preferred[1])weight+=75
-   for(const q of s.players)if(q.hp>0&&q!==p){
-    const d=dist(q,v)
-    if(d<1.3)weight-=200
-    if(q.team!==p.team){
-     weight-=Math.max(0,9-d)*1.5
-     if(line(eye(q),{...v,y:v.y+1.5}))weight-=20
-    }else if(d>2&&d<6)weight+=.6
-   }
-   for(const r of this.recent)if(dist(v,r.point)<2&&s.tick-r.time<750)weight-=6
-   if(weight>best){best=weight;winner=v}
-  }
-  if(!winner)throw Error('No supported spawn')
+  const winner=selectSpawn(p,s,this.recent,this.rnd,this.config.size===1)
   const yaw=winner.x<0?(winner.x===salon[0]?salon[3]:1.53):-1.53
   Object.assign(p,player(p.id),winner,{life:p.life+1,bot:p.bot,frags:p.frags,deaths:p.deaths,yaw,pitch:winner.x===salon[0]?salon[4]:0,bodyYaw:yaw,hp:this.config.hp})
   this.brains[p.id]=brain()
-  this.recent.push({point:winner,time:s.tick});this.recent=this.recent.slice(-26)
+  this.recent.push({point:winner,time:s.tick,player:p.id});this.recent=this.recent.slice(-26)
  }
  damage(p:Player,by:Player,n:number){
   if(p.hp<=0)return false

@@ -38,7 +38,7 @@ Use **Settings** for key bindings, sensitivity, aimed sensitivity, aim and sprin
 
 ## Play with another client
 
-Start one server. Open the same URL in two separate browser windows or profiles and click **Join server** in each. The first two clients are opponents. A bot takes over a departed player's slot. Esc leaves the network match running. Use **Leave** to disconnect. A client can start another round after the score or time limit.
+Start one server. Open the same URL in two separate browser windows or profiles and click **Join server** in each. The first two clients are opponents. A bot takes over a departed player's slot. Rejoining takes an available seat with its current health, ammunition and respawn timer. In a duel the first life starts on the north sightline. Respawns favor cover. Esc leaves the network match running. Use **Leave** to disconnect. A client can start another round after the score or time limit.
 
 For a short two-player session, stop the dev server and run the following from the project directory. The environment variable syntax is for a POSIX shell.
 

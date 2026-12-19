@@ -3,7 +3,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
-const URL=process.env.URL||'http://127.0.0.1:5174'
+const URL=process.env.URL||'http://127.0.0.1:5184'
 const sleep=t=>new Promise(resolve=>setTimeout(resolve,t))
 const page=async()=>{
  const p=await browser.newPage({viewport:{width:480,height:270}})
@@ -30,8 +30,10 @@ async function commands(p,params,n){
  for(let i=0;i<n;i+=6){
  await p.evaluate(({params,i,n})=>{
   const r=window.parallax.remote()
+  const [self,opponent]=[r.s.players[r.id],r.s.players[1-r.id]]
+  const yaw=Math.atan2(opponent.x-self.x,self.z-opponent.z)
   for(let j=i;j<Math.min(i+6,n);j++){
-   const u={seq:++window.seq,x:0,z:0,yaw:r.id?-Math.PI/2:Math.PI/2,pitch:-.019,held:0,press:0,slot:-1,...params}
+   const u={seq:++window.seq,x:0,z:0,yaw,pitch:-.019,held:0,press:0,slot:-1,...params}
    if(j)u.press=0
    r.predict(u)
   }
@@ -70,10 +72,12 @@ try{
  console.log('reload seen on peer',loading.p[0][6])
  const spawn=await wait(l,s=>s.p[1][2]>m.p[1][2]&&s.p[0][5]===35)
  console.log('respawn and seat',spawn)
- await commands(l,{held:2},29)
- await commands(l,{held:3,press:1},61)
- const end=await wait(r,s=>s.over)
- assert.equal(end.scores[0],2)
+ // Use a ten-second clock. A fresh life now starts out of sight.
+ assert.notDeepEqual(spawn.p[1].slice(3,5),m.p[1].slice(3,5))
+ const end=await wait(r,s=>s.over,13000)
+ assert.deepEqual(end.scores,[1,0])
+ await wait(l,s=>s.over&&s.round===end.round&&s.scores.join()==='1,0')
+ console.log('time limit',end)
  const one=await a.evaluate(()=>window.receipts),two=await b.evaluate(()=>window.receipts)
  const matched=one.filter(s=>two.some(q=>q.tick===s.tick&&q.round===s.round&&JSON.stringify([s.p,s.scores])===JSON.stringify([q.p,q.scores])))
  assert.ok(matched.length>=12)
@@ -85,7 +89,8 @@ try{
  await r.evaluate(()=>document.getElementById('quit').click())
  await wait(l,s=>s.p[1][7])
  await r.evaluate(()=>window.start())
- await wait(l,s=>!s.p[1][7])
+ const again=await wait(l,s=>!s.p[1][7])
+ await wait(r,s=>!s.p[1][7])
  await commands(r,{z:1},32)
- console.log('bot fill and reconnect',await wait(l,s=>s.p[1][3]<6.22))
+ console.log('bot fill and reconnect',await wait(l,s=>s.p[1][3]<again.p[1][3]-.24))
 }finally{await browser.close()}

@@ -27,7 +27,7 @@ node tools/trace.mjs .cache/traces
 DURATION=600 node tools/profile.mjs .cache/bench
 ```
 
-For a separate two-client test, stop the development server and run `VITE_TEST=1 npm run build && TEAM_SIZE=1 SCORE_LIMIT=2 PORT=5184 npm run serve`, then `URL=http://127.0.0.1:5184 node tools/duel.mjs` in a second shell. Run `npm run build` again to restore a standard production bundle.
+For a separate two-client test, stop the development server and run `VITE_TEST=1 npm run build && TEAM_SIZE=1 SCORE_LIMIT=2 MATCH_SECONDS=10 PORT=5184 npm run serve`, then `URL=http://127.0.0.1:5184 node tools/duel.mjs` in a second shell. Run `npm run build` again to restore a standard production bundle.
 
 ## What ran
 
@@ -201,3 +201,20 @@ The baked update passed 97 tests and the browser replay suite. Two early lightin
 | Same corridor on Low | 194350 | 184106 |
 
 All 100 tests passed, including 852 arm joint centres in 142 poses, clearance at four wall positions with all three weapons and the sprint-to-aim sweep. Joint centres check pose agreement. A sphere chain can still miss a strip of sleeve or cover empty space inside a bent elbow. The 28 browser traces completed after the change.
+
+### Spawn safety and seat handoff
+
+`npx tsx tools/spawns.ts` shuffles eleven players around 26 authored points every 30 ticks and marks an additional point dangerous. Player positions, facing angles and firing times use a separate random stream. The game tracks recent positions using its actual decisions. A point counts as visible when an opposing eye has a clear ray to the new head or chest. Facing means within 1.1 radians either side of the opponent's aim. Shooting also requires a shot within 0.30 s. The trials cover post-death selection, excluding round openings.
+
+| 2,400 placements each | Visible | Facing | Shooting | Within 2 m of marked danger | Consecutive repeat | Free, supported |
+|---|---:|---:|---:|---:|---:|---:|
+| Earlier rule, seed 883 | 21 | 12 | 7 | 53 | 68 | 2400 |
+| Rank by risk, shared history cost | 11 | 0 | 0 | 24 | 100 | 2400 |
+| [Separate death and spawn costs](evidence/spawns.csv.gz) | 11 | 0 | 0 | 27 | 51 | 2400 |
+| [Held out](evidence/spawns-held.csv.gz), SEED=104729 | 23 | 0 | 0 | 32 | 59 | 2400 |
+
+A visible point may still win if the alternatives are occupied or exposed. Static checks reject unsupported footprints, walls and isolated navigation nodes. Enemy field of view, firing, nearby live grenades and occupancy take priority. The second pass weights distance from nearby engagements, routes out, friendly spacing, recent danger and repeats. In 96 more rapid deaths the selected site matched the least exposure across all free alternatives. The simulation uses current opponents, without forecasting their movement. The shortest enemy distance on seed 883 decreased from 4.77 to 3.07 m. A corner can separate two close spawns.
+
+In `COUNT=32 LIMIT=20 npx tsx tools/balance.ts` on seeds 9742–9773, deaths inside two seconds of a new life dropped from 58 of 1,141 to 52 of 1,144. Median duration rose from 37.16 to 38.62 s. The revised run split 16 wins each, 573–571 kills. This small sample cannot establish competitive balance.
+
+A ten-second duel ended at tick 1200 with 1–0. Both Chromium contexts agreed on 276 common snapshots and all five shot IDs. The second player returned behind cover. The first reloaded. Both saw a reset, a bot take over, the returning client take its seat and movement on the peer. The client now inherits the seat's current life without a free respawn on reconnect. All 103 tests, lint, type checks and the instrumented Vite build passed.
