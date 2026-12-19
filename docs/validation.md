@@ -317,3 +317,77 @@ The CPU submits more slowly. Savings come from the work done after submission. S
 `node tools/pacing.mjs` keeps browser timers, pointer lock and Web Audio running while withholding animation callbacks. Run against an instrumented server, with `BASELINE=1` to collect old results without the new assertions. In about one second, four press/release pairs 250 ms apart resulted in zero ticks and no shots during the interruption at `5a04e37`. With the same inputs, the foreground timer advanced 123 ticks in 1,018 ms with four shots and four reports. Local pause then advanced zero ticks in 500 ms.
 
 The draw callback and a timer share one monotonic clock. Events go to audio immediately and are queued once for presentation. The timer only services the match if the last update was at least 16 ms ago. Unlock clears it and a fresh capture discards any time spent away. A visible, captured offline game can process up to 60 overdue ticks. Online prediction keeps its 15-tick limit and leaves commands queued while 48 inputs are outstanding. Five-second ordinary Low samples dropped 3.775 s before, 1.971 s with the timer and new shader, and 0.148 s with the larger local budget. Endpoints can straddle a delayed frame. Rendering and main-thread stalls can still delay input.
+
+### Atrium sprint regression
+
+`npx tsx tools/atrium.ts .cache/roof.csv` drives the 120 Hz controller. Create `.cache` first. `KEYS=1 npx tsx tools/atrium.ts` restricts movement to forward sprint, two jumps and yaw changes capped at 0.088 rad/tick. All four mirrored runs completed in both modes. Repeating both input sets using the pre-change controller resulted in eight misses on the fast route. Slow climbs still pass. The tests also compare the head and upper body with a standard jump, check the center of the guard and deliberately miss a roof landing.
+
+With `KEYS=1 SWEEP=1`, 763 of 1,488 variations across initial steering, two takeoff positions and the angle and timing of the turn made two jumps and finished within five seconds without a failed body or eye clearance check. Median among these completions was 2.142 s. The sweep includes intentionally bad approaches. It does not estimate a human success rate. A direct sprint over the center of the shaft is still lethal.
+
+Holding a folded stance during a running jump uncovered a second problem. Toggling prone at ticks 33 and 35 cleared the fold without moving the feet back. The top of the capsule rose from 2.5875 to 3.1355 m. On the corrected run the top stayed at 2.5875 m. A single press waits for landing. A second cancels the request. The [test](../tests/vault.test.ts) compares the hip joint, eye and top of the body to a free jump and checks lower-leg length. At tick 35 the hip dropped from an implausible 1.939 m to 1.719 m on the same trajectory.
+
+## Browser frame intervals after the Low changes
+
+[Raw results](evidence/performance.json) use headless Chromium 156 on Linux, ANGLE Vulkan SwiftShader on four AMD EPYC 9V74 virtual CPUs, 16 GiB RAM and **no hardware GPU**. Each trial uses a 1920 × 1080 viewport, a five-second warm-up and 12 simulated players. Times are frame intervals including the running simulation, scene, effects, weapon and HUD. The spectator benchmark catches up in fixed 120 Hz steps. It does not discard slow frames. Region and tick totals include warm-up. Measurements are samples from one machine.
+
+| Trial | Buffer | Seconds / frames | Median / p95 / p99 ms | Over 50 ms | Calls / triangles, mean | JS heap MiB, first to last |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sustained Low | 720 × 405 | 600.0 / 1,664 | 297.1 / 779.0 / 1,143.6 | 1,664 | 114 / 75,851 | 133 to 111 |
+| Low | 720 × 405 | 90.0 / 331 | 256.9 / 470.4 / 591.9 | 331 | 112 / 77,604 | 135 to 110 |
+| Balanced | 1920 × 1080 | 94.8 / 26 | 4,015.8 / 6,132.8 / 6,318.7 | 26 | 155 / 214,856 | 131 to 111 |
+| High | 1920 × 1080 | 91.8 / 24 | 4,001.9 / 5,351.6 / 5,555.7 | 24 | 256 / 369,294 | 110 to 111 |
+
+The sustained test at `87a439e` completed six rounds. After warm-up the match produced 5,256 shots and 553 downs. The camera visited the salon, surveillance room, north and south rooms, atrium and balconies. The heap samples settled around 105–111 MiB. Shader comparison and the courtyard bake shared CPU time during the longer test. The three shorter samples ran consecutively on the first court lighting revision without a concurrent bake or another browser test. There was light analysis and command-line work. They precede the final ridge, plaster tint and leg adjustments. The high-resolution samples are particularly small and different scenes were in view on individual frames. They do not establish a speed ranking for the two larger presets. Every preset missed 60 fps. Use hardware acceleration. The game selects Low automatically on a fresh profile with a recognized software renderer.
+
+To repeat with an instrumented build, set `URL` to that server and run the following.
+
+```sh
+DURATION=600 ONLY=Low node tools/profile.mjs .cache/sustained
+DURATION=90 ONLY=Low,Balanced,High node tools/profile.mjs .cache/presets
+```
+
+## Shutdown checkpoint on 19 December 2026
+
+TypeScript, ESLint, all 129 tests and both Vite builds passed. The ordinary build emitted a chunk-size warning for the 815.74 kB main script (252.72 kB gzip). The [court bake](lighting.md#west-roof-and-court) is included. The 72,000-tick bot simulation in `tools/sustain.ts` completed six rounds with 576 deaths, zero fall deaths and zero invalid grounded positions. This was ten minutes of simulated time. The rendered frame intervals above came from separate runs.
+
+### One continuous life
+
+[Shot five](evidence/tour-burst.jpg) · [Far balcony](evidence/tour-landing.jpg) · [Every input and state sample](evidence/tour.csv.gz)
+
+The instrumented browser and Node replay produced byte-identical CSVs. The script uses the original opening spawn, disables autonomous bot decisions and drives the regular controller with fixed inputs. It advances the game one tick at a time, with the display clock stopped. There are 2,331 ticks in the same life. After the slide, shots at ticks 454, 465, 475, 485 and 496 were fully aimed. The reload was still active at 581. A fire request cancelled the reload and the sixth shot left 29 rounds at 598. The player crouched, went prone behind cover, returned to a full 35, passed the gallery and bedroom and landed on the far balcony at X 15.572, Z 11.380. All 28 separate movement and weapon traces passed. The [66 Low camera pairs](evidence/court-cull.csv) averaged 152,753 triangles with filtering off and 38,272 with filtering on. Five individual pixels differed across all pairs.
+
+To repeat against `npm start` from another terminal, run the following.
+
+```sh
+node tools/tour.mjs .cache/tour
+NODE_ONLY=1 npx tsx tools/tour.mjs .cache/node
+cmp .cache/tour/tour.csv .cache/node/tour.csv
+gzip -dc docs/evidence/tour.csv.gz | cmp - .cache/tour/tour.csv
+node tools/trace.mjs .cache/traces
+```
+
+### Ordinary production clients
+
+[Client on Tide](evidence/production-tide.jpg) · [Client on Ember](evidence/production-ember.jpg)
+
+A separate production output directory used the current source and available dependencies. The smoke test fetched all five served resources, matched their SHA-256 digests against disk and checked the decompressed lengths of both lighting fields. It verified that the diagnostic interface was absent, software rendering selected Low, pointer capture and pause worked, the HUD resized, two restarts succeeded and the quality choice persisted after leaving and reloading. No client or WebGL errors were reported.
+
+Two independent Chromium processes joined opposite teams alongside ten bots. The server journal matched all 215 and 227 snapshots received by the clients. The 66 shared ticks agreed exactly. Both received the same 908 events in the shared interval and displayed 12–17 at tick 3,600. One client started the next round and both entered it. This exercised real rendering, pointer input and WebSocket traffic on loopback. Two people have yet to play together.
+
+Stop the dev server. In a clean shell without VITE_TEST, run the following.
+
+```sh
+mkdir -p .cache
+npm run build
+PORT=5219 TEAM_SIZE=6 SCORE_LIMIT=24 MATCH_SECONDS=30 MATCH_TRACE=.cache/production.ndjson npm run serve
+```
+
+From the same checkout in a second terminal run the following. End the server with Ctrl+C afterwards.
+
+```sh
+export URL=http://127.0.0.1:5219
+node tools/release.mjs .cache/production
+PRODUCTION=1 MATCH_TRACE=.cache/production.ndjson node tools/live.mjs .cache/clients
+```
+
+Development stopped at the user's request before the independent fresh-clone walkthrough, held-out comparison and replacement recording. The linked WebM shows an earlier build. The two production stills and the tour captures above are from the shutdown revision.

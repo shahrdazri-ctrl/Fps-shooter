@@ -442,6 +442,16 @@ function exterior({box,rod,ball}:Scenery){
    box(5.251*s,y,0,.5,3.412,9.57,0xb7836d,'plaster')
    box(0,y,s*4.855,10.394,3.412,.5,0xc4866c,'plaster')
    box(4.896*s,y-1.292,0,.246,.17,9.179,0xdac6a2)
+   if(k<3){
+    // The lower landings are behind the fatal volume. No walkable deck.
+    box(4.55*s,y-1.102,0,1.124,.17,3.92,0xb49480)
+    box(4.029*s,y-.428,0,.069,.058,3.87,0x432d29)
+    for(let j=-10;j<=10;j++)box(4.038*s,y-.738,.186*j,.028,.661,.028,0x413437)
+    for(const sign of [-1,1]){
+     box(4.711*s,y-1.429,sign*1.437,.579,.246,.206,0x866a54,'plain',0,0,s*.69)
+     box(4.896*s,y,sign*.711,.104,1.978,.08,0xc49875)
+    }
+   }
    for(let j=-1;j<=1;j++){
     box(4.98*s,y,j*2.975,.124,1.832,1.306,0x363639)
     box(j*3.238,y,s*4.549,1.321,1.807,.08,0x292f2d)
@@ -479,9 +489,8 @@ function exterior({box,rod,ball}:Scenery){
    for(const x of [-1.138,1.138])ball(WEST_STAGE+x,WEST_DECK+.023,10.31+.26*k,.023,.014,.023,0x3e3b3e)
   }
  }
- // Pink outer render conceals the apartment wallpaper on the shaft side.
+ // Trim in front of the charted shaft walls.
  for(const s of [-1,1]){
-  box(0,1.833,4.445*s,10.024,3.452,.103,0xe5826c,'stucco')
   box(0,3.522,4.294*s,10.154,.137,.359,0xffdfb2)
   box(0,3.224,4.325*s,10.082,.104,.147,0xe3cfa1)
   for(let j=-16;j<=16;j++)box(j*.293,3.334,4.316*s,.139,.158,.207,ivory)

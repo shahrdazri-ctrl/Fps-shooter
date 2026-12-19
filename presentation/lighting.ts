@@ -88,7 +88,8 @@ export function shade(m:T.MeshBasicMaterial,name:string){
    }
   #endif
   bool watch=pos.x>16.3&&pos.x<23.&&pos.z> -4.59&&pos.z<7.74;
-  vec3 sunD=normalize(watch?vec3(.936,.671,-.043):vec3(-.79,.68,.47));
+  bool court=abs(pos.x)<4.97&&abs(pos.z)<4.566;
+  vec3 sunD=normalize(court?vec3(.96,.444,.81):watch?vec3(.936,.671,-.043):vec3(-.79,.68,.47));
   vec3 skyC=vec3(.72,.828,1.);
   vec3 warm=vec3(1.,.701,.436);
   vec3 sun=vec3(1.,.83,.63);
@@ -99,7 +100,7 @@ export function shade(m:T.MeshBasicMaterial,name:string){
     occ=t.b;
     float sky=t.g*t.g*1.62;
     lamp=t.r*t.r*3.95;
-    solar=t.a*(watch?2.39:1.);
+    solar=t.a*(court?1.42:watch?2.39:1.);
     vec3 light=warm*lamp+skyC*(.068+sky*1.37)+sun*solar*2.38;
     light*=.335+.665*occ;
     d*=mix(vec3(.59,.53,.47),light,atlasReady);
@@ -176,9 +177,10 @@ export function diffuseOnly(m:T.MeshBasicMaterial,name:string){
    if(lowUv.x>0.){
     vec4 l=texture2D(atlas,lowUv.xy);
     vec4 q=texture2D(diffuseReturn,lowUv.zw);
+    bool court=abs(worldPos.x)<4.97&&abs(worldPos.z)<4.566;
     bool watch=worldPos.x>16.3&&worldPos.x<23.&&worldPos.z> -4.59&&worldPos.z<7.74;
     vec3 light=vec3(1.,.701,.436)*(3.95*l.r*l.r)+vec3(.72,.828,1.)*(.068+2.2194*l.g*l.g)
-       +vec3(1.,.83,.63)*l.a*(watch?5.6882:2.38);
+       +vec3(1.,.83,.63)*l.a*(court?3.3796:watch?5.6882:2.38);
     lit*=mix(vec3(.59,.53,.47),light*(.335+.665*l.b),atlasReady);
     indirect=mix(ambient,2.*q.rgb*q.rgb*vColor.rgb,smoothstep(.12,.66,q.a)*returnReady)*(.78*l.b+.218);
    }

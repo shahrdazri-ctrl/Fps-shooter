@@ -18,6 +18,7 @@ try{
  const info=await page.evaluate(async({seed,fps})=>{
   const a=window.parallax,r=a.render,m=a.local()
   a.freeze(true);await a.lightmap
+  a.prefs.quality='Balanced';r.resize()
   m.config.limit=5;m.seed=seed;m.restart()
   const p=m.state.players[0]
   p.bot=true

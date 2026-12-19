@@ -46,9 +46,11 @@ export class Scenery{
     // Keep the existing direct and indirect chart for the outer face.
     // Finish render is offset enough to cover the interior trims.
     const court=Math.abs(x)===5&&b.id.includes('court'),street=z===10
-    if(court||street){
+    const sidewall=b.id.startsWith('bed atrium')||b.id.startsWith('landing atrium')
+    if(court||street||sidewall){
      this.current=b
-     if(court)this.box(x-Math.sign(x)*.146,y,z,.029,h,d,0xdd836b,'stucco')
+     if(sidewall)this.box(0,y,4.445*Math.sign(z),10.024,h,.103,0x8b5950,'stucco')
+     else if(court)this.box(x-Math.sign(x)*.146,y,z,.029,h,d,x<0?0x967576:0xdd8978,'stucco')
      else this.box(x,y,z+.143,w,h,.028,0xe3886a,'stucco')
      this.current=undefined
     }
@@ -171,7 +173,8 @@ export class Scenery{
     // V0 65–77. Squares 0.301 m on a 45 degree bias, six per texture.
     const span=(mat==='cotto'?.434*4:.301*6)*Math.SQRT2
     b.uv.push((p.x+p.z)/span,(p.x-p.z)/span)
-   }else if(Math.abs(n.y)>.65)b.uv.push(p.x/repeat,p.z/repeat)
+   }else if(mat==='roof'&&Math.abs(n.x)>.28&&n.y>.65)b.uv.push(p.z/repeat,p.x/(repeat*n.y))
+   else if(Math.abs(n.y)>.65)b.uv.push(p.x/repeat,p.z/repeat)
    else b.uv.push((Math.abs(n.z)>.58?p.x:p.z)/repeat,p.y/repeat)
    const face=faces?.[n.x>.99?0:n.x<-.99?1:n.y>.99?2:n.y<-.99?3:n.z>.99?4:5]
    if(face?.x){
@@ -180,6 +183,9 @@ export class Scenery{
     b.bi.push((m.x+uv.getX(i)*m.w)/BOUNCE_WIDTH,(m.y+(1-uv.getY(i))*m.h)/BOUNCE_HEIGHT)
    }else{b.coords.push(-1,-1);b.bi.push(-1,-1)}
    const direct=face?.x?base.clone():incident(p.x,p.y,p.z,n).multiply(base)
+   // The high tiled ridge sits above the room probes and sees open sky.
+   if(mat==='roof'&&p.y>3.42&&n.y>.65&&x<0&&Math.abs(z)<4.7)
+    direct.copy(base).multiplyScalar(2.28)
    irradiance(p.x+n.x*.4,p.y+n.y*.36,p.z+n.z*.4,a).multiply(base).multiplyScalar(.85)
    if(backdrop||p.y<-.31&&Math.abs(p.x)<5.7&&Math.abs(p.z)<5.1)a.multiplyScalar(.09)
    if(mat==='lit'){direct.copy(base).multiplyScalar(1.85);a.setRGB(0,0,0)}

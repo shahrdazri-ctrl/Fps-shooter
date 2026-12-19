@@ -100,7 +100,10 @@ int main(){
    // Art-directed bank of light coming back from the facing facade.
    // Keep the direction coherent within the room. Test full visibility.
    const bool watch=o.x>16.3f&&o.x<23.f&&o.z>-4.59f&&o.z<7.74f;
-   V key=watch?east:sun;
+   // The open court receives a second, directional bank from above
+   // the opposite roof. Match the projection used for indirect light.
+   const bool court=abs(o.x)<4.97f&&abs(o.z)<4.566f;
+   V key=court?norm({.96f,.444f,.81f}):watch?east:sun;
    const float exposure=dot(f.n,key);
    for(int j=0;j<samples;j++){
     const float z=(j+.5f)/samples*2-1,r=sqrtf(max(0.f,1.f-z*z)),t=j*2.3999632f+randSigned()*.14f;
@@ -110,7 +113,7 @@ int main(){
      ambient++;
      if(!blocked(o,d,20.f))sky+=max(.12f,1.f+d.y);
     }
-    if(exposure>0&&j<12&&!blocked(o,key+random3()*(watch?.014f:.054f),23))day+=exposure;
+    if(exposure>0&&j<12&&!blocked(o,key+random3()*(court?.012f:watch?.014f:.054f),23))day+=exposure;
    }
    data[k]=quantize(sqrtf(glow*.27f));
    data[k+1]=quantize(sqrtf(sky/samples*.65f));

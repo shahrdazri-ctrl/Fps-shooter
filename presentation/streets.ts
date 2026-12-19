@@ -44,23 +44,34 @@ export function streets({box,rod,ball}:Scenery){
  for(const s of [-1,1]){
   for(const t of [-1,1]){
    shutter(3.281*t,4.335*s,1.743,1.398,2.081,s<0?0:Math.PI)
-   lamp(4.684*s,1.697*t,1.991,-s*Math.PI/2)
+   if(s>0||t>0)lamp(4.628*s,(s>0?1.697:1.525)*t,2.081,-s*Math.PI/2)
   }
-  // V1 4668. Shadowed niches between the opposing shutters.
-  box(0,1.807,s*4.338,.773,.964,.07,0x673e2a)
-  ball(0,2.289,s*4.338,.772,.756,.084,0x673e2a)
-  box(0,1.324,s*4.249,.849,.099,.309,pale)
-  rod(0,1.589,s*4.218,.155,.471,0x8c7b63,0,0,1.51)
-  rod(0,1.831,s*4.218,.257,.087,pale)
-  for(const t of [-1,1]){
-   const x=t*1.573
-   rod(x,1.811,s*4.298,.29,.125,pale,Math.PI/2)
-   rod(x,1.811,s*4.225,.212,.056,0x68615b,Math.PI/2)
-   for(let j=0;j<7;j++)ball(x+Math.sin(j*.898)*.228,1.811+Math.cos(j*.898)*.228,s*4.216,.105,.111,.113,0xbaa17a)
+  // V1 4668 and V6 8648. The southern run has uninterrupted plaster.
+  // The niche, medallions and trailing vine sit on the opposite side.
+  if(s<0){
+   box(0,1.807,s*4.338,.773,.964,.07,0x673e2a)
+   ball(0,2.289,s*4.338,.772,.756,.084,0x673e2a)
+   box(0,1.324,s*4.249,.849,.099,.309,pale)
+   rod(0,1.589,s*4.218,.155,.471,0x8c7b63,0,0,1.51)
+   rod(0,1.831,s*4.218,.257,.087,pale)
+   for(const t of [-1,1]){
+    const x=t*1.573
+    rod(x,1.811,s*4.298,.29,.125,pale,Math.PI/2)
+    rod(x,1.811,s*4.225,.212,.056,0x68615b,Math.PI/2)
+    for(let j=0;j<7;j++)ball(x+Math.sin(j*.898)*.228,1.811+Math.cos(j*.898)*.228,s*4.216,.105,.111,.113,0xbaa17a)
+   }
   }
-  for(const t of [-1,1]){
-   box(6.89*s,4.087,t*2.32,4.543,.154,4.64,0xc07956,'roof',0,0,s*.198)
-  }
+  // V6 8636. The western roof rises above the white cornice. Keep
+  // the low eave pinned to the top of the existing outer wall.
+  if(s<0){
+   box(-6.89,5.286,0,5.658,.154,10.16,0xf4c4a5,'roof',0,0,-.634)
+   box(-11.46,5.286,0,5.658,.154,10.16,0xc87a54,'roof',0,0,.634)
+   rod(-9.176,7.012,0,.138,10.32,0xeebf96,Math.PI/2)
+   for(const t of [-1,1]){
+    box(-8.725,6.625,t*2.763,.61,2.211,.545,0xf6deb7,'stucco')
+    box(-8.725,7.731,t*2.763,.716,.109,.663,0xdbb398)
+   }
+  }else box(6.89,4.087,0,4.543,.154,9.28,0xc07956,'roof',0,0,.198)
   const w=s<0?1.61:2.38
   box(4.751*s,2.914,0,.256,.141,w+.582,pale)
   box(4.78*s,2.787,0,.202,.11,w+.39,0xf7d3a2)
@@ -72,8 +83,8 @@ export function streets({box,rod,ball}:Scenery){
    // Barrel tile ends at the eaves. Keep the playable roof on its analytic plane.
    rod(j*.253,-.309,2.762*s,.105,.193,0xab522d,Math.PI/2-s*.18,0,1,'roof')
   }
-  for(let j=0;j<9;j++){
-   const x=r()*1.242-1.66,sign=s<0?1:-1
+  if(s<0)for(let j=0;j<19;j++){
+   const x=r()*1.792-2.573,sign=-1
    for(let k=0;k<2+4*r();k++){
     ball(x+.11*Math.sin(j*k),3.718-k*.118,sign*4.121,.256,.234,.209,[0x839743,0x879239,0x629454][(j+k)%3],'ivy',.7,0,k*.812)
    }

@@ -21,6 +21,7 @@ try{
  const results=await page.evaluate(async marks=>{
   const api=window.parallax
   api.freeze(true);await api.lightmap
+  api.prefs.quality='Balanced';api.render.resize()
   const m=api.local(),r=api.render,rig=r.rig
   m.restart()
   const p=m.state.players[0],yaw=Math.PI/2

@@ -32,13 +32,14 @@ export class Render{
  private envelope=new T.Sphere(new T.Vector3(),1.817)
  private probe=new T.Color()
  private sunward=new T.Vector3(-.79,.68,.47).normalize()
+ private court=new T.Vector3(.96,.444,.81).normalize()
  private east=new T.Vector3(.936,.671,-.043).normalize()
  private illuminate(actor:Actor,p:Player){
   const mat=actor.skin.material
   if(!(mat instanceof T.MeshStandardMaterial||mat instanceof T.MeshLambertMaterial))return
   const {x,z}=p,y=p.y+p.eye*.728
   const c=irradiance(x,y,z,this.probe)
-  const dir=x>16.3&&x<23&&z>-4.59&&z<7.74?this.east:this.sunward
+  const dir=Math.abs(x)<4.97&&Math.abs(z)<4.566?this.court:x>16.3&&x<23&&z>-4.59&&z<7.74?this.east:this.sunward
   // Only an open ray or exterior glazing can admit the principal light.
   // Sample the torso at three heights to avoid lighting the entire figure
   // on one visible head pixel.
@@ -67,6 +68,13 @@ export class Render{
  fill=new T.HemisphereLight(0xfff3dd,0xbc866b,1.9)
  grenades:T.Mesh[]=[]
  constructor(){
+  // Software GL spends several seconds on a full-HD frame here.
+  // Only choose the first preset. Always honor a saved quality choice.
+  if(!localStorage.getItem('parallax.settings')){
+   const gl=this.renderer.getContext(),info=gl.getExtension('WEBGL_debug_renderer_info')
+   const adapter=String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER))
+   if(/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(adapter))prefs.quality='Low'
+  }
   this.scene.background=new T.Color(0xfbe9c9)
   this.scene.fog=new T.FogExp2(0xffe4c5,.022)
   this.scene.add(this.world.scene,this.fill,this.fx.root,this.bulbs,daylightSky())

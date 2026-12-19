@@ -1,8 +1,19 @@
 // Two independent browser processes, ordinary menu buttons and live draws.
 // Start a VITE_TEST=1 server with TEAM_SIZE=6 SCORE_LIMIT=24 MATCH_SECONDS=30.
+// Set PRODUCTION=1 for the same test on a plain npm run build.
+// Read the public scoreboard, pointer lock and the match socket in that case.
+import {setTimeout as delay} from 'node:timers/promises'
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdirSync,readFileSync} from 'node:fs'
+const shipping=process.env.PRODUCTION==='1'
+async function waitForFeed(check){
+ const deadline=Date.now()+30000
+ while(!check()){
+  if(Date.now()>=deadline)throw Error('No matching server update')
+  await delay(50)
+ }
+}
 const url=process.env.URL||'http://127.0.0.1:5208'
 const dir=process.argv[2]||'.cache/live'
 mkdirSync(dir,{recursive:true})
@@ -29,8 +40,13 @@ try{
    if(m.type()==='error')errors.push(m.text().slice(0,200))
    if(m.text().startsWith('stats'))console.log('ms',Date.now()-start,i,m.text(),frames.size)
   })
-  await p.addInitScript(()=>localStorage.setItem('parallax.settings',JSON.stringify({quality:'Low',volume:.22})))
+  if(!shipping)await p.addInitScript(()=>localStorage.setItem('parallax.settings',JSON.stringify({quality:'Low',volume:.22})))
   await p.goto(url)
+  if(shipping){
+   await p.waitForSelector('#sliders select',{state:'attached'})
+   assert.equal(await p.evaluate(()=>'parallax' in window),false)
+   return
+  }
   await p.waitForFunction(()=>window.parallax?.render.last>0)
   await p.evaluate(()=>window.parallax.lightmap)
   if(process.env.STATS)await p.evaluate(()=>setInterval(()=>{
@@ -42,29 +58,33 @@ try{
  await Promise.all([open(0),open(1)])
  const each=f=>Promise.all(clients.map(({p},i)=>f(p,i)))
  await each(p=>p.click('#online'))
- await each(p=>p.waitForFunction(()=>window.parallax.locked()&&window.parallax.remote()?.s?.players.filter(q=>!q.bot).length===2))
- console.log('joined',await each(p=>p.evaluate(()=>window.parallax.remote().id)))
+ const latest=c=>Array.from(c.frames.values()).at(-1)
+ await each(p=>p.waitForFunction(()=>!!document.pointerLockElement))
+ await waitForFeed(()=>clients.every(c=>latest(c)?.s.players.filter(q=>!q.bot).length===2))
+ console.log('joined',clients.map(c=>latest(c).id),'production',shipping)
  await each(async(p,i)=>{
   await p.keyboard.down('KeyW')
   await p.mouse.down({button:'right'})
   await p.mouse.down()
   await p.mouse.move(i?203:291,138,{steps:2})
-  await p.waitForFunction(()=>window.parallax.frames.length>=4)
+  if(shipping){
+   await p.evaluate(async()=>{for(let k=0;k<4;k++)await new Promise(requestAnimationFrame)})
+  }else await p.waitForFunction(()=>window.parallax.frames.length>=4)
   await p.mouse.up()
   await p.mouse.up({button:'right'})
   await p.keyboard.up('KeyW')
   await p.keyboard.press('KeyR')
   await p.evaluate(()=>document.exitPointerLock())
-  await p.waitForFunction(()=>!window.parallax.locked())
+  await p.waitForFunction(()=>!document.pointerLockElement)
   await p.click('#play')
-  await p.waitForFunction(()=>window.parallax.locked())
+  await p.waitForFunction(()=>!!document.pointerLockElement)
   await p.keyboard.down(i?'KeyD':'KeyA')
   await p.keyboard.press('Digit3')
   await p.mouse.click(257,177)
   await p.keyboard.up(i?'KeyD':'KeyA')
   await p.screenshot({path:dir+'/client'+i+'.jpg'})
  })
- await each(p=>p.waitForFunction(()=>window.parallax.remote().s.over&&!window.parallax.locked(),null,{polling:180,timeout:140000}))
+ await each(p=>p.waitForFunction(()=>!document.pointerLockElement&&document.querySelector('#hint').textContent.startsWith('Round complete'),null,{polling:180,timeout:140000}))
  const [a,b]=clients
  const hand=a.frames.values().next().value
  const keys=[...a.frames.keys()].filter(key=>b.frames.has(key)&&a.frames.get(key).s.players.filter(p=>p.bot).length===10&&b.frames.get(key).s.players.filter(p=>p.bot).length===10)
@@ -100,10 +120,14 @@ try{
  const windowOf=c=>c.events.filter(e=>e.id>=lower)
  assert.deepEqual(windowOf(a),windowOf(b))
  console.log('identical events',windowOf(a).length)
- console.log('live renders',await each(p=>p.evaluate(()=>({frames:window.parallax.frames.length,quality:window.parallax.prefs.quality,sound:window.parallax.soundStats()}))))
- console.log('ready',await each(p=>p.evaluate(()=>[window.parallax.current().round,window.parallax.current().over,document.querySelector('#restart').hidden])))
+ if(!shipping)console.log('live renders',await each(p=>p.evaluate(()=>({frames:window.parallax.frames.length,quality:window.parallax.prefs.quality,sound:window.parallax.soundStats()}))))
+ const reports=await each(p=>p.locator('#hint').innerText())
+ for(const label of reports)assert.deepEqual(label.match(/\d+/g).map(Number),end.scores)
+ console.log('scoreboard',reports)
  await a.p.click('#restart')
- console.log('request',a.sent.filter(m=>m.restart),'seen',await each(p=>p.evaluate(()=>[window.parallax.current().round,window.parallax.current().over,window.parallax.locked()])))
- await each(p=>p.waitForFunction(round=>window.parallax.remote().s.round>round,hand.s.round,{polling:100,timeout:60000}))
- console.log('new round',await each(p=>p.evaluate(()=>window.parallax.current().round)))
+ await waitForFeed(()=>clients.every(c=>latest(c).s.round>hand.s.round))
+ assert.ok(a.sent.some(m=>m.restart))
+ assert.equal(latest(a).s.round,latest(b).s.round)
+ console.log('new round',latest(a).s.round)
+ assert.deepEqual(errors,[])
 }finally{await Promise.all(all.map(b=>b.close()))}

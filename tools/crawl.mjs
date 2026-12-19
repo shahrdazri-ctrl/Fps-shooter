@@ -10,7 +10,11 @@ try{
  p.on('pageerror',console.error)
  await p.goto(process.env.URL||'http://127.0.0.1:5173')
  await p.waitForFunction(()=>window.parallax)
- await p.evaluate(async()=>{window.parallax.freeze(true);await window.parallax.lightmap})
+ await p.evaluate(async()=>{
+  const a=window.parallax
+  a.freeze(true);await a.lightmap
+  a.prefs.quality='Balanced';a.render.resize()
+ })
  const shots=process.env.TICKS?.split(',').map(Number)??[4,44,80,100,120,136,164,188,204]
  for(const back of process.env.REVERSE?[0,1]:[0])for(const tick of shots){
   const point=path.find(r=>r[0]===back&&r[1]===tick)

@@ -34,7 +34,9 @@ At the default spawn, turn left toward the dining arch. Keep moving through the 
 | Automatic carbine, scoped bolt rifle, pistol | 1, 2, 3 or wheel |
 | Scoreboard, release mouse | Tab, Esc |
 
-Use **Settings** for key bindings, sensitivity, aimed sensitivity, aim and sprint toggles, camera motion, flash intensity, volume, vertical field of view, minimap and graphics. Low reduces the render budget to 291,600 pixels and uses a diffuse material for the scenery and simplifies the characters and gun. It retains direct and indirect lightmaps and skips hidden triangles inside batches. Balanced targets up to 2,073,600 pixels. High adds [temporally filtered voxel ray shadows](docs/lighting.md). All presets use the baked lighting. Turn on hardware acceleration and try Low if the frame rate is poor.
+Use **Settings** for key bindings, sensitivity, aimed sensitivity, aim and sprint toggles, camera motion, flash intensity, volume, vertical field of view, minimap and graphics. Low caps the render budget at 291,600 pixels, uses a diffuse material for scenery and simplifies characters and weapons. On first launch the game selects Low if it recognizes a software renderer. Other systems start on Balanced. Your saved choice takes priority. It retains direct and indirect lightmaps and skips hidden triangles inside batches. Balanced targets up to 2,073,600 pixels. High adds [temporally filtered voxel ray shadows](docs/lighting.md). All presets use the baked lighting. Turn on hardware acceleration and try Low if the frame rate is poor.
+
+To cross the atrium quickly, sprint out of the double doors and turn toward either tiled ledge. Press Space about two metres before the side rail. Steer along the tiles, then turn diagonally and jump from the last part of the roof onto the opposite balcony. A closer approach to either side rail gives a slower climb. The center drops away.
 
 ## Play with another client
 
@@ -53,4 +55,4 @@ For the standard production build and full teams use `npm run build && npm run s
 
 Run `npm run typecheck && npm run lint && npm test && npm run build`. Launch with `npm start` for the development camera. While playing, F2 enters or exits free flight. Use the number keys for the first ten cameras, left and right brackets to cycle through the full set, Space and C for height, and F3 for collision geometry. Production does not expose the inspection controls.
 
-See the [map](docs/map.md), [tuning](docs/tuning.md), [test record and limitations](docs/validation.md), [reference coverage](docs/reference/coverage.csv) and [asset notes](ASSETS.md). The primary limitations are incomplete full-detail source review, estimated layout outside the opening view, procedural character animation, and graphics performance on software rendering.
+See the [map](docs/map.md), [tuning](docs/tuning.md), [test record and limitations](docs/validation.md), [reference coverage](docs/reference/coverage.csv) and [asset notes](ASSETS.md). The map is an estimate and character animation is procedural. The [reference review](docs/reference/README.md) covered each available overview image and selected full-size sequences. On the test machine with software rendering, even Low averaged only 3.7 frames per second in a 90-second run. Hardware GPU performance remains unmeasured.
