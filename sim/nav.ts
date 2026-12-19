@@ -153,6 +153,9 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
  if(b.leap&&p.ground)b.leap=0
  const gap=next&&p.z>10.7&&next.z>10.8&&Math.abs(next.x-p.x)>1.72&&Math.abs(p.x-CROSS)<4
  if(gap||b.leap){
+  // Air control drops to walking speed during a magazine exchange.
+  // Keep sprint available until supported on the far side.
+  press&=~K.reload
   const dir=b.leap||Math.sign(next.x-p.x)
   const drift=11.49-p.z
   let steer=clamp(2.4*drift-.27*p.vz,-1,1)
@@ -163,8 +166,8 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   const margin=edge-dir*(p.x-CROSS)
   if(p.ground&&!b.leap){
    if(p.stance&&!p.slide)press|=p.stance===2?K.prone:K.low
-   if(p.stance||p.ads>.23||margin<.2&&p.vx*dir<2.96){
-    const back=margin<.77?-dir*.8:0
+   if(p.stance||p.ads>.23||p.reload||p.wantReload||margin<.2&&p.vx*dir<2.96){
+    const back=margin<.67?-dir*.8:0
     return {...idle,press,yaw:p.yaw,pitch:0,x:back*Math.cos(p.yaw),z:back*Math.sin(p.yaw)}
    }
   }

@@ -1,3 +1,4 @@
+import {carriage,gait,knee} from './gait.ts'
 import {contact,shotDirection,shotKey} from './ballistics.ts'
 import {barrel} from './barrel.ts'
 import {player,control,eye,aim,type Player,type Cue} from './controller.ts'
@@ -20,23 +21,24 @@ function sphere(o:XYZ,d:XYZ,c:XYZ,r:number){
 }
 export function zones(p:Player){
  const out:([XYZ,number,number])[]=[]
- const sx=Math.sin(p.bodyYaw),cz=Math.cos(p.bodyYaw)
+ const m=carriage(p),{sy:sx,cy:cz}=m
  const part=(f:number,l:number,k:number,r:number,m=1)=>out.push([{x:p.x+sx*f+cz*l,y:p.y+k,z:p.z-cz*f+sx*l},r,m])
- if(p.stance===2){
- part(.04,0,p.eye-.01,.164,1.65)
- if(p.slide){
-  part(0,0,p.eye-.25,.23)
-  part(0,0,.32,.25)
- }else{
+ part(m.headZ,-m.headX,m.headY,.164,1.65)
+ if(p.stance===2&&!p.slide&&p.eye<.74){
   for(let i=0;i<=5;i++)part(-p.rear*i/5,0,i<3?.33:.238,i<3?.232:.189,i<3?1:.72)
- }
  }else{
- part(0,0,p.eye+.02,.17,1.65)
- part(0,0,p.h-.49,.265);part(0,0,p.h-.73,.225)
- for(const s of [-1,1]){
- part(.1,.259*s,p.h-.52,.121,.79)
- for(let j=1;j<=4;j++)part(0,s*.135,(p.h-.85)*j/4,.144,.78)
- }
+  const chest=m.h+.61*(m.headY-m.h)
+  part(.04,-m.sway,chest,.225)
+  part(m.hipZ,-m.sway,m.h+.084,.209)
+  for(let i=0;i<2;i++){
+   const boot=gait(p,m,i),k=knee(m,boot)
+   const l=-m.sway-boot.s*.11
+   part(.095,l-.123*boot.s,chest-.015,.107,.79)
+   part((m.hipZ+k.z)/2,(l-k.x)/2,(m.h+k.y)/2,.121,.78)
+   part(k.z,-k.x,k.y,.111,.78)
+   part((k.z+boot.z)/2,-(k.x+boot.x)/2,(k.y+boot.y)/2,.107,.78)
+   part(boot.z,-boot.x,boot.y,.095,.78)
+  }
  }
  return out
 }
@@ -149,7 +151,7 @@ export class Match {
   if(s.over)return
   s.tick++;s.seconds=Math.max(0,this.config.seconds-s.tick*dt)
   for(const p of s.players){
-   if(p.hp<=0){if((p.dead-=dt)<=0)this.spawn(p);continue}
+   if(p.hp<=0){p.hurt+=dt;if((p.dead-=dt)<=0)this.spawn(p);continue}
    const cmd=p.bot?decide(p,this.brains[p.id],s.players,s.tick,this.rnd):inputs.get(p.id)??{...idle,yaw:p.yaw,pitch:p.pitch}
    control(p,cmd,this.emit)
    if(p.y< -3.4||p.x< -25||p.x>25||p.z>14)this.damage(p,p,999)

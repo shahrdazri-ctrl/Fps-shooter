@@ -146,3 +146,21 @@ I submitted each of two shots twice in one frame. The graph admitted both origin
 The two lateral probes gave greater than 12 dB separation. The obstructed shot was about 14 dB down on the louder channel compared with the open route. The court's early return was 10.6 dB stronger than outside. The muted sample was silent. The output is authored synthesis. It does not reproduce a measured room impulse response.
 
 `node tools/relock.mjs` drives Play, releases and reacquires pointer lock, resizes and restarts twice. With the render loop frozen the probe steps a two-player local match, sends its actual four shot events through the live context and checks that the context is running on all four presses. The two shots in round one and first shot in rounds two and three each increased the live dry report count by one. The project also passed 78 unit tests after this change.
+
+## Moving opponents
+
+Run `npx tsx tools/plants.ts > .cache/plants.csv` for the constant-speed [boot trace](evidence/plants.csv). Maximum horizontal drift of a planted ankle over the first 29% of one footfall interval, including both sides, in millimetres follows.
+
+| Mode | Samples | b3187de | Revised |
+| --- | ---: | ---: | ---: |
+| Walk | 26 | 170.30 | <0.001 |
+| Sprint | 20 | 311.88 | <0.001 |
+| Strafe | 32 | 209.23 | <0.001 |
+| Back | 36 | 221.88 | <0.001 |
+| Crouch | 24 | 109.65 | <0.001 |
+
+The fixture tests steady straight travel on an unbroken plane. The boots can still slip under a rapid change of heading, speed or stance. Tests also check two roof slopes and steps, the muzzle direction over 81 turned poses, movement of the bolt hand relative to its grip, recovery from side hits, the height of the falling head at two different respawn delays and coincidence of server and skin joint positions. A scoped shot over the kitchen lip hits the exposed head. The lower shot at the same actor stops on the counter.
+
+`node tools/actors.mjs .cache/actors` exercises 16 views of the rig, including [a close pass](evidence/close.jpg), [the roof](evidence/slope.jpg), [sprint](evidence/stride.jpg) and [prone](evidence/prone.jpg). These are posed views in the real renderer, separate from live match footage.
+
+A 72,000 tick replay with the new hit tests exposed a missed east crossing about 163 s in. The bot was airborne at 3.55 m/s with a reload in progress. It clipped the platform edge and fell. Both directions now have a regression starting during the exchange. Bot inputs postpone the jump until sprint is available. On rerun of `npx tsx tools/sustain.ts`, six rounds completed, 22 named zones visited, 6,235 shots, 588 deaths, zero drops below the map and no invalid grounded capsules. This is 600 seconds of simulation time.

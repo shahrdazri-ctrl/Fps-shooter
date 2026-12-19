@@ -47,3 +47,16 @@ test('a suppressed bore produces a single blocking surface even when the eye can
  assert.ok(e.blocked&&e.normal&&e.material&&e.to!.x<-13.85)
  assert.equal(e.hit,undefined)
 })
+
+test('a face above the west counter takes the shot and the hidden lower body does not',()=>{
+ for(const [height,visible] of [[1.62,true],[.51,false]] as const){
+  const m=new Match(),[p,q]=m.state.players
+  Object.assign(p,{x:-16.35,z:-8.13,yaw:Math.PI/2,pitch:Math.atan((height-1.62)/3.35),ads:1,slot:1})
+  Object.assign(q,{x:-13,z:-8.13,yaw:-Math.PI/2,bodyYaw:-Math.PI/2})
+  m.state.players=[p,q]
+  const e:Event={...eye(p),type:'shot',by:0,id:1,life:1,tick:1,slot:1}
+  m.shoot(e,p)
+  if(visible)assert.ok(e.head&&e.hit===1&&e.kill)
+  else assert.ok(e.normal&&!e.hit&&q.hp===100)
+ }
+})

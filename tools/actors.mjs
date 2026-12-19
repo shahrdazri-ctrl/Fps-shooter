@@ -10,7 +10,7 @@ try{
  await page.goto(process.env.URL||'http://127.0.0.1:5173')
  await page.waitForFunction(()=>window.parallax)
  await page.evaluate(async()=>{window.parallax.freeze(true);await window.parallax.lightmap})
- for(const name of ['front','side','slope','air','prone','reload','down','low','carbine']){
+ for(const name of ['front','side','slope','air','prone','reload','down','close','hit','sprint','kick','bolt','aim','fall','low','carbine']){
   const result=await page.evaluate(name=>{
    const a=window.parallax,r=a.render,m=a.local()
    m.seed=9742;m.restart()
@@ -27,9 +27,23 @@ try{
     }
     if(name==='side'){q.bodyYaw=.1;q.yaw=.1;f.yaw=2.66;f.bodyYaw=2.66}
     if(name==='air'){q.vx=f.vz=6;q.y=.69;q.ground=false;f.stride=2.08}
-    if(name==='prone'){q.stance=2;q.h=.7;q.eye=.52;f.stance=1;f.h=1.24;f.eye=1.07}
+    if(name==='prone'){q.rear=1.26;q.stance=2;q.h=.7;q.eye=.52;f.stance=1;f.h=1.24;f.eye=1.07}
+    if(name==='close'||name==='aim'||name==='hit'||name==='kick'){
+     Object.assign(p,{x:-9.6,pitch:-.13,z:-7.6})
+     Object.assign(q,{ads:1,yaw:-1.67,bodyYaw:-1.67,z:-7.76})
+     Object.assign(f,{slot:2})
+    }
+    if(name==='close'){Object.assign(p,{x:-9.11,pitch:-.183});q.ads=0}
+    if(name==='sprint'){
+     Object.assign(q,{vz:8,rush:1,stride:1.95,bodyYaw:3.01,yaw:3.01,eye:1.435})
+     Object.assign(f,{vx:6.1,vz:4.3,rush:1,stride:4.71,slot:1})
+    }
+    if(name==='kick')Object.assign(q,{age:.009,kick:.05,serial:6})
+    if(name==='bolt')Object.assign(q,{slot:1,age:.49})
+    if(name==='hit')Object.assign(q,{hurt:.041,damageYaw:.137})
+    if(name==='fall')Object.assign(q,{hp:0,dead:2,hurt:.297})
     if(name==='reload'){q.reload=.61;f.reload=1.03}
-    if(name==='down'){q.dead=1.2;q.hp=0}
+    if(name==='down'){q.dead=1.2;q.hp=0;q.hurt=1.1}
    }
    a.prefs.quality=name==='low'?'Low':'Balanced';r.resize()
    r.rig.prevYaw=p.yaw;r.rig.prevPitch=p.pitch;r.rig.lag.set(0,0,0)

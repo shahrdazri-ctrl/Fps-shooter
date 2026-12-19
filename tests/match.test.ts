@@ -76,3 +76,20 @@ test('a crouched defender leaves sights and jumps to the platform from either si
   assert.ok(landed&&Math.abs(p.x-CROSS)<1.34&&p.stance===0)
  }
 })
+
+test('do not attempt the east leap at walk speed during a magazine exchange',()=>{
+ for(const dir of [-1,1]){
+  const m=new Match(),p=m.state.players[0],b=m.brains[0]
+  for(const q of m.state.players.slice(1))Object.assign(q,{hp:0,dead:99})
+  Object.assign(p,{x:CROSS-dir*3.81,y:-.045,z:11.54,bot:true,yaw:dir*Math.PI/2,vx:dir*3.51,reload:.345})
+  p.rounds[0]=6
+  b.route=[nearest({x:CROSS-dir,y:-.1,z:11.5})!];b.plan=3
+  let airborne=false,landed=false
+  for(let j=0;j<318;j++){
+   m.step(new Map())
+   if(p.vy>2){assert.equal(p.reload,0);airborne=true}
+   if(airborne&&p.ground){landed=true;break}
+  }
+  assert.ok(landed&&Math.abs(p.x-CROSS)<1.34)
+ }
+})
