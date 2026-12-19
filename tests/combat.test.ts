@@ -15,7 +15,7 @@ test('trigger buffers an edge, last round, dry fire, empty reload seat and bolt'
  assert.ok(p.reload&&p.rounds[0]===35)
  for(let i=0;i<109;i++)step()
  assert.equal(p.reload,0)
- assert.deepEqual(events,['shot','dry','reload','seat','bolt'])
+ assert.deepEqual(events,['shot','dry','reload','magOut','present','seat','bolt','grip'])
 })
 test('semi automatic waits for trigger release and cycling, rapid taps survive cooldown',()=>{
  const p=carbine();p.slot=2

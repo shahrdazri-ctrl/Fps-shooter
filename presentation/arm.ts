@@ -255,19 +255,33 @@ export function solveArm(arm:Arm,low:number,cycle:number,tuck:number){
  const {palm,side:s,bones,wrist,elbow,shoulder}=arm
  const scale=palm.scale.x
  wrist.copy(arm.wristPin).multiplyScalar(scale).applyQuaternion(palm.quaternion).add(palm.position)
- shoulder.set(.208*s,-.207-.059*low,.035)
+ shoulder.set(.196*s,-.207-.059*low,.035)
+ // With the stock shouldered the right elbow drops behind the camera.
+ // A palm is tilted up relative to the wrist by the metacarpal arc.
+ const forwardPalm=point(0,.016,-.085).normalize().applyQuaternion(palm.quaternion)
+ const close=smooth(k((wrist.z+.46)/.32))
+ shoulder.z+=.165*close
+ shoulder.x-=s*.044*close
  const direct=wrist.clone().sub(shoulder),len=direct.length()
  direct.normalize()
  // Let the scapula move forward at full extension. The hand remains
  // locked to the grip. Keep the elbow away from the optical axis.
  const a=.335,b=.314
- shoulder.addScaledVector(direct,clamp(len-(a+b-.018),-.0,.235))
+ shoulder.addScaledVector(direct,Math.max(len-(a+b-.018),0))
  if(len<.165)shoulder.addScaledVector(direct,len-.165)
  const reach=shoulder.distanceTo(wrist)
  const pole=point(s*(.65+tuck*.16),-1,.085+cycle*.22)
  pole.addScaledVector(direct,-pole.dot(direct)).normalize()
  const axial=(reach**2+a*a-b*b)/(2*reach)
  const outside=Math.sqrt(Math.max(.00015,a*a-axial*axial))
+ // Bias the elbow pole towards the back of the hand when wrist
+ // extension passes 55 degrees. Limit roll during the correction.
+ const rest=point().addScaledVector(direct,reach-axial).addScaledVector(pole,-outside)
+ const limit=smooth(k((rest.angleTo(forwardPalm)-.96)/.61))
+ const alternative=direct.clone().multiplyScalar(forwardPalm.dot(direct)).sub(forwardPalm)
+ const tilt=k(alternative.length()/.36)*limit
+ const angle=Math.atan2(point().crossVectors(pole,alternative).dot(direct),pole.dot(alternative))
+ pole.applyAxisAngle(direct,1.08*Math.sin(angle)*tilt)
  elbow.copy(shoulder).addScaledVector(direct,axial).addScaledVector(pole,outside)
  const upper=elbow.clone().sub(shoulder),lower=wrist.clone().sub(elbow)
  const twist=point().crossVectors(direct,pole).normalize().multiplyScalar(s)
@@ -278,7 +292,7 @@ export function solveArm(arm:Arm,low:number,cycle:number,tuck:number){
  const palmUp=dorsal.addScaledVector(lower,-dorsal.dot(lower)/lower.lengthSq())
  const amount=k(palmUp.length()*1.4)
  const spin=Math.atan2(point().crossVectors(hint,palmUp).dot(lower.clone().normalize()),hint.dot(palmUp))
- const turn=clamp(spin,-.78,.78)*amount
+ const turn=.78*Math.sin(spin)*amount
  const fore=axis1.clone().multiply(q().setFromAxisAngle(point(0,0,1),.28*turn))
  bones[0].position.copy(shoulder);bones[0].quaternion.copy(axis0)
  bones[0].scale.set(1,1,upper.length()/a)
@@ -287,5 +301,5 @@ export function solveArm(arm:Arm,low:number,cycle:number,tuck:number){
  bones[2].position.copy(wrist);bones[2].quaternion.copy(axis1).multiply(q().setFromAxisAngle(point(0,0,1),turn))
  bones[2].scale.set(scale,scale,lower.length()/b)
  arm.reach=reach
- arm.bend=lower.angleTo(point(0,0,-1).applyQuaternion(palm.quaternion))
+ arm.bend=lower.angleTo(forwardPalm)
 }

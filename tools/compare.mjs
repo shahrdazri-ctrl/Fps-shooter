@@ -38,6 +38,8 @@ async function take(key,cam,slot=-1,ads=0,mode='combined',hud=false,pose={}){
 for(const [name,slot,pose] of [
  ['sprint',1,{rush:1,vz:-6.25,stride:Math.PI}],
  ['rush',0,{rush:1,vz:-6.25,stride:Math.PI}],
+ ['latch',0,{reload:.268}],['out',0,{reload:.55}],['rack',0,{reload:1.66,empty:true}],['rack2',1,{reload:2.39,empty:true}],
+ ['holster',0,{swap:.19}],['draw',1,{swap:.118}],['pistol-load',2,{reload:.785}],['pistol-rack',2,{reload:1.266,empty:true}],
  ['extract',0,{reload:.45}],['present',0,{reload:.77}],['seat',0,{reload:1.12}],
  ['cycle',1,{age:.53}],['kick',0,{age:.017,kick:.015}],
  ['dive',0,{dive:true}],['ADS-1',0,{ads:1}],['ADS-3',2,{ads:1}]

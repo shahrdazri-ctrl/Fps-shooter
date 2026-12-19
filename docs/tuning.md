@@ -142,3 +142,19 @@ On the slide, high carry begins dropping at 7096. Six ticks of aim before the fi
 [V0 rifle sprint](evidence/sprint.jpg) targets the visible thumb at (486,115) and (447,56) on samples 40 and 48. These are inferred trough and crest poses over eight viewer intervals. On the first articulated build at full motion, the simulated thumbnail rose above the image. The projected tip errors were 58 and 76 px. Moving the stock down and adjusting the lateral and vertical travel for the default 76% motion setting gave (487,115) and (455,58). The two points are fits. Forearm rotation and the exact finger curls are authored. V1 6869 shows the compact vertical with an exposed grip, so its [sprint](evidence/rush.jpg) releases the support hand. V2 2881–2885 shows the hand on its return arc.
 
 The 335 and 314 mm segments swivel about a shared pole, with shoulder travel for the close lens. Bones drive the rolled cuff, inset dial, gathered sleeve, thumb and finger crease loops. The glove retains a partly exposed thumb. The rifle flattens the support palm, the pistol overlaps the hands and the compact wraps the vertical handle. There is no dynamic finger collision solver. Compressing the rig against a wall or crossing the thumb over the wrist can produce glove overlap.
+
+### Reloads and return to fire
+
+The [timelines](../sim/handling.ts) sample the same 120 Hz player fields in both rigs. Times in seconds are chosen, with these measured constraints.
+
+| Weapon | Release latch | Out of view | Present | Seat | Partial grip | Partial ready | Empty close | Empty ready |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kestrel | .268 | .532 | .777 | 1.120 | 1.504 | 1.730 | 1.738 | 1.990 |
+| Morrow | .473 | .812 | 1.200 | 1.630 | 2.105 | 2.400 | 2.457 | 2.760 |
+| Lark | .177 | .411 | .541 | .820 | 1.132 | 1.310 | 1.330 | 1.577 |
+
+V1 7160–7207, 238.667–240.233 s, shows the compact at empty. Frame 7164 starts the roll, the hand reaches the well near 7168, the rail peaks at 7173–7175 and settles through 7188–7195. The grip is occupied again near 7206. There is voice overlap, damage and a round ending. High-pass transients around 0.16, 0.26, 0.855, 1.24 and 1.34 s after 7160 support a multi-part action but cannot establish the exact fill tick. The Morrow timing uses the upper end of V0's visible durations, leaving time to reposition the hand. The Lark is an authored faster action.
+
+For an independent contrast, V2 1569–1640 shows a 50-round grip-fed gun. The support handle is bare by 1573. The HUD jumps from 12 to 50 at 1626, about 1.90 s after the lift. The gun returns upright 0.47 s later. This take informs the separation of fill and settle. The extended magazine and device differ from the Kestrel.
+
+At seat, transfer exactly the smaller of available reserve and missing rounds. Before seat a trigger tap on a partial reload returns the current magazine. While the magazine is out, returning it takes 125 ms and the 150 ms input buffer holds the tap. After seat the transfer stands, with the empty lock held until closure. Swapping stores the unpaid bolt movement. Death discards pending commands and restores the next life's inventory on spawn. A fired Morrow pulls at .406 s, ejects at .496 s and locks at .763 s, with grip restored at .907 s. These are authored markers. On interruption the remaining stroke resumes, preserving the one-ejection rule. The magazine stays under a single parent, slides clear along the well, then passes below frame in the hand. No second magazine is visible.

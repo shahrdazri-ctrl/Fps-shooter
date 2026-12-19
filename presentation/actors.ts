@@ -1,7 +1,8 @@
+import {action} from '../sim/handling.ts'
 import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {smooth,plant,delta,type Player} from '../sim/controller.ts'
-import {rules,guns,tune} from '../sim/tuning.ts'
+import {rules,tune} from '../sim/tuning.ts'
 import {clamp,support} from '../physics/world.ts'
 
 // In this local frame +Z is forwards. One skinned draw per character.
@@ -176,17 +177,14 @@ export class Actor{
   body.rotateY(roll)
   face.position.set(0,p.eye*(1-down)+.182*down,.054+.03*low)
   face.rotation.set(-p.pitch*.69+down*1.2,twist,down*.65+Math.sin(roll)*.43,'YXZ')
-  const re=p.reload/(guns[p.slot].reload+(p.empty?.26:0))
-  const drop=Math.sin(re*Math.PI)
+  const {roll:drop,reach,away,draw,putAway}=action(p)
   const kick=Math.exp(-p.age*24),pistol=p.slot===2
-  weapon.position.set(-.121,p.eye-.232+low*.13-p.rush*.096+drop*.029-.39*rise,.313-.054*kick)
+  weapon.position.set(-.121,p.eye-.232+low*.13-p.rush*.096+drop*.029-.39*rise-.2*putAway,.313-.054*kick)
   weapon.position.applyAxisAngle(up,twist)
   weapon.position.y+=Math.sin(p.pitch)*.288
-  weapon.rotation.set(-p.pitch-kick*.13-.36*drop-.148*p.rush,twist-.69*p.rush,-.55*drop+.26*Math.sin(roll)-rise*.74,'YXZ')
+  weapon.rotation.set(-p.pitch-kick*.13-.36*drop-.148*p.rush+.72*putAway,twist-.69*p.rush,-.55*drop+.26*Math.sin(roll)-rise*.74,'YXZ')
   weapon.scale.z=pistol?.46:p.slot===1?1.19:1
   mag.quaternion.copy(weapon.quaternion)
-  const reach=smooth(clamp(p.reload/.25,0,1))*smooth(clamp((guns[p.slot].insert+.38-p.reload)/.38,0,1))
-  const away=smooth(clamp((p.reload-.24)/.26,0,1))*smooth(clamp((guns[p.slot].insert-p.reload)/.31,0,1))
   mag.position.set(.108*away,-.127-.235*away,.136*weapon.scale.z).applyQuaternion(weapon.quaternion).add(weapon.position)
   if(down){weapon.position.y=.105;mag.position.y=.095}
   for(let i=0;i<2;i++){
@@ -207,6 +205,10 @@ export class Actor{
    a0.set(s*.224,.415,0).applyQuaternion(body.quaternion).add(body.position)
    a1.set(s*.036,i?-.048:-.085,i?.374*weapon.scale.z:0).applyQuaternion(weapon.quaternion).add(weapon.position)
    if(i)a1.lerp(target.copy(mag.position).addScaledVector(right,.052),reach)
+   if(i===Number(pistol)&&draw>0){
+    target.set(-.078,.038,.043).applyQuaternion(weapon.quaternion).add(weapon.position)
+    a1.lerp(target,draw)
+   }
    if(i&&p.mantle){
     const contact=plant(p.mantle),x=contact.x-p.x,z=contact.z-p.z
     a1.lerp(target.set(-cy*x-sy*z,contact.y-p.y,sy*x-cy*z),contact.weight)

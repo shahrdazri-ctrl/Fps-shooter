@@ -60,6 +60,10 @@ export function sound(events:Event[],p:Player,at?:number){
    if(near)layer(3160,.036*force,.088,false,.079)
   }else if(e.type==='dive'||e.type==='slide')layer(1500,.43,.49)
   else if(e.type==='reload'){layer(1313,.33,.165);layer(2815,.31,.16,false,.09)}
+  else if(e.type==='magOut'){layer(3284,.235,.085);layer(784,.24,.16,false,.017)}
+  else if(e.type==='present'){layer(516,.131,.193);layer(2456,.14,.108,false,.041)}
+  else if(e.type==='grip'){layer(247,.108,.078,true);layer(1145,.091,.072)}
+  else if(e.type==='eject'){layer(2306,.308,.108);layer(4387,.27,.144,false,.052)}
   else if(e.type==='seat'){layer(3164,.34,.092);layer(241,.27,.143,true)}
   else if(e.type==='bolt'){layer(3143,.46,.16);layer(3622,.37,.116,false,.122)}
   else{layer(3195,.36,.086);layer(910,.114,.08,true,.054);layer(5543,.31,.085,false,.061)}

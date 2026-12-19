@@ -1,3 +1,4 @@
+import {action,handling} from '../sim/handling.ts'
 import {barrel} from '../sim/barrel.ts'
 import * as T from 'three'
 import {material,mesh,shape,bulb,tube,batch,metal,silver,bronze,dark,rubber} from './model.ts'
@@ -16,8 +17,10 @@ function weapon(i:number){
  const length=handgun?.165:rifle?.64:.49
  root.add(mag,slide,trigger,muzzle)
  muzzle.position.set(0,.017,-length)
- shape(root,dark,0,-.082,.025,.053,.148,.064,.012).rotation.x=-.274
- for(let j=0;j<9;j++)shape(root,rubber,0,-.054-j*.011,.023+j*.003,.055,.005,.062,.002).rotation.x=-.265
+ shape(root,dark,0,-.082,.025,.041,.148,.054,.012).rotation.x=-.274
+ shape(root,rubber,0,-.097,.052,.038,.113,.013,.005).rotation.x=-.274
+ shape(root,metal,0,-.151,.044,.046,.013,.061,.004).rotation.x=-.274
+ for(let j=0;j<9;j++)shape(root,rubber,0,-.054-j*.011,.018+j*.003,.044,.005,.051,.002).rotation.x=-.265
  shape(root,dark,0,-.079,-.029,.017,.012,.076)
  shape(root,metal,0,-.051,-.064,.017,.065,.012).rotation.x=-.19
  trigger.position.set(0,-.026,-.023)
@@ -87,7 +90,7 @@ function weapon(i:number){
  for(const g of [mag,slide,trigger,root])batch(g)
  const rear=v(0,h,rifle?.119:handgun?.035:.016)
  const front=v(0,h,rifle?-.179:handgun?-.133:-.032)
- const grip=v(0,-.083,.024)
+ const grip=v(-.004,-.092,.017)
  const support=handgun?v(-.026,-.093,-.023):rifle?v(-.004,-.029,-.298):v(-.002,-.086,-.275)
  return {root,slide,mag,trigger,muzzle,h,magZ,rear,front,grip,support}
 }
@@ -115,19 +118,13 @@ export class ViewRig {
   }
  }
  update(p:Player,seconds:number,time:number,motion:number,flash:number,world?:T.PerspectiveCamera){
-  const i=p.slot,w=this.items[i],g=guns[i],scope=i===1
+  const i=p.slot,w=this.items[i],h=handling[i],scope=i===1
   for(const a of this.items)a.root.visible=w===a
   const a=smooth(p.ads),free=1-a
   const speed=Math.min(1,Math.hypot(p.vx,p.vz)/5)*(p.ground?1:.15)
   const stride=p.stride
-  const r=clamp(p.reload/(g.reload+(p.empty?.26:0)),0,1)
-  const reload=Math.sin(Math.PI*r)**.7
-  const away=clamp((p.reload-.24)/.28,0,1)*(1-clamp((p.reload-g.insert+.31)/.31,0,1))
-  const mag=smooth(clamp(p.reload/.32,0,1))*smooth(clamp((g.insert+.36-p.reload)/.36,0,1))
-  const cycle=scope?clamp((p.age-.27)/.48,0,1):0
-  const bolt=Math.sin(cycle*Math.PI)
+  const clip=action(p),{roll:reload,away,reach:mag,draw:bolt,putAway:swap,lift:chamber}=clip
   const shot=Math.exp(-p.age*21)*(i===1?1.6:1)
-  const swap=Math.sin(Math.PI*p.swap/.38)
   const low=p.slide>0?Math.sin(Math.PI*p.slide/tune.slide):p.dive?1:0
   const mantle=p.mantle?Math.sin(Math.PI*p.mantle.frac):0
   const {fraction}=barrel(p)
@@ -146,12 +143,12 @@ export class ViewRig {
   const lateral=scope?Math.pow(free,2):gather+.98*spill*a**5
   const height=scope?Math.pow(free,1.45):gather
   const depth=i===0?smooth(clamp((p.ads-.29)/.71,0,1)):a
-  w.root.position.set(hipX*lateral+(.017*Math.sin(stride)*speed+this.lag.x)*inert-.042*reload,
-   -w.h-(i===2?.119:i===0?.018:.082)*height-.033*spill-(i===0?.024:.058)*low*gather+(.013*Math.sin(2*stride)*speed+.0026*Math.sin(time*2.8)+this.lag.y-p.land*.29)*inert+.075*reload-.34*(swap+mantle)-.056*tuck,
-   hipZ+((scope?-.249:i===2?-.303:-.239)-hipZ)*depth+.041*shot+.096*tuck-.051*reload)
-  w.root.rotation.set(.069*shot*free+.55*reload-.36*tuck-.53*swap,
-   (i===0?.055:.156)*free+.29*reload+.18*tuck,
-   (i===0?.017:-.055)*free-.41*low*gather-.72*reload-.23*bolt+.035*speed*inert*Math.cos(stride),'YXZ')
+  w.root.position.set(hipX*lateral+(.017*Math.sin(stride)*speed+this.lag.x)*inert+clip.x,
+   -w.h-(i===2?.119:i===0?.018:.082)*height-.033*spill-(i===0?.024:.058)*low*gather+(.013*Math.sin(2*stride)*speed+.0026*Math.sin(time*2.8)+this.lag.y-p.land*.29)*inert+clip.y-.51*swap-.34*mantle-.056*tuck,
+   hipZ+((scope?-.249:i===2?-.303:-.239)-hipZ)*depth+.041*shot+.096*tuck+clip.z)
+  w.root.rotation.set(.069*shot*free+clip.pitch-.36*tuck-.91*swap+.08*chamber,
+   (i===0?.055:.156)*free+clip.yaw+.18*tuck+.12*swap,
+   (i===0?.017:-.055)*free-.41*low*gather+clip.bank-.16*bolt+.25*swap*clip.swap+.035*speed*inert*Math.cos(stride),'YXZ')
   if(!i){
    // Compensate sight displacement from shoulder roll, not translation.
    const displacement=w.rear.clone().applyQuaternion(w.root.quaternion).sub(w.rear)
@@ -165,10 +162,12 @@ export class ViewRig {
    const z=.135/(diam*scale)
    const ring=w.rear.clone().applyQuaternion(w.root.quaternion)
    const reach=clamp(1.778/this.camera.aspect,.67,1.06)
-   w.root.position.set((u-.5)*this.camera.aspect*z*scale*reach-ring.x+this.lag.x*inert-.068*reload,
-    (.5-vv)*z*scale-ring.y+.063*reload+.012*Math.sin(2*stride)*speed*inert-.053*low*free-.35*(swap+mantle)-.064*tuck,
-    -z-ring.z+.052*shot+.066*tuck-.016*reload)
+   w.root.position.set((u-.5)*this.camera.aspect*z*scale*reach-ring.x+this.lag.x*inert+clip.x,
+    (.5-vv)*z*scale-ring.y+clip.y+.012*Math.sin(2*stride)*speed*inert-.053*low*free-.51*swap-.35*mantle-.064*tuck,
+    -z-ring.z+.052*shot+.066*tuck+clip.z)
   }
+  w.root.position.y+=.031*chamber
+  w.root.position.x-=.044*chamber
   const high=smooth(clamp(p.rush,0,1))*free*(1-reload)*(1-tuck)*(1-swap)
   if(high>0){
    const h=highCarry[i]
@@ -185,12 +184,22 @@ export class ViewRig {
   }
   // Keep the optic centred even with the barrel against a wall. As
   // space closes the hand targets follow the shortened shoulder reach.
-  const retract=Math.max(.215,fraction)
+  // Uniform view scaling preserves projected size and sight alignment.
+  // Bring the long rifle closer to the shoulder without stretching bones.
+  const distance=w.root.position.length()
+  const scale=scope?1-.267*smooth(clamp((distance-.378)/.321,0,1)):1
+  const retract=Math.max(.215,fraction)*scale
   w.root.position.multiplyScalar(retract)
   w.root.scale.setScalar(retract)
-  w.mag.position.y=-.039-away*.29;w.mag.position.x=-away*.057
-  w.mag.rotation.z=.27*away
-  w.slide.position.z=.04*Math.exp(-p.age*47)+.092*bolt
+  // Keep a single parent for the entire pass. Pull straight out of the
+  // feed lips, rotate only once clear, then exchange below the viewport.
+  const angle=i===2?-.25:.14
+  w.mag.position.set(0,-.039-away*h.reach*Math.cos(angle),w.magZ-away*h.reach*Math.sin(angle))
+  const travel=v(-.102,-h.port,.096).applyQuaternion(w.root.quaternion.clone().invert())
+  w.mag.position.addScaledVector(travel,clip.loose)
+  w.mag.rotation.set(angle+.065*clip.loose,-.28*clip.loose,.27*clip.loose)
+  w.slide.position.z=h.rack*Math.max(clip.mech,Math.exp(-p.age*47))
+  w.slide.rotation.z=scope?.97*clip.turn:0
   w.trigger.rotation.x=shot*.29
   w.root.updateMatrixWorld(true)
   this.muzzle.setFromMatrixPosition(w.muzzle.matrixWorld)
@@ -201,9 +210,18 @@ export class ViewRig {
    const {side:s,palm}=arm,left=s<0
    const grip=(left?w.support:w.grip).clone()
    if(left){
-    grip.lerp(v(-.003,-.081,0).applyQuaternion(w.mag.quaternion).add(w.mag.position),mag)
+    const fingers=v(-.003,i===2?-.146:-.081,0)
+    grip.lerp(fingers.applyQuaternion(w.mag.quaternion).add(w.mag.position),mag)
+    // Lift the fingertips around the edge of the well during release.
+    grip.x-=.057*clip.gripChange
+    grip.y-=.026*clip.gripChange
+    if(i===2)grip.lerp(v(-.013,.029,.017+w.slide.position.z),bolt)
    }
-   else grip.lerp(v(.078,-.013,-.017+w.slide.position.z),bolt)
+   else if(i!==2){
+    const lever=v(scope?.084:.064,scope?.003:.012,scope?-.021:-.042)
+    grip.lerp(lever.applyQuaternion(w.slide.quaternion).add(w.slide.position),bolt)
+    grip.x+=.027*4*bolt*(1-bolt)
+   }
    palm.position.copy(grip.applyMatrix4(w.root.matrixWorld))
    palm.quaternion.copy(w.root.quaternion)
    const rifle=left&&scope?1-mag:0
@@ -214,9 +232,15 @@ export class ViewRig {
     else if(i===2)palm.rotateZ(.62).rotateX(-.35)
     else palm.rotateX(-.11)
     palm.quaternion.slerp(w.root.quaternion.clone().multiply(w.mag.quaternion),mag)
+    palm.rotateY(.26*clip.gripChange)
+    if(i===2)palm.rotateZ(-1.52*bolt)
+    relax=.74*clip.gripChange+(i===2?.47*bolt:0)
    }else{
     palm.rotateX(-.27)
-    relax=.46*bolt
+    if(i!==2){
+     palm.rotateZ(.24*bolt)
+     relax=.38*bolt+.53*4*bolt*(1-bolt)
+    }
    }
    if(left&&i===0&&high>0){
     // V1 6869. The off hand releases the vertical handle and drives
@@ -235,7 +259,7 @@ export class ViewRig {
     at.x*=factor;at.y*=factor
     const reach=q.weight*clamp((-at.z-.03)/.12,0,1)
     at.clampLength(0,.58)
-    relax=reach;palm.scale.lerp(v(1,1,1),reach)
+    relax+=(1-relax)*reach;palm.scale.lerp(v(1,1,1),reach)
     palm.position.lerp(at,reach)
     palm.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(.09,.07,-1.57)),reach)
    }

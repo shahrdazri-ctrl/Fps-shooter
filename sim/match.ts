@@ -91,7 +91,7 @@ export class Match {
   p.hurt=0;p.hp=Math.max(0,p.hp-n)
   p.damageYaw=Math.atan2(by.x-p.x,p.z-by.z)
   if(p.hp>0)return false
-  p.dead=this.config.respawn;p.deaths++;p.reload=p.swap=p.fireQueue=0
+  p.dead=this.config.respawn;p.deaths++;p.reload=p.aborted=p.retractTime=p.swap=p.fireQueue=0
   this.emit('down',p)
   this.recent.push({point:{x:p.x,y:p.y,z:p.z},time:this.state.tick})
   if(p!==by){by.frags++;this.state.scores[by.team]++}

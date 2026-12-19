@@ -1,3 +1,4 @@
+import {handling,abortTime,cycle,exchange} from './handling.ts'
 import {alignBody} from './footprint.ts'
 import {dt,tune as t,guns,K,rules,type Input} from './tuning.ts'
 import {clamp,clear,travel,ray,support,sweepCapsule,type XYZ} from '../physics/world.ts'
@@ -11,7 +12,7 @@ export function player(id:number){
  x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],eyeRate:0,ground:true,land:0,
  stance:0,want:0,lowTime:0,jumpBuffer:0,jumpRest:0,rear:0,rollOver:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
  sprint:false,rush:0,stride:0,lean:0,turn:0,slot:0,to:0,swap:0,chamber:guns.map(()=>false),rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
- reload:0,empty:false,ads:0,sightExit:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
+ reload:0,aborted:0,retractTime:0,finishBolt:false,boltPaused:0,wantReload:false,empty:false,ads:0,sightExit:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
 }
 export type Player=ReturnType<typeof player>
 export function eye(p:Player):XYZ{return {x:p.x,y:p.y+p.eye,z:p.z}}
@@ -61,11 +62,20 @@ export function mantle(p:Player,dx:number,dz:number){
  }
  return m
 }
-export type Cue='shot'|'dry'|'bolt'|'reload'|'seat'|'swap'|'step'|'land'|'slide'|'dive'|'throw'|'blast'|'bounce'|'down'
+export type Cue='shot'|'dry'|'magOut'|'present'|'grip'|'eject'|'bolt'|'reload'|'seat'|'swap'|'step'|'land'|'slide'|'dive'|'throw'|'blast'|'bounce'|'down'
 export type Emit=(type:Cue,p:Player)=>void
 function posture(p:Player,level:number){
  while(level<2&&!clear(p.x,p.y,p.z,t.height[level],t.radius-.001))level++
  p.stance=level;p.h=t.height[level]
+}
+// Keep the evaluated action alive during a cancel. The elapsed value
+// freezes and its influence fades at 120 Hz, including in prediction.
+function interrupt(p:Player){
+ if(!p.reload)return
+ const g=guns[p.slot],h=handling[p.slot]
+ p.aborted=p.reload;p.retractTime=abortTime
+ if(p.reload>=h.detach&&p.reload<g.insert)p.recovery=Math.max(p.recovery,abortTime)
+ p.reload=0
 }
 function move(p:Player,u:Input,emit:Emit){
  const sx=Math.sin(p.yaw),cz=Math.cos(p.yaw)
@@ -119,7 +129,7 @@ function move(p:Player,u:Input,emit:Emit){
   p.mantle=mantle(p,moving?dx/direction:sx,moving?dz/direction:-cz)
   if(p.mantle){
    p.vx=p.vz=p.vy=0;p.sprint=p.ground=false;p.lowTime=0
-   p.reload=0;p.fireQueue=0
+   interrupt(p);p.fireQueue=0
    return
   }
   p.vy=t.jump*(1-t.jumpPenalty*p.jumpRest/t.jumpRefresh)
@@ -195,46 +205,71 @@ function move(p:Player,u:Input,emit:Emit){
 }
 export function control(p:Player,u:Input,emit:Emit=()=>{}){
  p.yaw=u.yaw;p.pitch=clamp(u.pitch,-1.52,1.52)
+ p.retractTime=Math.max(0,p.retractTime-dt)
+ if(!p.retractTime)p.aborted=0
  p.hurt+=dt
  if(p.hurt>rules.regenDelay)p.hp=Math.min(rules.hp,p.hp+rules.regen*dt)
  if(p.sprint)p.recovery=.106
  move(p,u,emit)
  p.recovery=Math.max(0,p.recovery-dt);p.age+=dt
- if(p.slot===1&&p.age>=.55&&p.age<.55+dt)emit('bolt',p)
+ if(p.slot===1&&!p.swap&&!p.reload&&!p.mantle){
+  if(p.age>=cycle.spent&&p.age<cycle.spent+dt)emit('eject',p)
+  if(p.age>=cycle.drop&&p.age<cycle.drop+dt)emit('bolt',p)
+ }
  if(p.age>.21)p.shots=0
  p.kickV-=dt*(230*p.kick+22*p.kickV);p.kick+=dt*p.kickV
  p.sway*=Math.exp(-dt*10)
  p.cycle=Math.max(-dt,p.cycle-dt)
  if(u.slot>=0&&u.slot<3&&p.slot!==u.slot&&!p.swap){
-  p.swap=.38;p.to=u.slot;p.reload=0;p.fireQueue=0;emit('swap',p)
+  // The Morrow cannot bypass its action by holstering between shots.
+  // Resume at the last mechanical phase after drawing it again.
+  if(p.slot===1&&p.age<cycle.grip)p.boltPaused=Math.max(cycle.release,p.age)
+  p.wantReload=false
+  interrupt(p);p.swap=exchange;p.to=u.slot;p.fireQueue=0;emit('swap',p)
  }
  if(p.swap>0){
   p.swap=Math.max(0,p.swap-dt)
-  if(p.swap<.19&&p.slot!==p.to){p.slot=p.to;p.age=10;p.cycle=.15;p.shots=0}
+  if(p.swap<exchange*.5&&p.slot!==p.to){p.slot=p.to;p.age=10;p.cycle=.15;p.shots=0}
+  if(!p.swap&&p.slot===1&&p.boltPaused){
+   p.age=p.boltPaused;p.boltPaused=0
+   p.cycle=Math.max(60/guns[1].rpm-p.age,cycle.grip-p.age)
+  }
  }
  const i=p.slot,g=guns[i]
  if(u.press&K.fire)p.fireQueue=.15
  const trigger=p.fireQueue>0||!!(u.held&K.fire&&g.auto)
  p.fireQueue=Math.max(0,p.fireQueue-dt)
  if(p.reload>0){
-  if(trigger&&p.rounds[i]>0&&!p.chamber[i])p.reload=0
+  if(trigger&&p.rounds[i]>0&&!p.chamber[i]&&!p.finishBolt)interrupt(p)
   else{
-   const before=p.reload
+   const before=p.reload,h=handling[i],end=g.reload+(p.empty?h.extra:0)
    p.reload+=dt
-   if(before<g.insert&&p.reload>=g.insert){
+   const crosses=(t:number)=>before<t&&p.reload>=t
+   if(crosses(h.detach))emit('magOut',p)
+   if(crosses(h.present))emit('present',p)
+   if(crosses(g.insert)){
     const n=Math.min(g.mag-p.rounds[i],p.reserve[i]);p.rounds[i]+=n;p.reserve[i]-=n;p.chamber[i]=p.empty;emit('seat',p)
    }
-   if(p.reload>=g.reload+(p.empty?.26:0)){p.reload=0;if(p.empty){p.chamber[i]=false;emit('bolt',p)}}
+   if(p.empty&&crosses(p.finishBolt?end-.107:h.close)){
+    p.chamber[i]=false
+    emit('bolt',p)
+   }
+   if(crosses(p.empty?end-.049:h.grip))emit('grip',p)
+   if(p.reload>=end){p.reload=0;p.finishBolt=false}
   }
  }
  // Returning to a seated empty reload must still run the bolt.
- if(!p.swap&&!p.reload&&!p.mantle&&p.chamber[i]){p.empty=true;p.reload=g.reload}
- if((u.press&K.reload)&&!p.reload&&!p.swap&&!p.mantle&&p.rounds[i]<g.mag&&p.reserve[i]>0){
-  p.reload=.0001;p.empty=!p.rounds[i];emit('reload',p)
+ if(!p.swap&&!p.reload&&!p.mantle&&p.chamber[i]){p.empty=true;p.finishBolt=true;p.reload=g.reload}
+ if((u.press&K.reload)&&!p.reload&&!p.swap&&!p.mantle&&p.rounds[i]<g.mag&&p.reserve[i]>0)p.wantReload=true
+ if(p.mantle||trigger&&p.rounds[i]>0)p.wantReload=false
+ if(p.wantReload&&!p.aborted&&(i!==1||p.age>=cycle.grip)){
+  p.wantReload=false
+  p.reload=.0001
+  p.finishBolt=false;p.aborted=0;p.retractTime=0;p.empty=!p.rounds[i];emit('reload',p)
  }
  const ready=!p.reload&&!p.swap&&!p.mantle
  if(ready&&p.grenades&&u.press&K.throw){p.grenades--;p.recovery=.32;emit('throw',p)}
- const ads=!!(ready&&u.held&K.aim)
+ const ads=!!(ready&&u.held&K.aim)&&!(i===1&&p.age>.083&&p.age<cycle.forward)
  // Keep a continuous reversible transition even on very short taps.
  p.ads=approach(p.ads,+ads,dt/(g.ads*(ads?1:i===0?.70:.78)))
  p.sightExit=approach(p.sightExit,+!ads,dt*(ads?10:16))
