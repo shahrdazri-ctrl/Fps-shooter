@@ -18,12 +18,23 @@ async function take(key,cam,slot=-1,ads=0,mode='combined',hud=false,pose={}){
  const result=await page.evaluate(({cam,slot,ads,mode,hud,pose})=>{
  const a=window.parallax,r=a.render,[,x,y,z,yaw,pitch]=a.cameras[cam]
  a.select(cam)
+ // Independent stills, including when the previous pose fired.
+ r.flash=0;r.fx.queue.length=0
+ for(const fx of r.fx.active)fx.mesh.visible=false
+ r.fx.update(3,a.current().players[0],a.current().players,0)
  const state=a.current()
  const p={...state.players[0],x,y:y-1.62,z,yaw,pitch,slot:Math.max(0,slot),ads,...pose}
  a.lighting(+(mode!=='indirect'),+(mode!=='direct'))
  a.prefs.quality=mode==='rays'?'High • ray shadows':'Balanced';r.resize()
  const s=hud?state:{...state,players:[p]}
  r.rig.prevYaw=yaw;r.rig.prevPitch=pitch;r.rig.lag.set(0,0,0)
+ if(pose.testFire){
+  const m=a.local(),o={x:p.x,y:p.y+p.eye,z:p.z}
+  const e={...o,id:1,tick:0,life:p.life,slot,by:0,type:'shot'}
+  const save=m.state.players;m.state.players=[p]
+  m.shoot(e,p);m.state.players=save
+  r.effects([e],p)
+ }
  r.draw(s,p,1,.0167,slot<0)
  const canvas=document.createElement('canvas')
  canvas.width=innerWidth;canvas.height=innerHeight
@@ -41,6 +52,8 @@ for(const [name,slot,pose] of [
  ['latch',0,{reload:.268}],['out',0,{reload:.55}],['rack',0,{reload:1.66,empty:true}],['rack2',1,{reload:2.39,empty:true}],
  ['holster',0,{swap:.19}],['draw',1,{swap:.118}],['pistol-load',2,{reload:.785}],['pistol-rack',2,{reload:1.266,empty:true}],
  ['extract',0,{reload:.45}],['present',0,{reload:.77}],['seat',0,{reload:1.12}],
+ ['flash',0,{serial:4,age:.009,kick:.014,testFire:true}],
+ ['flash-aim',0,{serial:7,age:.009,kick:.014,testFire:true,ads:1}],
  ['cycle',1,{age:.53}],['kick',0,{age:.017,kick:.015}],
  ['dive',0,{dive:true}],['ADS-1',0,{ads:1}],['ADS-3',2,{ads:1}]
 ])await take(name,0,slot,0,'combined',false,pose)

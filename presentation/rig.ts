@@ -1,7 +1,9 @@
+import {reaction} from '../sim/recoil.ts'
+import {makeFlare} from './flash.ts'
 import {action,handling} from '../sim/handling.ts'
 import {barrel} from '../sim/barrel.ts'
 import * as T from 'three'
-import {material,mesh,shape,bulb,tube,batch,metal,silver,bronze,dark,rubber} from './model.ts'
+import {material,shape,bulb,tube,batch,metal,silver,bronze,dark,rubber} from './model.ts'
 import {arm,grasp,solveArm} from './arm.ts'
 import {compact} from './compact.ts'
 import {clamp} from '../physics/world.ts'
@@ -101,7 +103,8 @@ export class ViewRig {
  arms=[-1,1].map(arm)
  fill=new T.HemisphereLight(0xe6edf5,0x926952,1.7)
  flash=new T.PointLight(0xff9753,0,1.7)
- flare=new T.Group()
+ flame=makeFlare()
+ flare=this.flame.flare
  lag=v()
  prevYaw=0;prevPitch=0
  muzzle=v()
@@ -112,10 +115,6 @@ export class ViewRig {
   this.scene.add(main,rim,this.fill,this.flash,this.flare)
   for(const a of this.arms)this.scene.add(a.palm,a.m)
   for(const w of this.items)this.scene.add(w.root)
-  for(let j=0;j<6;j++){
-   const m=new T.MeshBasicMaterial({color:j%2?0xffeb94:0xffb332,transparent:true,opacity:.65,blending:T.AdditiveBlending})
-   const f=mesh(this.flare,new T.OctahedronGeometry(.04),m,0,0,0);f.rotation.z=j*1.05;f.scale.set(.48,2.78,1)
-  }
  }
  update(p:Player,seconds:number,time:number,motion:number,flash:number,world?:T.PerspectiveCamera){
   const i=p.slot,w=this.items[i],h=handling[i],scope=i===1
@@ -124,7 +123,10 @@ export class ViewRig {
   const speed=Math.min(1,Math.hypot(p.vx,p.vz)/5)*(p.ground?1:.15)
   const stride=p.stride
   const clip=action(p),{roll:reload,away,reach:mag,draw:bolt,putAway:swap,lift:chamber}=clip
-  const shot=Math.exp(-p.age*21)*(i===1?1.6:1)
+  const {power:shot,pull,roll,rise}=reaction(p)
+  // On V1 the case narrows near the HUD decrement. Hold the gun
+  // a little farther out during the burst and kick back into the hand.
+  const braced=i===0?.031*a*Math.exp(-Math.max(0,p.age-.068)*24):0
   const low=p.slide>0?Math.sin(Math.PI*p.slide/tune.slide):p.dive?1:0
   const mantle=p.mantle?Math.sin(Math.PI*p.mantle.frac):0
   const {fraction}=barrel(p)
@@ -145,10 +147,10 @@ export class ViewRig {
   const depth=i===0?smooth(clamp((p.ads-.29)/.71,0,1)):a
   w.root.position.set(hipX*lateral+(.017*Math.sin(stride)*speed+this.lag.x)*inert+clip.x,
    -w.h-(i===2?.119:i===0?.018:.082)*height-.033*spill-(i===0?.024:.058)*low*gather+(.013*Math.sin(2*stride)*speed+.0026*Math.sin(time*2.8)+this.lag.y-p.land*.29)*inert+clip.y-.51*swap-.34*mantle-.056*tuck,
-   hipZ+((scope?-.249:i===2?-.303:-.239)-hipZ)*depth+.041*shot+.096*tuck+clip.z)
-  w.root.rotation.set(.069*shot*free+clip.pitch-.36*tuck-.91*swap+.08*chamber,
+   hipZ+((scope?-.249:i===2?-.303:-.239)-hipZ)*depth+pull*(1-.43*a)-braced+.096*tuck+clip.z)
+  w.root.rotation.set(rise*free+clip.pitch-.36*tuck-.91*swap+.08*chamber,
    (i===0?.055:.156)*free+clip.yaw+.18*tuck+.12*swap,
-   (i===0?.017:-.055)*free-.41*low*gather+clip.bank-.16*bolt+.25*swap*clip.swap+.035*speed*inert*Math.cos(stride),'YXZ')
+   (i===0?.017:-.055)*free-.41*low*gather+clip.bank-.16*bolt+.25*swap*clip.swap+.035*speed*inert*Math.cos(stride)+roll*motion*free,'YXZ')
   if(!i){
    // Compensate sight displacement from shoulder roll, not translation.
    const displacement=w.rear.clone().applyQuaternion(w.root.quaternion).sub(w.rear)
@@ -164,7 +166,7 @@ export class ViewRig {
    const reach=clamp(1.778/this.camera.aspect,.67,1.06)
    w.root.position.set((u-.5)*this.camera.aspect*z*scale*reach-ring.x+this.lag.x*inert+clip.x,
     (.5-vv)*z*scale-ring.y+clip.y+.012*Math.sin(2*stride)*speed*inert-.053*low*free-.51*swap-.35*mantle-.064*tuck,
-    -z-ring.z+.052*shot+.066*tuck+clip.z)
+    -z-ring.z+pull*.64+.066*tuck+clip.z)
   }
   w.root.position.y+=.031*chamber
   w.root.position.x-=.044*chamber
@@ -198,13 +200,15 @@ export class ViewRig {
   const travel=v(-.102,-h.port,.096).applyQuaternion(w.root.quaternion.clone().invert())
   w.mag.position.addScaledVector(travel,clip.loose)
   w.mag.rotation.set(angle+.065*clip.loose,-.28*clip.loose,.27*clip.loose)
-  w.slide.position.z=h.rack*Math.max(clip.mech,Math.exp(-p.age*47))
+  w.slide.position.z=h.rack*Math.max(clip.mech,scope?0:Math.exp(-p.age*47))
   w.slide.rotation.z=scope?.97*clip.turn:0
   w.trigger.rotation.x=shot*.29
   w.root.updateMatrixWorld(true)
   this.muzzle.setFromMatrixPosition(w.muzzle.matrixWorld)
   this.flash.position.copy(this.muzzle);this.flare.position.copy(this.muzzle);this.flare.rotation.z=p.serial*3.8
-  this.flash.intensity=flash*1.2;this.flare.visible=flash>.03;this.flare.scale.setScalar(flash)
+  this.flash.intensity=flash*.89;this.flare.visible=flash>.025
+  this.flare.scale.setScalar(retract*(1+.31*Math.sin(p.serial*3.79)))
+  this.flame.glow.opacity=flash
   this.lens.copy(w.rear).applyMatrix4(w.root.matrixWorld).project(this.camera)
   for(const arm of this.arms){
    const {side:s,palm}=arm,left=s<0

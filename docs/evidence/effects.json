@@ -1,0 +1,304 @@
+[
+  {
+    "name": "bolt",
+    "k": 60,
+    "shot": "24/0/1/1",
+    "type": "shot",
+    "normal": 0,
+    "fx": [
+      "tracer",
+      "smoke"
+    ]
+  },
+  {
+    "name": "bolt",
+    "k": 120,
+    "shot": "24/0/1/1",
+    "type": "eject",
+    "normal": 0,
+    "fx": [
+      "brass"
+    ]
+  },
+  {
+    "name": "bolt",
+    "k": 189,
+    "shot": "24/0/1/2",
+    "type": "shot",
+    "normal": 0,
+    "fx": [
+      "tracer",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 38,
+    "shot": "25/0/1/1",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 49,
+    "shot": "25/0/1/2",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 59,
+    "shot": "25/0/1/3",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 69,
+    "shot": "25/0/1/4",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 80,
+    "shot": "25/0/1/5",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 90,
+    "shot": "25/0/1/6",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 100,
+    "shot": "25/0/1/7",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 110,
+    "shot": "25/0/1/8",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 121,
+    "shot": "25/0/1/9",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 131,
+    "shot": "25/0/1/10",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 141,
+    "shot": "25/0/1/11",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 152,
+    "shot": "25/0/1/12",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 162,
+    "shot": "25/0/1/13",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 172,
+    "shot": "25/0/1/14",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  },
+  {
+    "name": "burst",
+    "k": 182,
+    "shot": "25/0/1/15",
+    "type": "shot",
+    "material": "plaster",
+    "normal": 0.9999999999999998,
+    "fx": [
+      "brass",
+      "tracer",
+      "scar",
+      "spark",
+      "spark",
+      "spark",
+      "smoke",
+      "smoke"
+    ]
+  }
+]

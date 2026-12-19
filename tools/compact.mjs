@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 const takes=[
  ['still',6828,[[433,184,56]]],
  ['raise',7028,[[441,202,58],[405,203,47],[356,195,44],[337,180,49],[326,176,56],[318,178,70],[317,178,105],[308,178,101]]],
+ ['fire',7034,[[318,178,105],[308,178,101],[310,183,72],[310,178,93],[305,180,101],[308,179,90],[313,178,97],[315,177,91],[319,174,89],[319,174,90],[325,173,80],[318,173,94],[318,171,105]]],
  ['release',7047,[[327,168,86],[390,217,72],[402,217,69],[407,214,68],[409,208,62],[436,201,65],[449,201,71]]],
  ['slide',7098,[[354,242,43],[343,199,39],[330,192,42],[324,187,39],[319,183,41],[323,183,60],[326,184,70],[321,182,73],[318,183,106],[316,180,110]]]
 ]
@@ -24,14 +25,14 @@ try{
    m.seed=9742;m.restart()
    const p=m.state.players[0],yaw=Math.PI/2
    for(const q of m.state.players){q.bot=false;if(q!==p){q.hp=0;q.dead=10000}}
-   const slide=action==='slide',release=action==='release'
-   Object.assign(p,{x:-11,z:-7.13,yaw,bodyYaw:yaw,ads:+release,vx:slide?8.1:0,rush:+slide,sprint:slide,eye:slide?1.435:1.62})
+   const slide=action==='slide',release=action==='release',fire=action==='fire'
+   Object.assign(p,{x:-11,z:-7.13,yaw,bodyYaw:yaw,ads:+(release||fire),vx:slide?8.1:0,rush:+slide,sprint:slide,eye:slide?1.435:1.62})
    rig.lag.set(0,0,0);rig.prevYaw=yaw;rig.prevPitch=0
    const out=[]
-   for(let k=slide?-8:0;k<marks.length*4-3;k++){
+   for(let k=slide?-8:fire?-4:0;k<marks.length*4-3;k++){
     // V1 7096 is the first frame lowering from high carry. The
     // first unobscured lens is 7098, after six inferred ticks of aim.
-    const held=slide?(k<=-6?0:2):action==='raise'&&k>0?2:release&&k===0?2:0
+    const held=fire?3:slide?(k<=-6?0:2):action==='raise'&&k>0?2:release&&k===0?2:0
     m.step(new Map([[0,{seq:k+12,held,press:k===-8?256:0,x:0,z:slide?1:0,yaw,pitch:0,slot:-1}]]))
     r.positionCamera(p);rig.update(p,1/120,(k+8)/120,1,0,r.camera)
     if(k<0||k%4)continue

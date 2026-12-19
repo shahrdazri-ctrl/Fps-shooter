@@ -1,10 +1,11 @@
+import {contact,shotDirection,shotKey} from './ballistics.ts'
 import {barrel} from './barrel.ts'
 import {player,control,eye,aim,type Player,type Cue} from './controller.ts'
 import {dt,guns,idle,rules,type Input} from './tuning.ts'
 import {ray,clear,support,type XYZ} from '../physics/world.ts'
 import {THROW,salon} from '../map/measurements.ts'
 import {brain,buildNav,decide,dist,line,nearest,type Brain} from './nav.ts'
-export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,to?:XYZ,muzzle?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,side?:number,weight?:number}
+export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,shotId?:string,direction?:XYZ,normal?:XYZ,blocked?:boolean,to?:XYZ,muzzle?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,side?:number,weight?:number}
 type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
 const starts=[
@@ -100,6 +101,7 @@ export class Match {
  emit=(type:Cue,p:Player)=>{
   const o=eye(p)
   const e:Event={...o,type,id:++this.serial,by:p.id,tick:this.state.tick,slot:p.slot,life:p.life}
+  if(type==='eject')e.shotId=shotKey(this.state.round,p,p.boltSerial)
   if(type==='step'||type==='land'){
    e.stance=p.stance
    e.side=Math.floor(p.stride/Math.PI)%2?1:-1
@@ -113,8 +115,8 @@ export class Match {
   }
  }
  shoot(e:Event,p:Player){
-  const o=eye(p),f=Math.sqrt(this.rnd())*p.spread,a=this.rnd()*2*Math.PI
-  const dir=aim(p.yaw+p.sway+Math.cos(a)*f,p.pitch+p.kick+Math.sin(a)*f)
+  e.shotId=shotKey(this.state.round,p)
+  const o=eye(p),dir=e.direction=shotDirection(e.shotId,p)
   const wall=ray(o,dir,44)
   let length=wall?.dist??44,victim:Player|undefined,mul=1
   for(const q of this.state.players)if(q.hp>0&&q.team!==p.team){
@@ -126,16 +128,16 @@ export class Match {
   const {hit:block,tip:muzzle,direction:d,length:n}=barrel(p)
   e.muzzle=muzzle
   if(block&&block.dist<length){
-   e.to=offset(o,d,block.dist+.014);e.material=block.box.mat;return
+   e.to=offset(o,d,block.dist+.014);Object.assign(e,contact(block),{blocked:true});return
   }
   if(length<n)e.muzzle=offset(o,d,Math.max(0,length-.055))
-  e.to=offset(o,dir,length);e.material=wall?.box.mat
+  e.to=offset(o,dir,length);if(wall&&!victim)Object.assign(e,contact(wall))
   // The short segment from eye to barrel is not sufficient at the far lip of a counter.
   if(length>n){
    const range=dist(muzzle,e.to)
    const path={x:(e.to.x-muzzle.x)/range,y:(e.to.y-muzzle.y)/range,z:(e.to.z-muzzle.z)/range}
    const lip=ray(muzzle,path,range-.001)
-   if(lip){e.to=offset(muzzle,path,lip.dist);e.material=lip.box.mat;return}
+   if(lip){e.to=offset(muzzle,path,lip.dist);Object.assign(e,contact(lip),{blocked:true});return}
   }
   if(victim){
    e.hit=victim.id;e.head=mul>1;e.material='cloth'

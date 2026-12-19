@@ -1,3 +1,4 @@
+import {cone,react,relax} from './recoil.ts'
 import {handling,abortTime,cycle,exchange} from './handling.ts'
 import {alignBody} from './footprint.ts'
 import {dt,tune as t,guns,K,rules,type Input} from './tuning.ts'
@@ -12,7 +13,7 @@ export function player(id:number){
  x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],eyeRate:0,ground:true,land:0,
  stance:0,want:0,lowTime:0,jumpBuffer:0,jumpRest:0,rear:0,rollOver:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
  sprint:false,rush:0,stride:0,lean:0,turn:0,slot:0,to:0,swap:0,chamber:guns.map(()=>false),rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
- reload:0,aborted:0,retractTime:0,finishBolt:false,boltPaused:0,wantReload:false,empty:false,ads:0,sightExit:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
+ reload:0,aborted:0,retractTime:0,finishBolt:false,boltPaused:0,boltSerial:0,wantReload:false,empty:false,ads:0,sightExit:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
 }
 export type Player=ReturnType<typeof player>
 export function eye(p:Player):XYZ{return {x:p.x,y:p.y+p.eye,z:p.z}}
@@ -216,9 +217,7 @@ export function control(p:Player,u:Input,emit:Emit=()=>{}){
   if(p.age>=cycle.spent&&p.age<cycle.spent+dt)emit('eject',p)
   if(p.age>=cycle.drop&&p.age<cycle.drop+dt)emit('bolt',p)
  }
- if(p.age>.21)p.shots=0
- p.kickV-=dt*(230*p.kick+22*p.kickV);p.kick+=dt*p.kickV
- p.sway*=Math.exp(-dt*10)
+ relax(p)
  p.cycle=Math.max(-dt,p.cycle-dt)
  if(u.slot>=0&&u.slot<3&&p.slot!==u.slot&&!p.swap){
   // The Morrow cannot bypass its action by holstering between shots.
@@ -278,10 +277,9 @@ export function control(p:Player,u:Input,emit:Emit=()=>{}){
  p.fireQueue=0
  if(!p.rounds[i]){if(u.press&K.fire)emit('dry',p);return}
  p.cycle=(p.age>60/g.rpm+dt?0:p.cycle)+60/g.rpm
- p.spread=g.spread*(1-.997*smooth(p.ads))*(1+.09*Math.hypot(p.vx,p.vz)+p.shots*.037)
+ p.spread=cone(p,smooth(p.ads))
  p.rounds[i]--;p.serial++;p.shots++;p.age=0
+ if(i===1)p.boltSerial=p.serial
  emit('shot',p)
- const kick=g.kick*(p.shots===1?1.26:.91)*(1-.26*p.ads)
- p.kick+=kick*.59;p.kickV+=kick*9
- p.sway+=kick*.29*Math.sin(p.serial*2.21)
+ react(p)
 }

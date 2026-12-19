@@ -17,7 +17,7 @@ try{
   const r=a.render,m=a.local(),rig=r.rig
   const shot=1,aim=2,run=4,jump=8,prone=32,reload=64,slide=256,dive=512
   const frames=['name,tick,seconds,axis_x,axis_z,buttons,edges,slot,x,y,z,vx,vy,vz,stance,eye,camera_y,yaw,pitch,roll,ads,fire_ready,rounds,reload,accepted,sight_u,sight_v,grip_u,grip_v,mag_u,mag_v,muzzle_u,muzzle_v,rotation_x,rotation_y,rotation_z,phase,stride,wrist_u,wrist_v,world_fov,body_yaw,rear,roll_over,jump_rest']
-  const summary={},contactError=[]
+  const summary={},contactError=[],effects=[]
   // Set an explicit starting coordinate and freeze all other players to isolate traces.
   function play(name,ticks,init,cmd){
    m.seed=9742;m.restart()
@@ -42,6 +42,17 @@ try{
     if(p.ads>=1&&settle<0)settle=k
     r.positionCamera(p)
     rig.update(p,1/120,k/120,1,0,r.camera)
+    if(name==='burst'||name==='bolt'){
+     r.fx.local.copy(rig.muzzle).applyMatrix4(r.camera.matrixWorld)
+     r.effects(events,p)
+     r.fx.update(1/120,p,s.players,.5)
+     for(const e of events)if(e.type==='shot'||e.type==='eject'){
+      const f=r.fx.active.filter(f=>f.mesh.visible&&f.shotId===e.shotId&&f.time===0)
+      const scar=f.find(f=>f.type==='scar')
+      const normal=scar?vector.set(0,0,1).applyQuaternion(scar.mesh.quaternion).dot(e.normal):0
+      effects.push({name,k,shot:e.shotId,type:e.type,material:e.material,blocked:e.blocked,normal,fx:f.map(f=>f.type)})
+     }
+    }
     const weapon=rig.items[p.slot]
     const optic=rig.lens
     if(p.ads===1&&p.age>(p.slot===1?1:.3)&&!p.reload&&!p.swap){
@@ -117,7 +128,7 @@ try{
    const xyz=r.camera.position.clone().copy(e.to).project(r.camera)
    zero.push({weapon:i,opticPx:Math.hypot(optic.x*320,optic.y*180),hitPx:Math.hypot(xyz.x*320,xyz.y*180),material:e.material})
   }
-  return {zero,summary,contactError,csv:frames.join('\n')+'\n'}
+  return {zero,summary,contactError,effects,csv:frames.join('\n')+'\n'}
  })
  writeFileSync(dir+'/ticks.csv',result.csv)
  writeFileSync(dir+'/summary.json',JSON.stringify(result.summary,null,2))
@@ -133,6 +144,24 @@ try{
   assert.ok(q.end[1]>-.06&&d*(q.end[0]+12.75)>4.8)
   assert.deepEqual(q.shots,[230])
  }
+ writeFileSync(dir+'/effects.json',JSON.stringify(result.effects,null,2))
+ const impacts=result.effects.filter(e=>e.fx.includes('scar'))
+ assert.ok(impacts.length>=15&&impacts.every(e=>e.normal>.999))
+ const ids=new Set()
+ for(const e of result.effects){
+  assert.ok(e.shot&&e.fx.length>0)
+  if(e.type==='shot'){
+   assert.ok(!ids.has(e.shot))
+   ids.add(e.shot)
+   assert.equal(e.fx.includes('brass'),e.name==='burst')
+   assert.equal(e.fx.includes('tracer'),!e.blocked)
+  }else{
+   assert.ok(ids.has(e.shot))
+   assert.deepEqual(e.fx,['brass'])
+  }
+ }
+ assert.equal(ids.size,17)
+ assert.equal(result.effects.length,18)
  assert.equal(s.burst.shots.length,15)
  assert.equal(s.bolt.shots.length,2)
  assert.ok(s.slide.end[0]>6.3&&s.slide.end[3]===2&&s.dive.end[3]===2)

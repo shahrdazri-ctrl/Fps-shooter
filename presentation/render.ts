@@ -1,3 +1,4 @@
+import {reaction} from '../sim/recoil.ts'
 import * as T from 'three'
 import {Actor} from './actors.ts'
 import {Scenery} from './world.ts'
@@ -95,7 +96,7 @@ export class Render{
  }
  effects(events:Event[],p:Player){
   this.fx.queue.push(...events)
-  for(const e of events)if(e.type==='shot'&&e.by===p.id&&e.life===p.life)this.flash=prefs.flash
+  for(const e of events)if(e.type==='shot'&&e.by===p.id&&e.life===p.life&&e.slot===p.slot)this.flash=prefs.flash
  }
  positionCamera(p:Player,freeCam=false){
   const c=this.camera
@@ -107,7 +108,10 @@ export class Render{
    const lateral=.013*Math.cos(p.stride)*bob
    const lift=-(.015*Math.cos(p.stride*2)+.002*Math.sin(p.stride*4))*bob
    c.position.set(o.x+lateral*Math.cos(p.yaw),p.hp?o.y+lift-p.land*prefs.motion*(1-a):p.y+.48,o.z+lateral*Math.sin(p.yaw))
-   const roll=p.hp?p.lean*prefs.motion*(1-.84*a):-.6
+   // A small rotation about the actual shot ray. Countersteering
+   // and zero-spread alignment are unaffected even through the scope.
+   const flinch=.041*Math.sin(p.damageYaw-p.yaw)*Math.exp(-p.hurt*13)
+   const roll=p.hp?(p.lean*(1-.84*a)+flinch+reaction(p).roll*.59)*prefs.motion:-.6
    c.rotation.set(p.pitch+p.kick,-p.yaw-p.sway,roll,'YXZ')
    // Interpolate projection scale. A sight multiplies focal length at
    // every preferred FOV. Its physical rear housing lives on the rig.
@@ -139,6 +143,15 @@ export class Render{
    if(b)this.grenades[i].position.copy(b)
   }
   this.fx.root.visible=!freeCam
+  if(!freeCam&&p.hp>0){
+   rig.update(p,seconds,time,prefs.motion,this.flash,c)
+   // Transfer the muzzle's projection from the narrow viewmodel camera
+   // to the corresponding point on the main camera's screen ray.
+   this.fx.local.copy(rig.muzzle)
+   const k=rig.camera.projectionMatrix.elements[5]/c.projectionMatrix.elements[5]
+   this.fx.local.x*=k;this.fx.local.y*=k
+   this.fx.local.applyMatrix4(c.matrixWorld)
+  }
   this.fx.update(seconds,p,state.players,prefs.flash)
   irradiance(c.position.x,c.position.y,c.position.z,this.tint)
   const daylight=Math.min(1,this.tint.b*1.9)
@@ -147,7 +160,6 @@ export class Render{
   this.fill.intensity=1.65+daylight*.59
   r.info.reset();r.clear();r.render(scene,c)
   if(!freeCam&&p.hp>0){
-   rig.update(p,seconds,time,prefs.motion,this.flash,c)
    r.clearDepth();r.render(rig.scene,rig.camera)
    if(p.slot===1&&p.ads>.24){
     this.zoom.position.copy(c.position);this.zoom.quaternion.copy(c.quaternion)
@@ -160,6 +172,6 @@ export class Render{
     r.render(this.lens,this.plane)
    }
   }
-  this.flash=0
+  this.flash=freeCam?0:this.flash*Math.exp(-Math.max(.001,seconds)*78)
  }
 }
