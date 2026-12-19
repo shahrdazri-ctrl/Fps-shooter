@@ -88,6 +88,48 @@ export function surface(name:string){
    rect(0,0,len,.54,'#262a333d');rect(0,.66,len,.6,'#fff8ebab')
    c.restore()
   }
+ }else if(name==='travertine'||name==='enamel'||name==='porcelain'){
+  const stone=name==='travertine'
+  rect(0,0,n,n,stone?'#efe6da':'#fffcf6')
+  if(stone){
+   for(let i=0;i<46;i++){
+    const phase=r()*7
+    for(let j=0;j<512;j++){
+     const y=(13*i+4*Math.cos(phase+j*Math.PI/128)+11*Math.sin(j*Math.PI/256)+512+r()*2)%512
+     rect(j,y,1,.3+Math.sin(phase)*.3,'#68351923')
+    }
+   }
+   for(let i=0;i<19500;i++)rect(r()*512,r()*512,.8+r(),.8+r(),i%3?'#51281414':'#fee9c85f')
+  }
+ }else if(name==='travel'){
+  // Block printed hills in ochre, parchment and midnight blue.
+  rect(0,0,n,n,'#ce993f')
+  for(let j=0;j<512;j++){
+   const edge=94+.159*j+53*Math.sin(.008*j)
+   rect(j,edge,1,n,'#f3db9b');rect(j,461-.41*j+26*Math.sin(.015*j),1,n,'#935629')
+   rect(j,311+Math.abs(j-273)*.546-34*Math.cos(.013*j),1,n,'#20202f')
+  }
+  c.beginPath();c.arc(345,122,61,0,Math.PI*2);c.fillStyle='#fff2bd';c.fill()
+  for(let j=0;j<1200;j++)rect(512*r(),512*r(),r()*13,1,'#48321519')
+ }else if(name==='flowers'){
+  rect(0,0,n,n,'#ead1a5');rect(7,6,498,390,'#644738')
+  for(let j=0;j<170;j++){
+   c.save();c.translate(239+390*(r()-.5),211+(r()-.5)*316);c.rotate(6*r())
+   c.beginPath();c.ellipse(0,0,8+r()*22,43,0,0,Math.PI*2)
+   c.fillStyle=['#79312b','#963b23','#b25b40','#777632','#d48b43','#4f4a1e'][j%6];c.fill();c.restore()
+  }
+  for(const y of [431,441,458,470])rect(82+r()*68,y,200+r()*105,6,'#945b2b')
+ }else if(name==='subway'){
+  for(let i=0;i<12;i++)for(let j=-1;j<=6;j++){
+   const x=(j+.5*(i%2))*512/6,y=i*512/12
+   rect(x,y,86,43,'#b29777')
+   rect(x+.74,y+.62,84.24,41.32,gray(238+15*r()))
+   rect(x+.94,y+.97,83.2,1,'#ffffeebe')
+  }
+ }else if(name==='bathmat'){
+  rect(0,0,n,n,'#ad8036')
+  for(let j=0;j<5;j++)rect(j*14,j*7,512-j*28,512-j*14,['#846340','#c59145','#f3dbac','#a06c36','#e9ce98'][j])
+  for(let j=0;j<10000;j++)rect(512*r(),r()*512,.94,5.56,'#573d2b22')
  }else if(name==='art'){
   const g=c.createLinearGradient(0,0,0,512)
   g.addColorStop(0,'#465668');g.addColorStop(.47,'#f5c181');g.addColorStop(1,'#233532')
@@ -99,7 +141,7 @@ export function surface(name:string){
  }
  const data=c.getImageData(0,0,n,n)
  for(let i=0;i<data.data.length;i+=4){
-  const a=(r()-.47)*(name==='cloth'?49:24)
+  const a=(r()-.47)*(name==='cloth'?49:['enamel','porcelain'].includes(name)?9:24)
   for(let k=0;k<3;k++)data.data[i+k]+=a
  }
  c.putImageData(data,0,0)

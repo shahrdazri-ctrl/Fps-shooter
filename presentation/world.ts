@@ -25,7 +25,7 @@ export class Scenery{
    edge.position.set(x,y,z);this.debug.add(edge)
    if(kind==='wall'){
     const side=w<d,span=side?d:w
-    const plain=b.id.startsWith('duct')||b.id.startsWith('darkroom')||b.id.startsWith('Ebed')||b.id.startsWith('bed ')
+    const plain=b.id.startsWith('Wbath')||b.id.startsWith('duct')||b.id.startsWith('darkroom')||b.id.startsWith('Ebed')||b.id.startsWith('bed ')
     if(y-h/2<.05&&h>.5&&!plain){
      for(const [e,t,col] of [[.093,.185,ivory],[.18,.042,0xb48c56],[.23,.034,ivory],[1.19,.059,ivory],[1.226,.019,0xa28659]]){
       if(h<e+.02)continue
@@ -122,7 +122,7 @@ export class Scenery{
    n.fromBufferAttribute(g.attributes.normal,i).applyQuaternion(rot)
    n.z-=n.y*slope;n.normalize()
    b.pos.push(p.x,p.y,p.z);b.norm.push(n.x,n.y,n.z)
-   const unique=mat==='art'||mat==='runner'||mat==='rug'
+   const unique=['art','runner','rug','bathmat','travel','flowers'].includes(mat)
    const repeat=mat==='parquet'?2.56:mat==='wood'?2.5:mat==='cloth'?.76:2.2
    if(unique)b.uv.push(uv.getX(i),uv.getY(i))
    else if(mat==='checks'){

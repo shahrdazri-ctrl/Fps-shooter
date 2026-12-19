@@ -7,7 +7,7 @@ import {drawHUD} from './presentation/hud.ts'
 import {audio,sound,soundStats,resetSound} from './presentation/sound.ts'
 import {bind,el,input,game,locked,prefs,look,clearInput,held,commands} from './presentation/input.ts'
 import {Remote} from './net/remote.ts'
-import {cameras,room} from './map/measurements.ts'
+import {cameras,comparisonFov,room} from './map/measurements.ts'
 import {bounceWeight,directWeight,lightmap} from './presentation/lighting.ts'
 import {aim} from './sim/controller.ts'
 import {ray} from './physics/world.ts'
@@ -69,7 +69,7 @@ function current():State{return remote?.s??local.state}
 function select(i:number){
  const [,x,y,z,yaw,pitch]=cameras[i]
  free=true;selected=i;commands.reset(yaw,pitch,0,0)
- render.camera.position.set(x,y,z);render.camera.fov=prefs.fov
+ render.camera.position.set(x,y,z);render.camera.fov=comparisonFov(i)??prefs.fov
  render.camera.rotation.set(pitch,-yaw,0,'YXZ')
 }
 function debugKeys(e:KeyboardEvent){

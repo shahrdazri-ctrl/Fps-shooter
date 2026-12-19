@@ -1,4 +1,4 @@
-import {portals} from './measurements.ts'
+import {portals,galleyShift} from './measurements.ts'
 // Conservative 2-D portal traversal. Keep structural geometry in the parent
 // scene. Only detail batches fully inside one cell are allowed to disappear.
 type Cell={id:string,x0:number,x1:number,z0:number,z1:number}
@@ -6,7 +6,7 @@ export const cells:Cell[]=[]
 type Gate={a:string,b:string,x0:number,x1:number,z0:number,z1:number}
 const gates:Gate[]=[]
 for(const [id,x0,x1,z0,z1] of [
- ['bath',-14,-10.7,-12.76,-10],['wn',-23,-5,-10,-4.6],['dining',-23,-16.4,-4.6,2.41],['salon',-23,-16.4,2.41,10],
+ ['bath',-14,-10.7,-12.76,-10],['wn',-23,-5,-10+galleyShift,-4.6],['dining',-23,-16.4,-4.6,2.41],['salon',-23,-16.4,2.41,10],
  ['foyer',-16.4,-10.65,-4.6,4.6],['office',-10.65,-5,-4.6,4.6],
  ['gallery',-16.4,-9.1,4.6,10],['ws',-9.1,-3.3,4.6,10],['striped',-3.3,4.65,4.6,10],
  ['mn',-5,5,-10,-4.6],['mc',-5,5,-4.6,4.6],['duct',4.65,5,4.6,10],

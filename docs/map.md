@@ -58,3 +58,20 @@ At 1.095 m above the terrace the seven approach samples give a median 1.672 m sp
 ### Green entry, second view of the landing
 
 V3 4493–4532 and 4593–4612 look down the landing from the west. A green wall has a paired coat hook and an ochre switch plate on the right of a high transomed door. Its left panel opens onto a dark chevron runner. An enemy starts crossing from the right around 4507 and gets to the left half by 4513. The player shoots through the opening at 4526. The second pass is especially useful for occlusion. Near the horizontal midline, the clear opening narrows from about 310 to 184 to 86 px at 4597, 4607 and 4612. At 4607 the inside edge of the jamb is near x=339 and the switch plate x=449. The far threshold disappears first. The changing yaw and camera origin limit absolute inference. This is an additional shape and occlusion check for the landing.
+
+### A wider kitchen return
+
+The [new view](evidence/galley.jpg) keeps the end and the measured floor unchanged. I extended the face to 2.306 m and moved the bank, rear wall and ceiling 0.811 m north, leaving the walking lane open. The closer end of the top is still at Z −7.56. The pendant is now at about (301, 119). Run `npx tsx tools/galley.ts` to reproduce the [inner edge projection](reference/galley.csv). Holding the visible tip and camera solution fixed gives the following absolute errors in pixels at 640 × 360.
+
+| Set | N | Earlier median | Revised median | Earlier worst | Revised worst |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V0 66–75, used to fit | 9 | 35.90 | 1.39 | 38.47 | 6.81 |
+| V2 4125–29, separate check | 3 | 23.89 | 5.95 | 47.76 | 24.61 |
+
+The third V2 sample still disagrees. Apparent camera roll, blur, a partially hidden base and a different face thickness can all contribute. These are conditional horizontal errors on one edge. The extent of the bank along the north wall remains less certain. The worktop and shelf changes include physical collision, material and light data. Individual brass pulls and crockery are decorative.
+
+### From the entry to the washroom
+
+V4 1815–1868 provides a second view of the kitchen and resolves the fixtures. Approaching the [green wall](evidence/green.jpg) from the hall, the checkered floor is left, the brown reverse of the counter faces right, then the framed print and white arched shelf are right of the bath opening. The [vanity](evidence/basin.jpg) is against the east wall with a toilet beyond. The shower and the open leaf are on the west side. Low shelves sit below the window. [Looking back](evidence/bath-return.jpg), the vanity is left and the leaf is on the right. The visibility ray past the long hall ends at a shutter. Compare the [landing side](evidence/coat-door.jpg) to V3 4512.
+
+`python tools/perspective.py ../sources 4 1655-1894` gives [11 usable oblique views](reference/fov4.csv). Median focal length 328.22 px, interquartile range 309.57–344.72. None in the straight 1815–1840 run qualified. The extrapolation to cameras 46–48 gives about 57.5° vertical for these three comparison views alone. At 1815 the outer door goes from roughly x 288 to 367 and the poster and niche center on 401 and 468. Camera 46 yields about 281–367, 400 and 479. For 1860 the inner jamb and leaf are around 220 and 446. In the first reverse estimate they were around 127 and 449. Moving the eye 68 cm back and correcting heading placed them near 226 and 446. The camera poses are fitted, not independent validation. The ceiling, shower partition, curtain shape and brightness down the hall still differ.

@@ -1,6 +1,6 @@
 import {frames} from '../map/frames.ts'
 import {mkdirSync,writeFileSync} from 'node:fs'
-import {blocks,portals,cameras} from '../map/measurements.ts'
+import {blocks,portals,cameras,comparisonFov} from '../map/measurements.ts'
 const path=process.argv[2]||'docs/reference'
 mkdirSync(path,{recursive:true})
 function csv(name:string,columns:string,rows:(string|number)[][]){
@@ -11,8 +11,8 @@ csv('solids','id,kind,x_m,y_m,z_m,width_m,height_m,depth_m,dy_dz,material,color,
  [...blocks,...frames].map(b=>[b.id,b.kind,b.x,b.y,b.z,b.w,b.h,b.d,b.slope,b.mat,b.color.toString(16).padStart(6,'0'),b.mask,b.axis?.x??1,b.axis?.z??0]))
 csv('openings','id,style,plane,plane_m,center_m,width_m,sill_m,top_m',
  portals.map(p=>[p.id,p.style,p.axis,p.at,p.c,p.width,p.sill,p.top]))
-csv('cameras','index,name,x_m,eye_y_m,z_m,yaw_rad,pitch_rad',
- cameras.map((c,i)=>[i,...c]))
+csv('cameras','index,name,x_m,eye_y_m,z_m,yaw_rad,pitch_rad,vfov_override_deg',
+ cameras.map((c,i)=>[i,...c,comparisonFov(i)??'default']))
 
 // Plan in world coordinates. The geometry is shared with physics, including real holes.
 const layer:string[]=[]

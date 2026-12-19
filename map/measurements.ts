@@ -48,15 +48,20 @@ export const salon=[-21.26,1.62,4.36,2.0785,-.00175] as const
 deck('Wsalon',-14,0,18,9.2,'parquet',0xd59650)
 deck('Wgallery',-15.25,7.3,15.5,5.4,'parquet',0xd59650)
 deck('Wbed',-5.4,7.3,4.2,5.4,'parquet',oak)
-deck('Wkitchen',-18.5,-7.3,9,5.4,'checks',cream)
+// V0 66–75. Keep the circulation edge fixed and grow toward the wall.
+// Wbath left continues beyond the service partition on the same X plane.
+export const worktop={tip:-7.56,length:2.306,depth:.76,center:-14.2,height:.99}
+export const galleyShift=worktop.tip-worktop.length+9.055
+deck('Wkitchen',-18.5,-7.3+galleyShift/2,9,5.4-galleyShift,'checks',cream)
 deck('Wfoyer',-9.5,-7.3,9,5.4,'parquet',0xad7044)
 box('Wceiling',-14,H+.11,0,18,.22,20,'plaster',0xf8ebd5,'ceiling')
 box('Wbed ceiling',-4.15,H+.11,7.3,1.7,.22,5.4,'plaster',0xe3ccaa,'ceiling')
-partition('Wside','x',-23,-10,10,honey,[['Wpicture window',-.6,2.64,2.81,.76,'glass'],['Wshade',4.65,1.34,2.86,.76,'glass'],['Wshade2',7.35,1.34,2.86,.76,'glass']])
+box('Galley lid',-18.5,H+.11,-10+galleyShift/2,9,.22,-galleyShift,'plaster',0xf8ebd5,'ceiling')
+partition('Wside','x',-23,-10+galleyShift,10,honey,[['Wpicture window',-.6,2.64,2.81,.76,'glass'],['Wshade',4.65,1.34,2.86,.76,'glass'],['Wshade2',7.35,1.34,2.86,.76,'glass']])
 partition('Wkitchen arch','z',-4.6,-23,-14,honey,[['Wcook',-19.54,3.56,3.13,0,'arch']])
 partition('Wservice','x',-14,-10,-4.6,0xe3ddcf,[['service',-7.16,3.7,3.125,0,'arch']])
 partition('Wentry','z',-4.6,-14,-5,green,[['foyer',-12.35,2.35,2.82,0,'arch'],['Wthrow',-7.85,.59,1.49,1.03,'vent']])
-partition('Wpass','x',-5,-10,-4.6,green,[['Wlane',-7.13,1.58,2.54]])
+partition('Wpass','x',-5,-10,-4.6,0x80a453,[['Wlane',-7.13,1.58,2.54]])
 partition('dining return','z',2.41,-23,-16.4,honey,[['dining arch',-19.59,2.81,2.99,0,'arch']])
 partition('dining','x',-16.4,-4.6,2.41,honey,[['foyer arch',-.68,2.68,2.99,0,'arch']])
 partition('TV wall','x',-16.4,2.41,10,honey,[['salon arch',7.5,2.64,3.06,0,'arch']])
@@ -93,7 +98,7 @@ cover('Wnightstand',-3.94,7.81,.7,.72,.58)
 cover('Wchest',-8.47,9.49,.83,1.12,.74)
 cover('Woffice desk',-8.82,-1.74,2.5,.76,1.12)
 cover('Woffice files',-5.81,-2.45,.83,1.38,2.08,0x67685e,'iron')
-cover('Wentry shelf',-9.016,-9.68,1.31,2.45,.41,cream)
+cover('Wentry shelf',-9.395,-9.702,1.167,1.961,.375,cream,'enamel')
 cover('Wentry bench',-6.76,-5.06,2.05,.53,.62)
 cover('Wentry leaf',-5.17,-8.67,.086,2.49,1.44,cream)
 // V1 188–200 s. The striped room shares the bedroom terrace.
@@ -156,11 +161,12 @@ for(const s of [-1,1]){
  rail(p+'court railing',3.23*s,0,5,true)
  for(const edge of [-1,1])rail(p+'court side '+edge,4.12*s,2.5*edge,1.78)
  // Tops and uppers use the same shape for bullets, throws, movement and lighting.
- cover(p+'units',dx+9.24*s,-9.5,6.93,1,.89,west?cream:0x939786)
- cover(p+'upper',dx+(west?9.663:9.24)*s,-9.637,west?5.984:6.83,1.236,.516,west?0xf2e7d7:0xa69779,'wood',1.61)
- cover(p+'fridge',dx+13.15*s,-9.35,1.12,2.22,1.02,0xeee5c9,'iron')
+ const bank=west?galleyShift:0
+ cover(p+'units',dx+9.24*s+(west?.11:0),-9.5+bank,west?7.15:6.93,1,.89,west?cream:0x939786)
+ cover(p+'upper',dx+(west?9.663:9.24)*s,-9.637+bank,west?5.984:6.83,1.236,.516,west?0xf2e7d7:0xa69779,'wood',1.61)
+ cover(p+'fridge',dx+13.15*s,-9.35+bank,1.12,2.22,1.02,0xeee5c9,'iron')
  // V0 sample 74 faces east. V1 frame 2399 sees the short side from the entry.
- if(west)cover('Wcounter',-14.2,-8.35,.76,.99,1.58,0xe4d3aa)
+ if(west)cover('Wcounter',worktop.center,worktop.tip-worktop.length/2,worktop.depth,worktop.height,worktop.length,0xe4d3aa)
  else cover('Ecounter',16,-5.52,3.12,.99,.83,0x91816b)
  cover(p+'base',dx+13.48*s,-6.34,.79,.9,3,cream)
  if(west)continue
@@ -169,16 +175,21 @@ for(const s of [-1,1]){
  cover(p+'basin',4.44*s,-9.34,.81,.86,1.03,0xeeebe2,'tile')
  cover(p+'WC',1.7*s,-9.55,.61,.46,.62,cream,'tile')
 }
-partition('north','z',-10,-23,-14,cream)
-partition('entry north','z',-10,-14,-5,0x5a7959,[['Wwash',-12.35,1.473,2.49]])
+partition('north','z',-10+galleyShift,-23,-14,cream)
+partition('entry north','z',-10,-14,-5,0x689449,[['Wwash',-12.35,1.473,2.49]])
 partition('north landing','z',-10,-5,23,cream)
 deck('Wbath',-12.35,-11.38,3.3,2.76,'tile',0xacb1a6)
 box('Wbath lid',-12.35,H+.11,-11.38,3.3,.22,2.76,'plaster',cream,'ceiling')
 partition('Wbath left','x',-14,-12.76,-10,cream,[],'tile')
 partition('Wbath right','x',-10.7,-12.76,-10,cream,[],'tile')
 partition('Wbath end','z',-12.76,-14,-10.7,cream,[['Wbasin light',-12.35,1.24,2.7,1.21,'glass']],'tile')
-cover('Wbasin',-12.35,-12.277,1.193,.88,.74,0xb99169)
-cover('WWC',-13.463,-11.24,.724,.48,.665,cream,'tile')
+// V4 1833–59. Facing north, sink and WC are on the right. The left
+// hand leaf is already open and the low shower tray recedes beyond it.
+cover('Wbasin',-11.193,-10.857,.76,.884,1.364,0x44261e)
+cover('WWC',-11.384,-12.183,.619,.416,.778,0xe9dad2,'porcelain')
+cover('WWC cistern',-11.384,-12.482,.604,.855,.224,cream,'porcelain')
+cover('Wwash shelf',-12.352,-12.475,.817,.893,.35,0x997352)
+cover('Wwash leaf',-13.128,-10.784,.072,2.434,1.393,cream,'enamel')
 cover('landing bench',-3.236,-9.38,2.969,1.07,.954,0x806046,'cloth')
 partition('landing atrium','z',-4.6,-5,5,0x62988b)
 deck('landing',0,-7.3,10,5.4,'tile',0xe1c89d)
@@ -216,7 +227,7 @@ export function room(x:number,z:number){
  const w=x<0,a=Math.abs(x)
  if(z>10)return x< -16?'Terrace':x>13?'Watch balcony':x>7||x< -9.45?'Scaffold':'South balcony'
  if(z>4.6)return x< -16.4?'Living room':x< -9.1?'Gallery':x< -3.3?'West bedroom':x<4.65?'East bedroom':x<7.37&&z<6.99?'Duct':x<16.4?'East hall':'Surveillance'
- if(z< -10)return 'Bath'
+ if(z< -10)return x< -14?'West kitchen':'Bath'
  if(z< -4.6)return a<5?(z< -8.45&&x>1?'Bath':'Landing'):w?(x< -14?'West kitchen':'Entry'):x>14?'East kitchen':'East entry'
  return a<5?'Atrium':w?(x< -16.4?(z<2.41?'Dining':'Living room'):x< -10.65?'West hall':'Office'):(x<10.65&&z> -1.43?'Dark room':x<16.4?'East hall':'Surveillance')
 }
@@ -241,4 +252,12 @@ export const cameras:[string,number,number,number,number,number][]=[
  ['Planter approach',-7.93,1.599,10.742,-1.617,-.033],
  ['West stage',-9.1,2.53,11.12,-1.661,-.224],
  ['Landing on planks',-12.825,2.425,10.78,-1.684,-.346],
- ['West exterior reverse',-17.55,1.57,11.14,1.616,-.124]]
+ ['West exterior reverse',-17.55,1.57,11.14,1.616,-.124],
+ ['Green entry',-12.477,1.47,-2.975,.006,-.148],
+ ['Washroom sill',-12.45,1.45,-7.916,.012,-.161],
+ ['Washroom reverse',-12.425,1.477,-12.054,3.065,-.069],
+ ['Landing through coats',-6.536,1.55,-6.516,1.636,-.097]]
+// V4 setting inferred from oblique approaches. Photo mode only.
+export function comparisonFov(i:number){
+ return i>=46&&i<=48?2*Math.atan(180/328.221)*180/Math.PI:undefined
+}

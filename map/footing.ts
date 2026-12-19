@@ -1,4 +1,4 @@
-import {blocks,room} from './measurements.ts'
+import {blocks,room,galleyShift} from './measurements.ts'
 // First-person sound, boot contacts and the visible textiles use the same bounds.
 export const runners:[number,number,number,number,number,number,number,string][]=[
  [-19.79,.009,7.63,3.18,.013,3.7,0xffe2bc,'rug'],
@@ -6,7 +6,10 @@ export const runners:[number,number,number,number,number,number,number,string][]
  [0,.009,-7.02,8,.013,1.52,0xffffff,'runner'],
  [-6.817,.011,7.473,2.802,.018,3.081,0xb89977,'rug'],
  [.713,.012,7.567,2.549,.018,3.808,0xb3ac92,'rug'],
- [8.283,.012,.17,3.21,.017,.982,0x34343d,'rug']
+ [8.283,.012,.17,3.21,.017,.982,0x34343d,'rug'],
+ [-19.372,.012,-8.545+galleyShift,1.836,.02,.757,0x343135,'cloth'],
+ [-6.151,.017,-7.121,1.895,.023,2.168,0x302c27,'cloth'],
+ [-12.351,.009,-11.053,.777,.014,1.676,0xffefdb,'bathmat']
 ]
 const floors=blocks.filter(b=>b.kind==='floor')
 export function footing(x:number,z:number){

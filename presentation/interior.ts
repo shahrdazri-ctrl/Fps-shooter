@@ -1,8 +1,9 @@
+import {entrance,galley} from './entrance.ts'
 import {runners} from '../map/footing.ts'
 import type {Scenery} from './world.ts'
 import {generator} from './fabric.ts'
 import {lamps} from '../map/lights.ts'
-import {CROSS,H,portals,WEST_STAGE,WEST_DECK,westLips} from '../map/measurements.ts'
+import {CROSS,H,galleyShift,worktop,portals,WEST_STAGE,WEST_DECK,westLips} from '../map/measurements.ts'
 const light=0xffda8d,gold=0xd6a153,ivory=0xf3dfbc,walnut=0x603522,black=0x292725
 export function decorate(world:Scenery){
  const {box,ball,rod}=world,rnd=generator(10411)
@@ -43,7 +44,7 @@ export function decorate(world:Scenery){
   for(const [k,sz,c,m] of [[0,1,walnut,'wood'],[.021,.94,gold,'plain'],[.032,.88,0xffffff,'art']] as const)
    box(x+(a?k*face:0),y,z+(!a?k*face:0),a?.04:w*sz,h*sz,a?w*sz:.04,c,m)
  }
- for(const p of portals)if(p.style==='glass'||p.style==='shutter'&&!p.id.includes('light')){
+ for(const p of portals)if((p.style==='glass'||p.style==='shutter')&&!p.id.includes('light')){
   const a=p.axis==='x',exterior=Math.abs(p.at)>9,e=p.at>0?-1:1
   const shift=exterior?e:-e,plane=p.at+shift*.24
   const col=p.id.startsWith('W')||p.style==='shutter'?0xa06522:0xa8994d
@@ -159,85 +160,81 @@ export function decorate(world:Scenery){
  }
  // Entrance mat, shoe bench, framed door and dish shelf
  for(let k=0;k<6;k++)ball(-7.413+.23*k,.091,-5.646,.176,.175,.387,k%2?0x453426:0x3e4141,'cloth',k*.132)
- for(const y of [.63,1.85])box(-5.226,y,-8.64,.05,1.049,1.236,0xf2e6c5,'wood')
- ball(-5.348,1.072,-9.192,.133,.129,.133,gold)
- box(-9.016,1.638,-9.449,1.101,1.432,.058,0x484335)
+ entrance(world)
  shade(-9.661,.817,9.16,.988)
- picture(-10.695,1.747,-9.813,.759,.868,'z')
- box(-5.187,1.747,-5.736,.169,1.334,.606,0x342925,'cloth')
- box(-6.151,.017,-7.121,1.895,.023,2.168,0x201e1e,'cloth')
- for(let j=0;j<2;j++){
-  const y=1.039+j*.579
-  box(-9.016,y,-9.383,1.112,.047,.243,ivory)
-  for(let k=0;k<4;k++)rod(-9.411+.272*k,y+.147,-9.361,.108,.214,ivory,0,0,.721)
- }
  // Galley cabinets and working surfaces
  for(const s of [-1,1]){
-  const west=s<0,dx=9*s,paint=west?0xf6e9cc:0x918c72
+  const west=s<0,dx=9*s,bank=west?galleyShift:0,paint=west?0xf6e9cc:0x918c72
   for(let j=0;j<8;j++){
    const x=dx+(6.266+j*.846)*s
-   if(west&&j===5)continue
-   box(x,.48,-9.107,.796,.831,.051,paint,'wood')
-   box(x,.48,-9.063,.665,.673,.033,west?0xffefce:0xb5a084,'wood')
-   ball(x+.28,.724,-9.013,.086,.082,.072,gold)
-   if(west?!j:[3,4].includes(j))continue
-   box(x,2.224,-9.342,.737,1.086,.043,west&&j%3?0x535c54:paint,'wood')
-   if(west&&j%3){
-    box(x,2.213,-9.318,.032,1.069,.027,ivory)
-    for(const y of [2.031,2.424])box(x,y,-9.32,.722,.041,.026,ivory)
-   }
-   ball(x-.281,1.834,-9.298,.067,.067,.068,gold)
-   box(x,1.583,-9.421,.661,.022,.031,0xffdf9f,'lit')
+   if(west)continue
+   box(x,.48,-9.107+bank,.796,.831,.051,paint,'wood')
+   box(x,.48,-9.063+bank,.665,.673,.033,0xb5a084,'wood')
+   ball(x+.28,.724,-9.013+bank,.086,.082,.072,gold)
+   if([3,4].includes(j))continue
+   box(x,2.224,-9.342+bank,.737,1.086,.043,paint,'wood')
+   ball(x-.281,1.834,-9.298+bank,.067,.067,.068,gold)
+   box(x,1.583,-9.421+bank,.661,.022,.031,0xffdf9f,'lit')
   }
-  box(dx+9.24*s,.962,-9.492,6.978,.083,.876,0xe5d7ae,'tile')
+  box(dx+9.24*s+(west?.108:0),.962,-9.492+bank,west?7.194:6.978,.083,.876,0xfff1d8,west?'travertine':'tile')
   if(!west)box(16,1.004,-5.517,3.246,.058,.931,0xe1c9ab,'tile')
   if(!west)for(let k=0;k<4;k++){
    box(dx+(5.839+.777*k)*s,.54,-5.949,.721,.813,.049,paint,'wood')
    box(dx+(5.839+.777*k)*s,.642,-5.979,.562,.442,.021,0xf0d3a4,'wood')
    ball(dx+(5.839+.777*k)*s,.883,-6.017,.072,.074,.061,gold)
   }
-  box(dx+13.142*s,1.533,-8.807,1.059,.025,.021,black)
-  box(dx+12.789*s,1.179,-8.727,.05,.432,.11,0xcabba1)
-  for(let j=0;j<5;j++)box(dx+s*(13.262+rnd()*.284),1.703+rnd()*.36,-8.811-j*.003,.151,.172,.016,j%2?ivory:0xc18238,'plain',0,0,.12*j)
+  box(dx+13.142*s,1.533,-8.807+bank,1.059,.025,.021,black)
+  box(dx+12.789*s,1.179,-8.727+bank,.05,.432,.11,0xcabba1)
+  for(let j=0;j<5;j++)box(dx+s*(13.262+rnd()*.284),1.703+rnd()*.36,-8.811+bank-j*.003,.151,.172,.016,j%2?ivory:0xc18238,'plain',0,0,.12*j)
   if(west){
-   box(-20.41,1.251,-9.474,.483,.516,.427,0x474c44,'iron')
-   box(-20.41,1.304,-9.228,.407,.288,.101,black);rod(-20.41,1.087,-9.146,.074,.157,ivory)
+   box(-20.41,1.251,-9.474+bank,.483,.516,.427,0x474c44,'iron')
+   box(-20.41,1.304,-9.228+bank,.407,.288,.101,black);rod(-20.41,1.087,-9.146+bank,.074,.157,ivory)
    // Cream return faces the cooker. Its panelled wood back is visible from the bathroom.
-   box(-14.2,.965,-8.355,.801,.054,1.618,0xf4dfc3,'tile')
+   const top=worktop,mid=top.tip-top.length/2,cx=top.center
+   box(cx,top.height-.024,mid,top.depth+.044,.057,top.length+.038,0xf6dfb7,'travertine')
+   box(cx,.924,mid,top.depth+.04,.029,top.length+.041,0x947355)
+   box(cx,.498,top.tip+.009,.733,.863,.027,0x714927,'wood')
+   box(cx,.479,top.tip+.025,.598,.694,.021,0x825639,'wood')
    for(const face of [-1,1]){
     const c=face===-1?0xf8e5c7:0x8d582e
-    for(let j=0;j<2;j++){
-     const z=-7.966-j*.764
-     box(-14.2+face*.382,.487,z,.021,.86,.747,c,'wood')
-     box(-14.2+face*.396,.479,z,.027,.719,.624,face===-1?0xfff3d9:0x996c46,'wood')
-     ball(-14.2+face*.437,.813,z+(.5-j)*.547,.055,.05,.057,gold)
+    const w=top.length/3
+    for(let j=0;j<3;j++){
+     const z=top.tip-(j+.5)*w
+     box(cx+face*.382,.487,z,.021,.86,w-.014,c)
+     box(cx+face*.396,.428,z,.022,.662,w-.091,face===-1?0xffefcf:0x976140)
+     box(cx+face*.408,.431,z,.009,.55,w-.189,face===-1?0xf6dfc0:0x865437)
+     box(cx+face*.396,.851,z,.026,.113,w-.041,c)
+     for(const k of [-1,1]){
+      ball(cx+face*.424,.851,z+k*.262,.058,.055,.054,gold)
+      ball(cx+face*.437,.851,z+k*.262,.033,.031,.037,0x946035)
+     }
     }
    }
    // Range, continuous extraction hood, tile splash and cloth mat.
    const stove=-19.496
-   box(stove,.489,-9.048,.832,.937,.145,0xece8db,'iron')
-   box(stove,.435,-8.966,.736,.557,.024,0x292628,'iron')
-   box(stove,.441,-8.95,.634,.365,.011,0x474040,'iron')
-   box(stove,.706,-8.933,.729,.042,.065,0xb89d87,'iron')
-   box(stove,.831,-8.956,.823,.119,.036,0x4b4c4e)
-   for(const k of [-2,-1,0,1,2])rod(stove+k*.152,.827,-8.911,.046,.059,ivory,Math.PI/2)
-   box(stove,1.002,-9.459,.88,.049,.908,0x393531,'iron')
+   box(stove,.489,-9.048+bank,.832,.937,.145,0xece8db,'iron')
+   box(stove,.435,-8.966+bank,.736,.557,.024,0x292628,'iron')
+   box(stove,.441,-8.95+bank,.634,.365,.011,0x474040,'iron')
+   box(stove,.706,-8.933+bank,.729,.042,.065,0xb89d87,'iron')
+   box(stove,.831,-8.956+bank,.823,.119,.036,0x4b4c4e)
+   for(const k of [-2,-1,0,1,2])rod(stove+k*.152,.827,-8.911+bank,.046,.059,ivory,Math.PI/2)
+   box(stove,1.002,-9.459+bank,.88,.049,.908,0x393531,'iron')
    for(const dx of [-.223,.223])for(const dz of [-.223,.223]){
-    rod(stove+dx,1.047,-9.46+dz,.141,.024,0x908b7f)
-    rod(stove+dx,1.058,-9.46+dz,.103,.021,black)
+    rod(stove+dx,1.047,-9.46+bank+dz,.141,.024,0x908b7f)
+    rod(stove+dx,1.058,-9.46+bank+dz,.103,.021,black)
    }
-   box(stove,1.716,-9.437,.879,.21,.708,0x807970,'iron')
-   box(stove,1.611,-9.225,.641,.02,.058,0xffefda,'lit')
-   box(stove,2.241,-9.304,.631,.902,.137,0x484849,'iron')
-   box(-18.43,1.347,-9.86,6.97,.69,.051,0xf0e4ce,'tile')
+   box(stove,1.716,-9.437+bank,.879,.21,.708,0x807970,'iron')
+   box(stove,1.611,-9.225+bank,.641,.02,.058,0xffefda,'lit')
+   box(stove,2.241,-9.304+bank,.631,.902,.137,0x484849,'iron')
+   box(-18.43,1.347,-9.86+bank,6.97,.69,.051,0xfbeedd,'subway')
    // Inset basin. Keep tap clear of the clock and service opening.
-   box(-16.991,1.013,-9.477,1.148,.022,.648,0xb2a798,'iron')
-   box(-16.991,1.025,-9.477,1.023,.016,.529,0x464244,'iron')
-   rod(-16.965,1.212,-9.797,.026,.43,0xbcada0)
-   rod(-16.965,1.404,-9.666,.024,.27,0xbcada0,Math.PI/2)
-   rod(-16.965,1.365,-9.533,.027,.108,0xbcada0)
-   box(-19.372,.012,-8.545,1.836,.02,.757,0x343135,'cloth')
-   picture(-16.176,2.07,-4.728,2.323,1.13,'z',-1)
+   box(-16.991,1.013,-9.477+bank,1.148,.022,.648,0xb2a798,'iron')
+   box(-16.991,1.025,-9.477+bank,1.023,.016,.529,0x464244,'iron')
+   rod(-16.965,1.212,-9.797+bank,.026,.43,0xbcada0)
+   rod(-16.965,1.404,-9.666+bank,.024,.27,0xbcada0,Math.PI/2)
+   rod(-16.965,1.365,-9.533+bank,.027,.108,0xbcada0)
+   box(...runners[6])
+   galley(world,bank)
    // Clock over the return, facing the lens in V0 at 2.469 s.
    rod(-14.219,2.163,-9.664,.275,.119,black,0,Math.PI/2)
    rod(-14.287,2.163,-9.664,.228,.027,0xe1cda9,0,Math.PI/2)
@@ -255,7 +252,7 @@ export function decorate(world:Scenery){
    box(18.23,.453,-9.023,1.36,.775,.212,0x504e43,'iron');box(18.23,.423,-8.909,1.226,.456,.014,black)
    box(18.23,2.395,-9.511,.69,1.017,.542,0x77756d,'iron');box(18.23,1.873,-9.459,1.537,.215,.735,0x6a6963,'iron')
   }
-  for(let k=0;k<4;k++)rod(dx+(6.1+k*.152)*s,1.138,-9.584,.044,.263,[0xaf4b2a,0x85713d,ivory][k%3])
+  if(!west)for(let k=0;k<4;k++)rod(dx+(6.1+k*.152)*s,1.138,-9.584+bank,.044,.263,[0xaf4b2a,0x85713d,ivory][k%3])
   // Bathroom fixtures and tiled splashback
   if(west)continue
   box(3*s,1.31,-9.874,3.679,2.606,.067,0xacc6b7,'tile')
@@ -266,13 +263,6 @@ export function decorate(world:Scenery){
   box(1.729*s,.703,-9.715,.67,.533,.234,ivory)
   ball(1.729*s,.472,-9.43,.66,.122,.69,0xf9eacb)
  }
- ball(-12.35,.916,-12.211,1.109,.23,.745,ivory)
- ball(-12.35,.984,-12.151,.713,.113,.485,0x627468)
- rod(-12.342,1.101,-12.5,.037,.298,0x827972)
- box(-12.342,1.24,-12.386,.072,.054,.284,0xb2a997,'iron')
- box(-13.748,.716,-11.25,.211,.526,.639,ivory)
- ball(-13.359,.498,-11.235,.651,.11,.566,0xf4f0de)
- rod(-11.215,1.954,-12.419,.138,.252,light,0,0,1.16,'lit')
  box(-3.234,.979,-9.751,2.919,.827,.247,0x706048,'cloth')
  for(const dx of [-.94,0,.94])ball(-3.234+dx,1.097,-9.294,.941,.198,.784,0x9c815e,'cloth')
  box(...runners[2])

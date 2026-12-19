@@ -164,3 +164,7 @@ The fixture tests steady straight travel on an unbroken plane. The boots can sti
 `node tools/actors.mjs .cache/actors` exercises 16 views of the rig, including [a close pass](evidence/close.jpg), [the roof](evidence/slope.jpg), [sprint](evidence/stride.jpg) and [prone](evidence/prone.jpg). These are posed views in the real renderer, separate from live match footage.
 
 A 72,000 tick replay with the new hit tests exposed a missed east crossing about 163 s in. The bot was airborne at 3.55 m/s with a reload in progress. It clipped the platform edge and fell. Both directions now have a regression starting during the exchange. Bot inputs postpone the jump until sprint is available. On rerun of `npx tsx tools/sustain.ts`, six rounds completed, 22 named zones visited, 6,235 shots, 588 deaths, zero drops below the map and no invalid grounded capsules. This is 600 seconds of simulation time.
+
+### Entry and kitchen revision
+
+Passed 88 tests and 28 instrumented browser routes. The [washroom tests](../tests/rooms.test.ts) sweep standing, crouched and low profiles both ways at three positions across the threshold. They check collision, shots, line of sight, throws, the textile underfoot and the hard kitchen surface after the wall shift. I inspected 12 engine views at 640 × 360, then recaptured the reverse and the landing from revised camera positions. The preceding [error table](map.md#a-wider-kitchen-return) records the change on two takes. At this point the direct visibility bake used 1,039 proxies, 1,443 charts and 48 hemisphere rays per texel.

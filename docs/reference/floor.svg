@@ -3,7 +3,7 @@
 <g font-family="sans-serif" font-size=".32" font-weight="bold" text-anchor="middle"><rect x="-23.0000" y="-4.6000" width="18" height="9.2" fill="#ece9db"><title>Wsalon</title></rect>
 <rect x="-23.0000" y="4.6000" width="15.5" height="5.4" fill="#ece9db"><title>Wgallery</title></rect>
 <rect x="-7.5000" y="4.6000" width="4.2" height="5.4" fill="#ece9db"><title>Wbed</title></rect>
-<rect x="-23.0000" y="-10.0000" width="9" height="5.4" fill="#f3e2bd"><title>Wkitchen</title></rect>
+<rect x="-23.0000" y="-10.8110" width="9" height="6.211" fill="#f3e2bd"><title>Wkitchen</title></rect>
 <rect x="-14.0000" y="-10.0000" width="9" height="5.4" fill="#ece9db"><title>Wfoyer</title></rect>
 <rect x="-23.0000" y="10.0000" width="6.6" height="2.3" fill="#ece9db"><title>Wterrace</title></rect>
 <rect x="-9.1000" y="10.0000" width="15.9" height="2.3" fill="#b5dbd5"><title>Wbalcony</title></rect>
@@ -42,7 +42,7 @@
 <rect x="-8.8850" y="9.1200" width="0.83" height="0.74" fill="#b8a68d"><title>Wchest</title></rect>
 <rect x="-10.0700" y="-2.3000" width="2.5" height="1.12" fill="#b8a68d"><title>Woffice desk</title></rect>
 <rect x="-6.2250" y="-3.4900" width="0.83" height="2.08" fill="#b8a68d"><title>Woffice files</title></rect>
-<rect x="-9.6710" y="-9.8850" width="1.31" height="0.41" fill="#b8a68d"><title>Wentry shelf</title></rect>
+<rect x="-9.9785" y="-9.8895" width="1.167" height="0.375" fill="#b8a68d"><title>Wentry shelf</title></rect>
 <rect x="-7.7850" y="-5.3700" width="2.05" height="0.62" fill="#b8a68d"><title>Wentry bench</title></rect>
 <rect x="-5.2130" y="-9.3900" width="0.086" height="1.44" fill="#b8a68d"><title>Wentry leaf</title></rect>
 <rect x="-16.7200" y="10.2250" width="0.64" height="1.736" fill="#b8a68d"><title>Planter -16.4</title></rect>
@@ -57,10 +57,10 @@
 <rect x="11.4650" y="9.2255" width="2.17" height="0.629" fill="#b8a68d"><title>table in hall</title></rect>
 <rect x="8.7200" y="-5.5470" width="2.12" height="0.794" fill="#b8a68d"><title>Ecoat rack</title></rect>
 <rect x="6.1650" y="-9.8250" width="2.15" height="0.61" fill="#b8a68d"><title>Ebench</title></rect>
-<rect x="-21.7050" y="-9.9450" width="6.93" height="0.89" fill="#b8a68d"><title>Wunits</title></rect>
-<rect x="-21.6550" y="-9.8950" width="5.984" height="0.516" fill="#b8a68d"><title>Wupper</title></rect>
-<rect x="-22.7100" y="-9.8600" width="1.12" height="1.02" fill="#b8a68d"><title>Wfridge</title></rect>
-<rect x="-14.5800" y="-9.1400" width="0.76" height="1.58" fill="#b8a68d"><title>Wcounter</title></rect>
+<rect x="-21.7050" y="-10.7560" width="7.15" height="0.89" fill="#b8a68d"><title>Wunits</title></rect>
+<rect x="-21.6550" y="-10.7060" width="5.984" height="0.516" fill="#b8a68d"><title>Wupper</title></rect>
+<rect x="-22.7100" y="-10.6710" width="1.12" height="1.02" fill="#b8a68d"><title>Wfridge</title></rect>
+<rect x="-14.5800" y="-9.8660" width="0.76" height="2.306" fill="#b8a68d"><title>Wcounter</title></rect>
 <rect x="-22.8750" y="-7.8400" width="0.79" height="3" fill="#b8a68d"><title>Wbase</title></rect>
 <rect x="14.7750" y="-9.9450" width="6.93" height="0.89" fill="#b8a68d"><title>Eunits</title></rect>
 <rect x="14.8250" y="-9.8950" width="6.83" height="0.516" fill="#b8a68d"><title>Eupper</title></rect>
@@ -69,8 +69,11 @@
 <rect x="22.0850" y="-7.8400" width="0.79" height="3" fill="#b8a68d"><title>Ebase</title></rect>
 <rect x="4.0350" y="-9.8550" width="0.81" height="1.03" fill="#b8a68d"><title>Ebasin</title></rect>
 <rect x="1.3950" y="-9.8600" width="0.61" height="0.62" fill="#b8a68d"><title>EWC</title></rect>
-<rect x="-12.9465" y="-12.6470" width="1.193" height="0.74" fill="#b8a68d"><title>Wbasin</title></rect>
-<rect x="-13.8250" y="-11.5725" width="0.724" height="0.665" fill="#b8a68d"><title>WWC</title></rect>
+<rect x="-11.5730" y="-11.5390" width="0.76" height="1.364" fill="#b8a68d"><title>Wbasin</title></rect>
+<rect x="-11.6935" y="-12.5720" width="0.619" height="0.778" fill="#b8a68d"><title>WWC</title></rect>
+<rect x="-11.6860" y="-12.5940" width="0.604" height="0.224" fill="#b8a68d"><title>WWC cistern</title></rect>
+<rect x="-12.7605" y="-12.6500" width="0.817" height="0.35" fill="#b8a68d"><title>Wwash shelf</title></rect>
+<rect x="-13.1640" y="-11.4805" width="0.072" height="1.393" fill="#b8a68d"><title>Wwash leaf</title></rect>
 <rect x="-4.7205" y="-9.8570" width="2.969" height="0.954" fill="#b8a68d"><title>landing bench</title></rect>
 <rect x="-0.9600" y="-8.4500" width="1.92" height="0.26" fill="#b8a68d"><title>step0</title></rect>
 <rect x="-0.9600" y="-8.7100" width="1.92" height="0.26" fill="#b8a68d"><title>step1</title></rect>
@@ -84,119 +87,119 @@
 <rect x="18.2600" y="-0.8300" width="2.44" height="1" fill="#b8a68d"><title>watch</title></rect>
 <rect x="16.5500" y="4.7050" width="0.65" height="2.05" fill="#b8a68d"><title>hearth</title></rect>
 <rect x="5.4350" y="-3.9100" width="0.83" height="2.08" fill="#b8a68d"><title>drawers</title></rect>
-<rect x="-23.1000" y="-10.0000" width="0.2" height="8.08" fill="#223643"><title>Wside-7</title></rect>
-<rect x="-23.1000" y="-1.9200" width="0.2" height="2.64" fill="#223643"><title>Wside-8</title></rect>
-<rect x="-23.1000" y="0.7200" width="0.2" height="3.2600000000000002" fill="#223643"><title>Wside-10</title></rect>
-<rect x="-23.1000" y="3.9800" width="0.2" height="1.3399999999999999" fill="#223643"><title>Wside-11</title></rect>
-<rect x="-23.1000" y="5.3200" width="0.2" height="1.3599999999999994" fill="#223643"><title>Wside-13</title></rect>
-<rect x="-23.1000" y="6.6800" width="0.2" height="1.3399999999999999" fill="#223643"><title>Wside-14</title></rect>
-<rect x="-23.1000" y="8.0200" width="0.2" height="1.9800000000000004" fill="#223643"><title>Wside-16</title></rect>
-<rect x="-23.0000" y="-4.7000" width="1.6799999999999997" height="0.2" fill="#223643"><title>Wkitchen arch-17</title></rect>
-<rect x="-17.7600" y="-4.7000" width="3.759999999999998" height="0.2" fill="#223643"><title>Wkitchen arch-19</title></rect>
-<rect x="-14.1000" y="-10.0000" width="0.2" height="0.9900000000000002" fill="#223643"><title>Wservice-20</title></rect>
-<rect x="-14.1000" y="-5.3100" width="0.2" height="0.7100000000000009" fill="#223643"><title>Wservice-22</title></rect>
-<rect x="-14.0000" y="-4.7000" width="0.47499999999999964" height="0.2" fill="#223643"><title>Wentry-23</title></rect>
-<rect x="-11.1750" y="-4.7000" width="3.0299999999999994" height="0.2" fill="#223643"><title>Wentry-25</title></rect>
-<rect x="-8.1450" y="-4.7000" width="0.5899999999999999" height="0.2" fill="#223643"><title>Wentry-26</title></rect>
-<rect x="-7.5550" y="-4.7000" width="2.5549999999999997" height="0.2" fill="#223643"><title>Wentry-28</title></rect>
-<rect x="-5.1000" y="-10.0000" width="0.2" height="2.08" fill="#223643"><title>Wpass-29</title></rect>
-<rect x="-5.1000" y="-6.3400" width="0.2" height="1.7400000000000002" fill="#223643"><title>Wpass-31</title></rect>
-<rect x="-23.0000" y="2.3100" width="2.004999999999999" height="0.2" fill="#223643"><title>dining return-32</title></rect>
-<rect x="-18.1850" y="2.3100" width="1.7850000000000001" height="0.2" fill="#223643"><title>dining return-34</title></rect>
-<rect x="-16.5000" y="-4.6000" width="0.2" height="2.5799999999999996" fill="#223643"><title>dining-35</title></rect>
-<rect x="-16.5000" y="0.6600" width="0.2" height="1.75" fill="#223643"><title>dining-37</title></rect>
-<rect x="-16.5000" y="2.4100" width="0.2" height="3.7699999999999996" fill="#223643"><title>TV wall-38</title></rect>
-<rect x="-16.5000" y="8.8200" width="0.2" height="1.1799999999999997" fill="#223643"><title>TV wall-40</title></rect>
-<rect x="-10.7500" y="-4.6000" width="0.2" height="0.41499999999999915" fill="#223643"><title>Woffice-41</title></rect>
-<rect x="-10.7500" y="-4.1850" width="0.2" height="0.5900000000000003" fill="#223643"><title>Woffice-42</title></rect>
-<rect x="-10.7500" y="-3.5950" width="0.2" height="4.33" fill="#223643"><title>Woffice-44</title></rect>
-<rect x="-10.7500" y="2.3050" width="0.2" height="2.2949999999999995" fill="#223643"><title>Woffice-46</title></rect>
-<rect x="-16.4000" y="4.5000" width="0.5399999999999991" height="0.2" fill="#223643"><title>Wgallery-47</title></rect>
-<rect x="-13.8000" y="4.5000" width="4.700000000000001" height="0.2" fill="#223643"><title>Wgallery-49</title></rect>
-<rect x="-9.2000" y="4.6000" width="0.2" height="2.210000000000001" fill="#223643"><title>Wbedroom-50</title></rect>
-<rect x="-9.2000" y="8.1900" width="0.2" height="1.8100000000000005" fill="#223643"><title>Wbedroom-52</title></rect>
-<rect x="-9.1000" y="4.5000" width="0.40000000000000036" height="0.2" fill="#223643"><title>Whall-53</title></rect>
-<rect x="-7.2800" y="4.5000" width="2.2800000000000002" height="0.2" fill="#223643"><title>Whall-55</title></rect>
-<rect x="-23.0000" y="9.9000" width="2.16" height="0.2" fill="#223643"><title>Woutside-56</title></rect>
-<rect x="-18.4000" y="9.9000" width="2.6650000000000027" height="0.2" fill="#223643"><title>Woutside-58</title></rect>
-<rect x="-15.7350" y="9.9000" width="1.4499999999999993" height="0.2" fill="#223643"><title>Woutside-59</title></rect>
-<rect x="-14.2850" y="9.9000" width="3.0200000000000014" height="0.2" fill="#223643"><title>Woutside-61</title></rect>
-<rect x="-11.2650" y="9.9000" width="1.4499999999999993" height="0.2" fill="#223643"><title>Woutside-62</title></rect>
-<rect x="-9.8150" y="9.9000" width="2.6899999999999995" height="0.2" fill="#223643"><title>Woutside-64</title></rect>
-<rect x="-4.5750" y="9.9000" width="1.2749999999999995" height="0.2" fill="#223643"><title>Woutside-66</title></rect>
-<rect x="22.9000" y="-4.6000" width="0.2" height="2.7399999999999998" fill="#223643"><title>Eouter-278</title></rect>
-<rect x="22.9000" y="-1.8600" width="0.2" height="2.52" fill="#223643"><title>Eouter-279</title></rect>
-<rect x="22.9000" y="0.6600" width="0.2" height="2.0799999999999996" fill="#223643"><title>Eouter-281</title></rect>
-<rect x="22.9000" y="2.7400" width="0.2" height="1.8199999999999998" fill="#223643"><title>Eouter-282</title></rect>
-<rect x="22.9000" y="4.5600" width="0.2" height="0.9900000000000002" fill="#223643"><title>Eouter-284</title></rect>
-<rect x="22.9000" y="5.5500" width="0.2" height="1.8200000000000003" fill="#223643"><title>Eouter-285</title></rect>
-<rect x="22.9000" y="7.3700" width="0.2" height="2.63" fill="#223643"><title>Eouter-287</title></rect>
-<rect x="22.9000" y="-10.0000" width="0.2" height="5.4" fill="#223643"><title>Ekitchen side-288</title></rect>
-<rect x="14.0000" y="-4.7000" width="4.149999999999999" height="0.2" fill="#223643"><title>Ekitchen arch-289</title></rect>
-<rect x="20.7900" y="-4.7000" width="2.210000000000001" height="0.2" fill="#223643"><title>Ekitchen arch-291</title></rect>
-<rect x="13.9000" y="-10.0000" width="0.2" height="1.0350000000000001" fill="#223643"><title>Eservice-292</title></rect>
-<rect x="13.9000" y="-5.4750" width="0.2" height="0.875" fill="#223643"><title>Eservice-294</title></rect>
-<rect x="5.0000" y="-4.7000" width="6.260000000000002" height="0.2" fill="#223643"><title>Eentry-295</title></rect>
-<rect x="13.3400" y="-4.7000" width="0.6600000000000001" height="0.2" fill="#223643"><title>Eentry-297</title></rect>
-<rect x="4.9000" y="-10.0000" width="0.2" height="1.92" fill="#223643"><title>Epass-298</title></rect>
-<rect x="4.9000" y="-5.9600" width="0.2" height="1.3599999999999994" fill="#223643"><title>Epass-300</title></rect>
-<rect x="-3.4600" y="4.6000" width="0.32" height="0.2649999999999997" fill="#223643"><title>bed party wall-301</title></rect>
-<rect x="-3.4600" y="4.8650" width="0.32" height="0.5500000000000007" fill="#223643"><title>bed party wall-302</title></rect>
-<rect x="-3.4600" y="5.4150" width="0.32" height="4.585" fill="#223643"><title>bed party wall-304</title></rect>
-<rect x="-5.0000" y="4.5000" width="9.65" height="0.2" fill="#223643"><title>bed atrium-305</title></rect>
-<rect x="4.5500" y="4.6000" width="0.2" height="0.9500000000000002" fill="#223643"><title>Ebedroom-306</title></rect>
-<rect x="4.5500" y="6.8900" width="0.2" height="1.205000000000001" fill="#223643"><title>Ebedroom-308</title></rect>
-<rect x="4.5500" y="9.5050" width="0.2" height="0.4949999999999992" fill="#223643"><title>Ebedroom-310</title></rect>
-<rect x="-3.3000" y="9.9000" width="0.6149999999999998" height="0.2" fill="#223643"><title>Ebed outside-311</title></rect>
-<rect x="-2.6850" y="9.9000" width="1.4100000000000001" height="0.2" fill="#223643"><title>Ebed outside-312</title></rect>
-<rect x="-1.2750" y="9.9000" width="1.943" height="0.2" fill="#223643"><title>Ebed outside-314</title></rect>
-<rect x="3.1980" y="9.9000" width="1.4520000000000004" height="0.2" fill="#223643"><title>Ebed outside-316</title></rect>
-<rect x="4.6500" y="9.9000" width="2.164999999999999" height="0.2" fill="#223643"><title>Ehall outside-317</title></rect>
-<rect x="6.8150" y="9.9000" width="1.4100000000000001" height="0.2" fill="#223643"><title>Ehall outside-318</title></rect>
-<rect x="8.2250" y="9.9000" width="3.9700000000000006" height="0.2" fill="#223643"><title>Ehall outside-320</title></rect>
-<rect x="12.1950" y="9.9000" width="1.4100000000000001" height="0.2" fill="#223643"><title>Ehall outside-321</title></rect>
-<rect x="13.6050" y="9.9000" width="2.794999999999998" height="0.2" fill="#223643"><title>Ehall outside-323</title></rect>
-<rect x="16.4000" y="9.9000" width="2.0300000000000047" height="0.2" fill="#223643"><title>Esalon outside-324</title></rect>
-<rect x="20.9100" y="9.9000" width="2.09" height="0.2" fill="#223643"><title>Esalon outside-326</title></rect>
-<rect x="5.0000" y="-1.5300" width="3.094999999999999" height="0.2" fill="#223643"><title>darkroom north-327</title></rect>
-<rect x="8.0950" y="-1.5300" width="0.7100000000000009" height="0.2" fill="#223643"><title>darkroom north-328</title></rect>
-<rect x="8.8050" y="-1.5300" width="1.8450000000000006" height="0.2" fill="#223643"><title>darkroom north-330</title></rect>
-<rect x="10.5500" y="-1.4300" width="0.2" height="3.1049999999999995" fill="#223643"><title>darkroom east-331</title></rect>
-<rect x="10.5500" y="3.5050" width="0.2" height="1.0949999999999998" fill="#223643"><title>darkroom east-333</title></rect>
-<rect x="7.3700" y="4.5000" width="0.910000000000001" height="0.2" fill="#223643"><title>darkroom south-334</title></rect>
-<rect x="10.0000" y="4.5000" width="0.6500000000000004" height="0.2" fill="#223643"><title>darkroom south-336</title></rect>
-<rect x="4.6500" y="4.5000" width="1.2799999999999994" height="0.2" fill="#223643"><title>darkroom crawl-337</title></rect>
-<rect x="7.2700" y="4.5000" width="0.10000000000000053" height="0.2" fill="#223643"><title>darkroom crawl-339</title></rect>
-<rect x="7.2700" y="4.6000" width="0.2" height="2.3900000000000006" fill="#223643"><title>duct return-340</title></rect>
-<rect x="4.6500" y="6.8900" width="2.7199999999999998" height="0.2" fill="#223643"><title>duct back-341</title></rect>
+<rect x="-23.1000" y="-10.8110" width="0.2" height="8.891" fill="#223643"><title>Wside-8</title></rect>
+<rect x="-23.1000" y="-1.9200" width="0.2" height="2.64" fill="#223643"><title>Wside-9</title></rect>
+<rect x="-23.1000" y="0.7200" width="0.2" height="3.2600000000000002" fill="#223643"><title>Wside-11</title></rect>
+<rect x="-23.1000" y="3.9800" width="0.2" height="1.3399999999999999" fill="#223643"><title>Wside-12</title></rect>
+<rect x="-23.1000" y="5.3200" width="0.2" height="1.3599999999999994" fill="#223643"><title>Wside-14</title></rect>
+<rect x="-23.1000" y="6.6800" width="0.2" height="1.3399999999999999" fill="#223643"><title>Wside-15</title></rect>
+<rect x="-23.1000" y="8.0200" width="0.2" height="1.9800000000000004" fill="#223643"><title>Wside-17</title></rect>
+<rect x="-23.0000" y="-4.7000" width="1.6799999999999997" height="0.2" fill="#223643"><title>Wkitchen arch-18</title></rect>
+<rect x="-17.7600" y="-4.7000" width="3.759999999999998" height="0.2" fill="#223643"><title>Wkitchen arch-20</title></rect>
+<rect x="-14.1000" y="-10.0000" width="0.2" height="0.9900000000000002" fill="#223643"><title>Wservice-21</title></rect>
+<rect x="-14.1000" y="-5.3100" width="0.2" height="0.7100000000000009" fill="#223643"><title>Wservice-23</title></rect>
+<rect x="-14.0000" y="-4.7000" width="0.47499999999999964" height="0.2" fill="#223643"><title>Wentry-24</title></rect>
+<rect x="-11.1750" y="-4.7000" width="3.0299999999999994" height="0.2" fill="#223643"><title>Wentry-26</title></rect>
+<rect x="-8.1450" y="-4.7000" width="0.5899999999999999" height="0.2" fill="#223643"><title>Wentry-27</title></rect>
+<rect x="-7.5550" y="-4.7000" width="2.5549999999999997" height="0.2" fill="#223643"><title>Wentry-29</title></rect>
+<rect x="-5.1000" y="-10.0000" width="0.2" height="2.08" fill="#223643"><title>Wpass-30</title></rect>
+<rect x="-5.1000" y="-6.3400" width="0.2" height="1.7400000000000002" fill="#223643"><title>Wpass-32</title></rect>
+<rect x="-23.0000" y="2.3100" width="2.004999999999999" height="0.2" fill="#223643"><title>dining return-33</title></rect>
+<rect x="-18.1850" y="2.3100" width="1.7850000000000001" height="0.2" fill="#223643"><title>dining return-35</title></rect>
+<rect x="-16.5000" y="-4.6000" width="0.2" height="2.5799999999999996" fill="#223643"><title>dining-36</title></rect>
+<rect x="-16.5000" y="0.6600" width="0.2" height="1.75" fill="#223643"><title>dining-38</title></rect>
+<rect x="-16.5000" y="2.4100" width="0.2" height="3.7699999999999996" fill="#223643"><title>TV wall-39</title></rect>
+<rect x="-16.5000" y="8.8200" width="0.2" height="1.1799999999999997" fill="#223643"><title>TV wall-41</title></rect>
+<rect x="-10.7500" y="-4.6000" width="0.2" height="0.41499999999999915" fill="#223643"><title>Woffice-42</title></rect>
+<rect x="-10.7500" y="-4.1850" width="0.2" height="0.5900000000000003" fill="#223643"><title>Woffice-43</title></rect>
+<rect x="-10.7500" y="-3.5950" width="0.2" height="4.33" fill="#223643"><title>Woffice-45</title></rect>
+<rect x="-10.7500" y="2.3050" width="0.2" height="2.2949999999999995" fill="#223643"><title>Woffice-47</title></rect>
+<rect x="-16.4000" y="4.5000" width="0.5399999999999991" height="0.2" fill="#223643"><title>Wgallery-48</title></rect>
+<rect x="-13.8000" y="4.5000" width="4.700000000000001" height="0.2" fill="#223643"><title>Wgallery-50</title></rect>
+<rect x="-9.2000" y="4.6000" width="0.2" height="2.210000000000001" fill="#223643"><title>Wbedroom-51</title></rect>
+<rect x="-9.2000" y="8.1900" width="0.2" height="1.8100000000000005" fill="#223643"><title>Wbedroom-53</title></rect>
+<rect x="-9.1000" y="4.5000" width="0.40000000000000036" height="0.2" fill="#223643"><title>Whall-54</title></rect>
+<rect x="-7.2800" y="4.5000" width="2.2800000000000002" height="0.2" fill="#223643"><title>Whall-56</title></rect>
+<rect x="-23.0000" y="9.9000" width="2.16" height="0.2" fill="#223643"><title>Woutside-57</title></rect>
+<rect x="-18.4000" y="9.9000" width="2.6650000000000027" height="0.2" fill="#223643"><title>Woutside-59</title></rect>
+<rect x="-15.7350" y="9.9000" width="1.4499999999999993" height="0.2" fill="#223643"><title>Woutside-60</title></rect>
+<rect x="-14.2850" y="9.9000" width="3.0200000000000014" height="0.2" fill="#223643"><title>Woutside-62</title></rect>
+<rect x="-11.2650" y="9.9000" width="1.4499999999999993" height="0.2" fill="#223643"><title>Woutside-63</title></rect>
+<rect x="-9.8150" y="9.9000" width="2.6899999999999995" height="0.2" fill="#223643"><title>Woutside-65</title></rect>
+<rect x="-4.5750" y="9.9000" width="1.2749999999999995" height="0.2" fill="#223643"><title>Woutside-67</title></rect>
+<rect x="22.9000" y="-4.6000" width="0.2" height="2.7399999999999998" fill="#223643"><title>Eouter-279</title></rect>
+<rect x="22.9000" y="-1.8600" width="0.2" height="2.52" fill="#223643"><title>Eouter-280</title></rect>
+<rect x="22.9000" y="0.6600" width="0.2" height="2.0799999999999996" fill="#223643"><title>Eouter-282</title></rect>
+<rect x="22.9000" y="2.7400" width="0.2" height="1.8199999999999998" fill="#223643"><title>Eouter-283</title></rect>
+<rect x="22.9000" y="4.5600" width="0.2" height="0.9900000000000002" fill="#223643"><title>Eouter-285</title></rect>
+<rect x="22.9000" y="5.5500" width="0.2" height="1.8200000000000003" fill="#223643"><title>Eouter-286</title></rect>
+<rect x="22.9000" y="7.3700" width="0.2" height="2.63" fill="#223643"><title>Eouter-288</title></rect>
+<rect x="22.9000" y="-10.0000" width="0.2" height="5.4" fill="#223643"><title>Ekitchen side-289</title></rect>
+<rect x="14.0000" y="-4.7000" width="4.149999999999999" height="0.2" fill="#223643"><title>Ekitchen arch-290</title></rect>
+<rect x="20.7900" y="-4.7000" width="2.210000000000001" height="0.2" fill="#223643"><title>Ekitchen arch-292</title></rect>
+<rect x="13.9000" y="-10.0000" width="0.2" height="1.0350000000000001" fill="#223643"><title>Eservice-293</title></rect>
+<rect x="13.9000" y="-5.4750" width="0.2" height="0.875" fill="#223643"><title>Eservice-295</title></rect>
+<rect x="5.0000" y="-4.7000" width="6.260000000000002" height="0.2" fill="#223643"><title>Eentry-296</title></rect>
+<rect x="13.3400" y="-4.7000" width="0.6600000000000001" height="0.2" fill="#223643"><title>Eentry-298</title></rect>
+<rect x="4.9000" y="-10.0000" width="0.2" height="1.92" fill="#223643"><title>Epass-299</title></rect>
+<rect x="4.9000" y="-5.9600" width="0.2" height="1.3599999999999994" fill="#223643"><title>Epass-301</title></rect>
+<rect x="-3.4600" y="4.6000" width="0.32" height="0.2649999999999997" fill="#223643"><title>bed party wall-302</title></rect>
+<rect x="-3.4600" y="4.8650" width="0.32" height="0.5500000000000007" fill="#223643"><title>bed party wall-303</title></rect>
+<rect x="-3.4600" y="5.4150" width="0.32" height="4.585" fill="#223643"><title>bed party wall-305</title></rect>
+<rect x="-5.0000" y="4.5000" width="9.65" height="0.2" fill="#223643"><title>bed atrium-306</title></rect>
+<rect x="4.5500" y="4.6000" width="0.2" height="0.9500000000000002" fill="#223643"><title>Ebedroom-307</title></rect>
+<rect x="4.5500" y="6.8900" width="0.2" height="1.205000000000001" fill="#223643"><title>Ebedroom-309</title></rect>
+<rect x="4.5500" y="9.5050" width="0.2" height="0.4949999999999992" fill="#223643"><title>Ebedroom-311</title></rect>
+<rect x="-3.3000" y="9.9000" width="0.6149999999999998" height="0.2" fill="#223643"><title>Ebed outside-312</title></rect>
+<rect x="-2.6850" y="9.9000" width="1.4100000000000001" height="0.2" fill="#223643"><title>Ebed outside-313</title></rect>
+<rect x="-1.2750" y="9.9000" width="1.943" height="0.2" fill="#223643"><title>Ebed outside-315</title></rect>
+<rect x="3.1980" y="9.9000" width="1.4520000000000004" height="0.2" fill="#223643"><title>Ebed outside-317</title></rect>
+<rect x="4.6500" y="9.9000" width="2.164999999999999" height="0.2" fill="#223643"><title>Ehall outside-318</title></rect>
+<rect x="6.8150" y="9.9000" width="1.4100000000000001" height="0.2" fill="#223643"><title>Ehall outside-319</title></rect>
+<rect x="8.2250" y="9.9000" width="3.9700000000000006" height="0.2" fill="#223643"><title>Ehall outside-321</title></rect>
+<rect x="12.1950" y="9.9000" width="1.4100000000000001" height="0.2" fill="#223643"><title>Ehall outside-322</title></rect>
+<rect x="13.6050" y="9.9000" width="2.794999999999998" height="0.2" fill="#223643"><title>Ehall outside-324</title></rect>
+<rect x="16.4000" y="9.9000" width="2.0300000000000047" height="0.2" fill="#223643"><title>Esalon outside-325</title></rect>
+<rect x="20.9100" y="9.9000" width="2.09" height="0.2" fill="#223643"><title>Esalon outside-327</title></rect>
+<rect x="5.0000" y="-1.5300" width="3.094999999999999" height="0.2" fill="#223643"><title>darkroom north-328</title></rect>
+<rect x="8.0950" y="-1.5300" width="0.7100000000000009" height="0.2" fill="#223643"><title>darkroom north-329</title></rect>
+<rect x="8.8050" y="-1.5300" width="1.8450000000000006" height="0.2" fill="#223643"><title>darkroom north-331</title></rect>
+<rect x="10.5500" y="-1.4300" width="0.2" height="3.1049999999999995" fill="#223643"><title>darkroom east-332</title></rect>
+<rect x="10.5500" y="3.5050" width="0.2" height="1.0949999999999998" fill="#223643"><title>darkroom east-334</title></rect>
+<rect x="7.3700" y="4.5000" width="0.910000000000001" height="0.2" fill="#223643"><title>darkroom south-335</title></rect>
+<rect x="10.0000" y="4.5000" width="0.6500000000000004" height="0.2" fill="#223643"><title>darkroom south-337</title></rect>
+<rect x="4.6500" y="4.5000" width="1.2799999999999994" height="0.2" fill="#223643"><title>darkroom crawl-338</title></rect>
+<rect x="7.2700" y="4.5000" width="0.10000000000000053" height="0.2" fill="#223643"><title>darkroom crawl-340</title></rect>
+<rect x="7.2700" y="4.6000" width="0.2" height="2.3900000000000006" fill="#223643"><title>duct return-341</title></rect>
+<rect x="4.6500" y="6.8900" width="2.7199999999999998" height="0.2" fill="#223643"><title>duct back-342</title></rect>
 <rect x="4.6500" y="4.7000" width="1.28" height="0.85" fill="#223643"><title>duct inside corner</title></rect>
-<rect x="16.2350" y="-4.6000" width="0.33" height="1.2899999999999996" fill="#223643"><title>breach-344</title></rect>
-<rect x="16.2350" y="-1.7300" width="0.33" height="3.4349999999999996" fill="#223643"><title>breach-346</title></rect>
-<rect x="16.2350" y="3.8950" width="0.33" height="3.5650000000000004" fill="#223643"><title>breach-348</title></rect>
-<rect x="16.2350" y="9.7000" width="0.33" height="0.3000000000000007" fill="#223643"><title>breach-350</title></rect>
-<rect x="7.3700" y="6.9500" width="0.705000000000001" height="0.2" fill="#223643"><title>hall return-351</title></rect>
-<rect x="10.2050" y="6.9500" width="6.1949999999999985" height="0.2" fill="#223643"><title>hall return-353</title></rect>
-<rect x="-5.1000" y="-4.6000" width="0.2" height="1.0499999999999998" fill="#223643"><title>Wcourt-437</title></rect>
-<rect x="-5.1000" y="-3.5500" width="0.2" height="1.38" fill="#223643"><title>Wcourt-438</title></rect>
-<rect x="-5.1000" y="-2.1700" width="0.2" height="1.3649999999999998" fill="#223643"><title>Wcourt-440</title></rect>
-<rect x="-5.1000" y="0.8050" width="0.2" height="3.7949999999999995" fill="#223643"><title>Wcourt-442</title></rect>
-<rect x="4.9000" y="-4.6000" width="0.2" height="1.0499999999999998" fill="#223643"><title>Ecourt-503</title></rect>
-<rect x="4.9000" y="-3.5500" width="0.2" height="1.38" fill="#223643"><title>Ecourt-504</title></rect>
-<rect x="4.9000" y="-2.1700" width="0.2" height="0.98" fill="#223643"><title>Ecourt-506</title></rect>
-<rect x="4.9000" y="1.1900" width="0.2" height="3.4099999999999997" fill="#223643"><title>Ecourt-508</title></rect>
-<rect x="1.0500" y="-8.5500" width="1.4800000000000002" height="0.2" fill="#223643"><title>Ebath-569</title></rect>
-<rect x="3.8700" y="-8.5500" width="1.08" height="0.2" fill="#223643"><title>Ebath-571</title></rect>
-<rect x="0.9500" y="-10.0000" width="0.2" height="1.5500000000000007" fill="#223643"><title>Ebath side-572</title></rect>
-<rect x="-23.0000" y="-10.1000" width="9" height="0.2" fill="#223643"><title>north-575</title></rect>
-<rect x="-14.0000" y="-10.1000" width="0.9135000000000009" height="0.2" fill="#223643"><title>entry north-576</title></rect>
-<rect x="-11.6135" y="-10.1000" width="6.6135" height="0.2" fill="#223643"><title>entry north-578</title></rect>
-<rect x="-5.0000" y="-10.1000" width="28" height="0.2" fill="#223643"><title>north landing-579</title></rect>
-<rect x="-14.1000" y="-12.7600" width="0.2" height="2.76" fill="#223643"><title>Wbath left-582</title></rect>
-<rect x="-10.8000" y="-12.7600" width="0.2" height="2.76" fill="#223643"><title>Wbath right-583</title></rect>
-<rect x="-14.0000" y="-12.8600" width="1.0300000000000011" height="0.2" fill="#223643"><title>Wbath end-584</title></rect>
-<rect x="-12.9700" y="-12.8600" width="1.2399999999999984" height="0.2" fill="#223643"><title>Wbath end-585</title></rect>
-<rect x="-11.7300" y="-12.8600" width="1.0300000000000011" height="0.2" fill="#223643"><title>Wbath end-587</title></rect>
-<rect x="-5.0000" y="-4.7000" width="10" height="0.2" fill="#223643"><title>landing atrium-591</title></rect>
+<rect x="16.2350" y="-4.6000" width="0.33" height="1.2899999999999996" fill="#223643"><title>breach-345</title></rect>
+<rect x="16.2350" y="-1.7300" width="0.33" height="3.4349999999999996" fill="#223643"><title>breach-347</title></rect>
+<rect x="16.2350" y="3.8950" width="0.33" height="3.5650000000000004" fill="#223643"><title>breach-349</title></rect>
+<rect x="16.2350" y="9.7000" width="0.33" height="0.3000000000000007" fill="#223643"><title>breach-351</title></rect>
+<rect x="7.3700" y="6.9500" width="0.705000000000001" height="0.2" fill="#223643"><title>hall return-352</title></rect>
+<rect x="10.2050" y="6.9500" width="6.1949999999999985" height="0.2" fill="#223643"><title>hall return-354</title></rect>
+<rect x="-5.1000" y="-4.6000" width="0.2" height="1.0499999999999998" fill="#223643"><title>Wcourt-438</title></rect>
+<rect x="-5.1000" y="-3.5500" width="0.2" height="1.38" fill="#223643"><title>Wcourt-439</title></rect>
+<rect x="-5.1000" y="-2.1700" width="0.2" height="1.3649999999999998" fill="#223643"><title>Wcourt-441</title></rect>
+<rect x="-5.1000" y="0.8050" width="0.2" height="3.7949999999999995" fill="#223643"><title>Wcourt-443</title></rect>
+<rect x="4.9000" y="-4.6000" width="0.2" height="1.0499999999999998" fill="#223643"><title>Ecourt-504</title></rect>
+<rect x="4.9000" y="-3.5500" width="0.2" height="1.38" fill="#223643"><title>Ecourt-505</title></rect>
+<rect x="4.9000" y="-2.1700" width="0.2" height="0.98" fill="#223643"><title>Ecourt-507</title></rect>
+<rect x="4.9000" y="1.1900" width="0.2" height="3.4099999999999997" fill="#223643"><title>Ecourt-509</title></rect>
+<rect x="1.0500" y="-8.5500" width="1.4800000000000002" height="0.2" fill="#223643"><title>Ebath-570</title></rect>
+<rect x="3.8700" y="-8.5500" width="1.08" height="0.2" fill="#223643"><title>Ebath-572</title></rect>
+<rect x="0.9500" y="-10.0000" width="0.2" height="1.5500000000000007" fill="#223643"><title>Ebath side-573</title></rect>
+<rect x="-23.0000" y="-10.9110" width="9" height="0.2" fill="#223643"><title>north-576</title></rect>
+<rect x="-14.0000" y="-10.1000" width="0.9135000000000009" height="0.2" fill="#223643"><title>entry north-577</title></rect>
+<rect x="-11.6135" y="-10.1000" width="6.6135" height="0.2" fill="#223643"><title>entry north-579</title></rect>
+<rect x="-5.0000" y="-10.1000" width="28" height="0.2" fill="#223643"><title>north landing-580</title></rect>
+<rect x="-14.1000" y="-12.7600" width="0.2" height="2.76" fill="#223643"><title>Wbath left-583</title></rect>
+<rect x="-10.8000" y="-12.7600" width="0.2" height="2.76" fill="#223643"><title>Wbath right-584</title></rect>
+<rect x="-14.0000" y="-12.8600" width="1.0300000000000011" height="0.2" fill="#223643"><title>Wbath end-585</title></rect>
+<rect x="-12.9700" y="-12.8600" width="1.2399999999999984" height="0.2" fill="#223643"><title>Wbath end-586</title></rect>
+<rect x="-11.7300" y="-12.8600" width="1.0300000000000011" height="0.2" fill="#223643"><title>Wbath end-588</title></rect>
+<rect x="-5.0000" y="-4.7000" width="10" height="0.2" fill="#223643"><title>landing atrium-595</title></rect>
 <rect x="-23.0000" y="12.2100" width="6.6" height="0.08" fill="#223643"><title>Wterrace rail</title></rect>
 <rect x="-16.4800" y="10.0400" width="0.08" height="2.22" fill="#223643"><title>Wterrace return</title></rect>
 <rect x="-22.9800" y="10.0400" width="0.08" height="2.22" fill="#223643"><title>Wterrace end</title></rect>
