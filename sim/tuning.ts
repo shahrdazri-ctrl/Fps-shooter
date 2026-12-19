@@ -10,6 +10,7 @@ export const tune={
  walk:3.55,run:8.1,airRun:6.25,crouch:2.83,crawl:2.21,accel:29,brake:36,
  gravity:18,jump:5.55,jumpBuffer:.12,jumpRefresh:.96,jumpPenalty:.095,airAccel:5.8,
  slide:.54,drag:1.38,slideSpeed:8.46,dive:4.45,diveSpeed:7.2,diveAccel:1.35,lowHold:.213,lowCooldown:.88,
+ railTuck:.548,railReach:3.46,railAir:16.5,railPace:7.32,
  mantleTime:.45,ledgeReach:.72,ledgeMin:.39,ledgeMax:1.13,
  legRadius:.277,legReach:1.26,kneeReach:.78,turnRate:10,crawlTurn:4.9,diveTurn:10.8,unfold:6.6,fov:88
 }

@@ -205,3 +205,18 @@ In the [window check](evidence/actor-window.jpg) at full run and stride phase 1.
 The independent check after setting crawl speed with V1 used V6 at 1490–1536 and 4503–4552 on the 30 Hz viewer grid. The first view starts when the entry lintel leaves the picture and ends with the right jamb nearly clear. The second view takes the upper outside corner of the right jamb as the end marker. Estimated durations are 1.533 and 1.633 s, with roughly ±0.133 s uncertainty from view rotation, stance change and depth. The first pass has an oncoming player, the second has a later turn toward a door. These proxy intervals are less certain than exact plane crossings.
 
 `npx tsx tools/elbow.ts docs/reference/elbow.csv` starts a settled prone carbine at the centre of each opening, looks around the corner in advance and steers through a short curved turn. It crosses the opposite wall plane at 1.56248 s forward and 1.56250 s backward. Both endpoints are 44 mm to one side of centre. For the two forward passes that is approximately +1.9% and −4.3%, with much greater uncertainty in the reference. No retuning. [Every control and position](reference/elbow.csv) is in simulation tick order. Direction 0 means bedroom to darkroom, 1 is the opposite route. The last two columns are local forward and strafe. The yaw column is in radians. The tall clearance test on exit is separate from this speed check.
+
+## Running the atrium roof
+
+V6 shows three runs from the French doors to the Office along the shutter side. I used the first view clear of the near leaves and the last visible sliver of outside trim on entry. These cues can shift with yaw. The weapon stays up and no hand plant is evident during either hop. Foot and button timing are unknown.
+
+| Viewer samples | Seconds | Evidence |
+| --- | ---: | --- |
+| 8636–8693 | 1.900 ± 0.167 | A backpack briefly obscures the far jamb. |
+| 10027–10094 | 2.233 ± 0.167 | Wider sidestep, raises the sight at entry. |
+| 11105–11158 | 1.767 ± 0.133 | Separate take, inspected after selecting the fast inputs. |
+| 11898–11964 | Excluded | Stops outside and shoots. |
+
+The earlier version could climb each rail. It took 3.458 s with the two deliberate approaches in [the trial](../tools/atrium.ts). The quick sequence fell short on both bands. On a moving sprint jump the new controller checks for a side rail or the adjacent end of the front railing within 3.46 m of travel. A player moving at least 4.25 m/s can fold the legs by 0.548 m over 210 ms. Extension runs from 405 to 605 ms and sweeps for contact. Moving the feet up shortens the capsule below the chest. This keeps the same 5.55 m/s jump impulse, 18 m/s² gravity and camera arc on a clear path. Midair acceleration at a railing is 16.5 m/s² toward a 7.32 m/s sprint target. These are chosen approach tolerances and steering settings. They are inferred from the two arcs, the length of the roof and repeated playable attempts. A jump from very close to the side still plants the hand and climbs.
+
+A controlled run with the carbine, separate movement and view axes and two jump presses now takes 2.000 s from plane to plane, 5.26% above the three-run median. The [per-tick data](evidence/atrium.csv.gz) include feet, eye offset, collision height, inputs and both directions. Using W and Shift with a bounded mouse turn instead takes 1.975 s going west and 1.967 s coming back. The faster reference take remains 208 ms quicker than the westward keyboard trial. These trials match the visible waypoints, with a different long gun and estimated starting momentum. They are independent of real frame rate.

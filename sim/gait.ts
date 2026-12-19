@@ -8,7 +8,10 @@ import {tune} from './tuning.ts'
 export function carriage(p:Player){
  const down=p.hp===0?smooth(clamp((p.hurt-.051)/.527,0,1)):0
  const slide=smooth(clamp(p.slide/.11,0,1))
- const low=Math.max(smooth(clamp((1.05-p.eye)/.52,0,1)),down,slide*.84)
+ // A rail jump raises the soles of the feet. Keep the skeleton above
+ // the hips on the same arc as an ordinary jump, including the hit pose.
+ const uprightEye=p.eye+p.tuck
+ const low=Math.max(smooth(clamp((1.05-uprightEye)/.52,0,1)),down,slide*.84)
  const speed=Math.hypot(p.vx,p.vz),pace=smooth(clamp(speed/.94,0,1))
  const cy=Math.cos(p.bodyYaw),sy=Math.sin(p.bodyYaw)
  const dx=(-cy*p.vx-sy*p.vz)/Math.max(.001,speed)
@@ -17,7 +20,7 @@ export function carriage(p:Player){
  const rear=down?p.rear+(backRoom(p,p.bodyYaw,1.16)-p.rear)*down:slide?.42:p.rear
  const unfold=clamp(rear/tune.legReach,0,1)
  const rise=p.mantle?Math.sin(p.mantle.frac*Math.PI):0
- const h=(.936-Math.min(.333,(1.62-p.eye)*.62))*(1-low)+.307*low+.018*step*Math.abs(Math.sin(p.stride))-.135*down-.129*rise
+ const h=(.936-Math.min(.333,(1.62-uprightEye)*.62)-p.tuck)*(1-low)+.307*low+.018*step*Math.abs(Math.sin(p.stride))-.135*down-.129*rise
  const hipZ=-low*unfold*.51-.12*slide
  const sway=(.027*Math.cos(p.stride)-.015*dx)*step
  const direction=p.damageYaw-p.bodyYaw
@@ -54,7 +57,8 @@ export function gait(p:Player,m:Carriage,i:number){
  const z=dz*lead*step-low*trail+.235*slide+.12*s*rise+.089*s*(1-step)*(1-low)
  const wx=p.x-cy*x+sy*z,wz=p.z-sy*x-cy*z
  const base=p.ground?support(wx,wz,p.y+.22,.075):p.y
- const lift=p.ground?q*q*(.138+.115*p.rush)*step:low?.13:.16+.071*s
+ const tucked=p.tuck/tune.railTuck
+ const lift=p.ground?q*q*(.138+.115*p.rush)*step:low?.13:(.16+.071*s)*(1-.81*tucked)
  const y=.082+clamp(base-p.y,-.335,.22)+lift+rise*(.154+.075*s)+low*(1-unfold)*.127
  return {s,x,y,z,wx,wz,phase,liftOff,lift,swing:q*step,heel:Math.sin(2*t*Math.PI)*q*step}
 }

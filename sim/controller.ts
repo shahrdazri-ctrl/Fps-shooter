@@ -11,7 +11,7 @@ export type Mantle={start:XYZ,end:XYZ,ledge:XYZ,frac:number}
 export function player(id:number){
  return {id,team:id%2,bot:true,life:0,frags:0,deaths:0,hp:rules.hp,outside:0,dead:0,hurt:10,damageYaw:0,
  x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],eyeRate:0,ground:true,land:0,
- stance:0,want:0,lowTime:0,jumpBuffer:0,jumpRest:0,rear:0,rollOver:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
+ stance:0,want:0,lowTime:0,jumpBuffer:0,jumpRest:0,tuck:0,vault:0,rear:0,rollOver:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
  sprint:false,rush:0,stride:0,lean:0,turn:0,slot:0,to:0,swap:0,chamber:guns.map(()=>false),rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
  reload:0,aborted:0,retractTime:0,finishBolt:false,boltPaused:0,boltSerial:0,wantReload:false,empty:false,ads:0,sightExit:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
 }
@@ -78,6 +78,33 @@ function interrupt(p:Player){
  if(p.reload>=h.detach&&p.reload<g.insert)p.recovery=Math.max(p.recovery,abortTime)
  p.reload=0
 }
+// A running takeoff at the side rails can clear the top by folding
+// both legs. The upper trajectory still uses the ordinary jump impulse.
+// A failed or shallow approach must still collide with the rail.
+function runningRail(p:Player,dx:number,dz:number){
+ if(p.y>.08||p.y<-.33||Math.abs(p.x)>5.2||Math.abs(p.z)>4.61)return false
+ const hit=ray({x:p.x,y:p.y+.59,z:p.z},{x:dx,y:0,z:dz},t.railReach,INTERACT)
+ if(!hit||hit.box.kind!=='rail')return false
+ return hit.box.id.includes('court side')||
+  hit.box.id.includes('court railing')&&Math.abs(p.z+dz*hit.dist)>1.46
+}
+function fold(p:Player){
+ if(p.ground||p.stance||!p.vault){
+  p.vault=p.tuck=0
+  return
+ }
+ const phase=p.vault
+ const wanted=t.railTuck*smooth(clamp(phase/.21,0,1))*smooth(clamp((.605-phase)/.20,0,1))
+ let dy=wanted-p.tuck
+ if(dy<0){
+  // The leg extension sweeps as well. Only unfold into the space below
+  // the hips that is still clear after a late landing on the rail.
+  const hit=sweepCapsule(p,t.height[0]-p.tuck,t.radius,0,dy,0)
+  if(hit)dy*=Math.max(0,hit.time-.0001)
+ }
+ p.y+=dy;p.tuck+=dy;p.eye-=dy;p.h=t.height[0]-p.tuck
+ p.vault=phase>.61&&p.tuck<1e-5?0:phase+dt
+}
 function move(p:Player,u:Input,emit:Emit){
  const sx=Math.sin(p.yaw),cz=Math.cos(p.yaw)
  const inputLength=Math.hypot(u.x,u.z)
@@ -113,7 +140,7 @@ function move(p:Player,u:Input,emit:Emit){
    p.lowTime=0
   }
  }
- if(u.press&K.prone)p.want=p.stance===2?0:2
+ if(u.press&K.prone)p.want=(p.vault?p.want:p.stance)===2?0:2
  if(!p.cool&&p.ground&&speed>4.1&&p.stance===0&&(slide||dive)){
   p.cool=t.lowCooldown;p.want=dive?2:0;p.slide=dive?0:t.slide;p.dive=dive
   if(dive){p.vy=t.dive;p.ground=false}
@@ -133,12 +160,17 @@ function move(p:Player,u:Input,emit:Emit){
    interrupt(p);p.fireQueue=0
    return
   }
+  if(run&&speed>=4.25&&runningRail(p,dx/direction,dz/direction))p.vault=dt
   p.vy=t.jump*(1-t.jumpPenalty*p.jumpRest/t.jumpRefresh)
   p.jumpRest=t.jumpRefresh;p.ground=false
  }
  p.jumpBuffer=Math.max(0,p.jumpBuffer-dt)
  p.slide=Math.max(0,p.slide-dt)
- posture(p,p.slide||p.dive?2:p.want)
+ // Queue stance requests until contact. A prone toggle must not
+ // discard the folded height and let a second toggle lift the torso.
+ if(p.vault&&!p.ground)p.stance=0
+ else posture(p,p.slide||p.dive?2:p.want)
+ fold(p)
  // A seated slide has a different profile from a crawl. Keep a low
  // envelope if a step or an overhang already constrains the shoulders.
  if(p.slide&&clear(p.x,p.y,p.z,t.slideHeight,t.radius))p.h=t.slideHeight
@@ -149,7 +181,7 @@ function move(p:Player,u:Input,emit:Emit){
  const length=inputLength||1
  const sideWeight=(u.x/length)**2,backWeight=(Math.min(0,u.z)/length)**2
  const directional=1-sideWeight*(1-(run?t.runSide:t.strafeScale))-backWeight*(1-(run?t.runBack:t.backScale))
- const hip=p.stance===2?t.crawl:p.stance===1?t.crouch:p.sprint?t.run:!p.ground&&run?t.airRun:t.walk
+ const hip=p.stance===2?t.crawl:p.stance===1?t.crouch:p.sprint?t.run:!p.ground&&run?(p.vault?t.railPace:t.airRun):t.walk
  const sight=p.stance?hip*t.lowAimScale:t.aimWalk
  const target=(hip+(sight-hip)*p.ads)*directional*(p.slot===1?.93:1)
  if(p.slide){
@@ -161,7 +193,7 @@ function move(p:Player,u:Input,emit:Emit){
   // Preserve the faster hip brake when clearing sprint velocity.
   const floorAccel=t.accel+(t.aimAccel-t.accel)*p.ads
   const brake=t.brake+(t.aimBrake-t.brake)*p.ads*smooth(clamp((t.walk+.75-speed)/1.06,0,1))
-  const rate=p.ground?(moving?floorAccel:brake):p.dive?t.diveAccel:t.airAccel
+  const rate=p.ground?(moving?floorAccel:brake):p.dive?t.diveAccel:p.vault?t.railAir:t.airAccel
   const k=Math.min(1,rate*dt/(Math.hypot(x,z)||1))
   p.vx+=x*k;p.vz+=z*k
  }
@@ -193,7 +225,7 @@ function move(p:Player,u:Input,emit:Emit){
  // overhead ray below limits the lift inside a real opening.
  const seated=t.slide-p.slide<t.slideRise?t.slideEye:t.slideExit
  const high=t.eye[0]+(t.sprintEye-t.eye[0])*p.rush
- const targetEye=p.slide?seated:p.stance?t.eye[p.stance]:high
+ const targetEye=p.slide?seated:p.stance?t.eye[p.stance]:high-p.tuck
  const omega=p.slide?t.eyeSlide:p.dive?t.eyeDive:t.eyeStand
  const distance=p.eye-targetEye,decay=Math.exp(-omega*dt)
  const c=p.eyeRate+omega*distance
