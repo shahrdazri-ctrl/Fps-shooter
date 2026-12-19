@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {CROSS} from '../map/measurements.ts'
 import {Match} from '../sim/match.ts'
 import {dist,line,nearest} from '../sim/nav.ts'
 import {eye} from '../sim/controller.ts'
@@ -49,8 +50,8 @@ test('a bot can replay its decisions from the same seed through multiple lives',
 test('a wounded bot brakes after a scaffold landing instead of sliding off it',()=>{
  const m=new Match()
  const [p,q]=m.state.players
- Object.assign(p,{x:0,y:-.1,z:11.5,vx:6.15,vz:0,hurt:.12,bot:true,yaw:Math.PI/2})
- Object.assign(q,{x:4.25,y:-.045,z:11.5,bot:false})
+ Object.assign(p,{x:CROSS,y:-.1,z:11.5,vx:6.15,vz:0,hurt:.12,bot:true,yaw:Math.PI/2})
+ Object.assign(q,{x:CROSS+4.25,y:-.045,z:11.5,bot:false})
  for(const other of m.state.players.slice(2))Object.assign(other,{hp:0,dead:99})
  for(let i=0;i<105;i++){
   m.step(new Map())
@@ -63,8 +64,8 @@ test('a crouched defender leaves sights and jumps to the platform from either si
   const m=new Match(),p=m.state.players[0]
   for(const other of m.state.players.slice(1))Object.assign(other,{hp:0,dead:99})
   const b=m.brains[0]
-  Object.assign(p,{x:-dir*3.52,y:-.045,z:11.23,bot:true,yaw:dir*Math.PI/2,ads:1,h:1.24,stance:1,want:1,eye:1.07})
-  const landing=nearest({x:-dir,y:-.1,z:11.5})!
+  Object.assign(p,{x:CROSS-dir*3.52,y:-.045,z:11.23,bot:true,yaw:dir*Math.PI/2,ads:1,h:1.24,stance:1,want:1,eye:1.07})
+  const landing=nearest({x:CROSS-dir,y:-.1,z:11.5})!
   b.route=[landing];b.plan=1.5
   let airborne=false,landed=false
   for(let j=0;j<150;j++){
@@ -72,6 +73,6 @@ test('a crouched defender leaves sights and jumps to the platform from either si
    if(p.vy>2)airborne=true
    if(airborne&&p.ground){landed=true;break}
   }
-  assert.ok(landed&&Math.abs(p.x)<1.34&&p.stance===0)
+  assert.ok(landed&&Math.abs(p.x-CROSS)<1.34&&p.stance===0)
  }
 })

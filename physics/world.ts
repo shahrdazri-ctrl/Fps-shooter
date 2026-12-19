@@ -23,7 +23,7 @@ function around(x:number,z:number,u:number,v:number,r:number,layer=BODY) {
 export type Hit={dist:number,nx:number,ny:number,nz:number,box:Block}
 export function ray(o:XYZ,d:XYZ,max=40,layer=SHOT,pad=0):Hit|null{
  let hit:Hit|null=null
- const farX=clamp(o.x+d.x*max,-25,16),farZ=clamp(o.z+d.z*max,-14,14)
+ const farX=clamp(o.x+d.x*max,-25,25),farZ=clamp(o.z+d.z*max,-14,14)
  for(const b of around(o.x,o.z,farX,farZ,pad,layer)){
   let near=0,far=max,nx=0,ny=0,nz=0
   for(let i=0;i<3;i++){

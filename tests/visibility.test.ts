@@ -8,7 +8,7 @@ test('portal culling preserves visible rays, excludes obstructed rooms and opens
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  let samples=0,hidden=0
  for(let j=0;j<9200;j++){
-  const x=rnd()*36-22.5,z=rnd()*21-9.5,y=.45+rnd()*1.42
+  const x=rnd()*45-22.5,z=rnd()*21-9.5,y=.45+rnd()*1.42
   const a=rnd()*Math.PI*2,h=.8
   const mask=visible(x,z,a,h)
   if(!mask||!clear(x,0,z,y,.22))continue
@@ -23,5 +23,5 @@ test('portal culling preserves visible rays, excludes obstructed rooms and opens
   }
  }
  assert.ok(samples>5000&&hidden>300)
- assert.equal(visible(5,7.7,0,.9),null)
+ assert.equal(visible(4.65,7.7,0,.9),null)
 })

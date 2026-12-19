@@ -1,5 +1,5 @@
 export const dt=1/120
-export const tune={height:[1.8,1.24,.70],eye:[1.62,1.07,.52],eyeSlide:34,eyeStand:23,eyeDive:19,radius:.32,walk:3.55,run:8.1,airRun:6.25,crawl:1.21,accel:29,brake:36,gravity:18,jump:5.55,slide:.54,drag:1.38,dive:4.45,step:.21,fov:88}
+export const tune={height:[1.8,1.24,.70],eye:[1.62,1.07,.52],eyeSlide:34,eyeStand:23,eyeDive:19,radius:.32,walk:3.55,run:8.1,airRun:6.25,crouch:2.83,crawl:2.21,accel:29,brake:36,gravity:18,jump:5.55,slide:.54,drag:1.38,dive:4.45,step:.21,fov:88}
 export const guns=[
  {name:'Kestrel 35',type:'CARBINE',mag:35,res:140,rpm:700,ads:.196,damage:27,reload:1.73,insert:1.12,kick:.017,spread:.041,auto:true},
  {name:'Morrow 5',type:'BOLT ACTION',mag:5,res:30,rpm:57,ads:.37,damage:112,reload:2.4,insert:1.63,kick:.081,spread:.075,auto:false},

@@ -15,30 +15,37 @@ Woffice,door,x,-10.65,1.52,1.57,0,2.45
 gallery,door,z,4.6,-14.83,2.06,0,2.67
 Wsleep,door,x,-9.1,7.5,1.38,0,2.4
 Whall,door,z,4.6,-7.99,1.42,0,2.39
-Wstudy vent,vent,x,-3.3,5.17,0.57,1.04,1.51
-Wstudy door,door,x,-3.3,8.86,1.34,0,2.49
 Wterrace,french,z,10,-19.62,2.44,0,2.68
 window one,shutter,z,10,-15.01,1.45,0.81,2.68
 window two,shutter,z,10,-10.54,1.45,0.81,2.68
 Wgarden,french,z,10,-5.85,2.55,0,2.68
-Epicture window,glass,x,14,0.6,2.7,0.66,2.75
-Ecook,arch,z,-4.6,9.42,2.64,0,2.65
+Epicture window,glass,x,23,-0.6,2.52,0.64,2.84
+Eshade,glass,x,23,3.65,1.82,0.59,2.83
+Eshade2,glass,x,23,6.46,1.82,0.59,2.83
+Ecook,arch,z,-4.6,19.47,2.64,0,2.65
+Eservice,arch,x,14,-7.22,3.49,0,2.95
+entry east,door,z,-4.6,12.3,2.08,0,2.59
 Elane,arch,x,5,-7.02,2.12,0,2.63
-Ehall,door,z,4.6,6.53,1.6,0,2.49
-Ethrow,vent,z,4.6,8.45,0.59,1.03,1.49
-Esleep,door,z,4.6,10.5,1.63,0,2.49
-Estudy door,door,x,5,6.14,1.52,0,2.49
-east crawl,crawl,x,5,7.76,1.19,0,0.84
-Estudy vent,vent,x,5,8.9,0.57,1.04,1.51
-Estudio exit,door,z,10,3.88,1.5,0,2.49
-Egarden,french,z,10,8.38,2.48,0,2.7
-Ebed light,glass,z,10,12,1.42,1,2.55
-Wlight,glass,x,-5,-2.7,1.38,0.9,2.6
-Wcourt doors,french,x,-5,0.92,2.63,0,2.68
-Elight,glass,x,5,-2.7,1.38,0.9,2.6
-Ecourt doors,french,x,5,0.92,2.63,0,2.68
+bed vent,vent,x,-3.3,5.14,0.55,1.04,1.51
+east crawl,crawl,x,4.65,6.22,1.34,0,1.19
+Esleep,door,x,4.65,8.8,1.41,0,2.44
+Ebed light,shutter,z,10,-1.98,1.41,1,2.55
+Egarden,french,z,10,1.933,2.53,0,2.7
+hall blind,shutter,z,10,7.52,1.41,1,2.55
+hall blind 2,shutter,z,10,12.9,1.41,1,2.55
+watch balcony,french,z,10,19.67,2.48,0,2.7
+Ethrow,vent,z,-1.43,8.45,0.71,2.49,2.99
+Estudy door,door,x,10.65,2.59,1.83,0,2.53
+Ehall,door,z,4.6,9.14,1.72,0,2.45
+dark crawl,crawl,z,4.6,6.6,1.34,0,1.19
+equipment,door,x,16.4,-2.52,1.58,0,2.53
+breach,broken,x,16.4,2.8,2.19,0,2.46
+hearth door,door,x,16.4,8.58,2.24,0,2.53
+Ehall return,door,z,7.05,9.14,2.13,0,2.59
+Wlight,shutter,x,-5,-2.86,1.38,0.9,2.6
+Wcourt doors,door,x,-5,0,1.61,0,2.68
+Elight,shutter,x,5,-2.86,1.38,0.9,2.6
+Ecourt doors,french,x,5,0,2.38,0,2.68
 Ewash,door,z,-8.45,3.2,1.34,0,2.34
 Wwash,door,z,-10,-12.35,1.473,0,2.49
 Wbasin light,glass,z,-12.76,-12.35,1.24,1.21,2.7
-cross vent,vent,x,0,7,0.54,1.12,1.63
-breach,broken,x,8.02,2.8,2.19,0,2.46

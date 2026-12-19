@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {control,player,mantle,type Player} from '../sim/controller.ts'
 import {dt,idle,K} from '../sim/tuning.ts'
 import {clear,ray,support,travel} from '../physics/world.ts'
-import {portals,SHOT,THROW} from '../map/measurements.ts'
+import {CROSS,portals,SHOT,THROW} from '../map/measurements.ts'
 import {Match} from '../sim/match.ts'
 function start(x:number,z:number){
  const y=support(x,z,.12)
@@ -17,7 +17,7 @@ test('each portal exercised both ways at a valid height',()=>{
  for(const v of portals){
   const a=v.axis==='x'
   for(const dir of [-1,1]){
-   const gap=v.style==='crawl'||v.id==='breach'||v.id.includes('study')?.53:.43
+   const gap=v.style==='crawl'||v.id==='breach'||v.id==='hearth door'||v.id==='equipment'||v.id.includes('study')?.53:.43
    const x=a?v.at-dir*gap:v.c,z=a?v.c:v.at-dir*.43
    const o={x,y:(v.top+v.sill)/2,z},d={x:a?dir:0,y:0,z:a?0:dir}
    if(v.style==='glass'||v.style==='shutter'){assert.ok(ray(o,d,.86,SHOT));continue}
@@ -26,14 +26,15 @@ test('each portal exercised both ways at a valid height',()=>{
    if(v.style==='vent'){
     assert.ok(!clear(a?v.at:v.c,0,a?v.c:v.at,.7));continue
    }
-   const p=start(x,z)
    const low=v.style==='crawl'
-   drive(p,d.x,-d.z,low?54:42,0,low?K.prone:0,0)
+   const p=low?Object.assign(player(0),{x,z,h:.7,eye:.52,stance:2,want:2}):start(x,z)
+   const yaw=Math.atan2(d.x,-d.z)
+   drive(p,0,1,low?30:42,0,0,yaw)
    if(low){
-    assert.ok(Math.abs(p.x-5)<.18,JSON.stringify(p))
-    drive(p,d.x,-d.z,2,0,K.prone)
+    assert.ok(Math.abs((a?p.x:p.z)-v.at)<.18,JSON.stringify(p))
+    drive(p,0,1,2,0,K.prone,yaw)
     assert.equal(p.stance,2);assert.ok(p.eye<=.64)
-    drive(p,d.x,-d.z,78)
+    drive(p,0,1,78,0,0,yaw)
    }
    assert.ok(((a?p.x:p.z)-v.at)*dir>.31,v.id+' '+[dir,p.x,p.y,p.z,p.stance])
   }
@@ -41,12 +42,12 @@ test('each portal exercised both ways at a valid height',()=>{
 })
 test('both full kitchen sprints and reverse, stop against counter edge',()=>{
  for(const s of [-1,1]){
-  const p=start(s>0?-20:11,-7.13)
+  const p=start(s>0?-20:20,-7.13)
   drive(p,s,0,670,K.run)
-  assert.ok(p.x*s>(s>0?10.6:19.6),String(p.x))
+  assert.ok(p.x*s>(19.6),String(p.x))
   drive(p,-s,0,695,K.run)
-  assert.ok(p.x*s< (s>0?-19.6:-10.25),String(p.x))
-  const q=start(s<0?-16:7,-7.13)
+  assert.ok(p.x*s< (-19.6),String(p.x))
+  const q=start(s<0?-16:16,-7.13)
   drive(q,0,-1,160,K.run)
   assert.ok(q.z< -6.24&&q.z> -6.27)
  }
@@ -67,16 +68,16 @@ test('two roof bands stay supported across the court, central fall is fatal',()=
 test('south double jump and intentional misses',()=>{
  for(const dir of [-1,1]){
  for(const launch of [41,48,54,60]){
- const p=start(-dir*6.21,11.49)
+ const p=start(CROSS-dir*6.21,11.49)
  drive(p,dir,0,launch,K.run)
- assert.ok(p.x*dir< -3.2)
+ assert.ok((p.x-CROSS)*dir< -3.2)
  drive(p,dir,0,78,K.run,K.jump)
- assert.ok(p.ground&&Math.abs(p.x)<1.22,JSON.stringify(p))
+ assert.ok(p.ground&&Math.abs(p.x-CROSS)<1.22,JSON.stringify(p))
  drive(p,dir,0,5,K.run)
  drive(p,dir,0,82,K.run,K.jump)
- assert.ok(p.ground&&p.x*dir>3.4,JSON.stringify(p))
+ assert.ok(p.ground&&(p.x-CROSS)*dir>3.4,JSON.stringify(p))
  }
- const q=start(-dir*4.28,11.49);drive(q,dir,0,55);drive(q,0,0,140)
+ const q=start(CROSS-dir*4.28,11.49);drive(q,dir,0,55);drive(q,0,0,140)
  assert.ok(q.y< -3.4)
  }
 })
@@ -123,11 +124,52 @@ test('eye keeps momentum on slide entry and respects low headroom',()=>{
   if(j===0)assert.ok(p.h===.7&&p.eye>1.5)
  }
  for(const dir of [-1,1]){
-  const q=Object.assign(start(5-dir*.51,7.76),{vx:6.25*dir})
+  const q=dir===1?Object.assign(start(4.65-.51,6.22),{vx:6.25}):Object.assign(start(6.6,4.6-.51),{vz:6.25})
   for(let j=0;j<40;j++){
-   drive(q,dir,0,1,0,j===0?K.slide:0)
+   drive(q,0,1,1,0,j===0?K.slide:0,dir===1?Math.PI/2:Math.PI)
    assert.ok(clear(q.x,q.y,q.z,q.eye+.075,.074))
   }
-  assert.ok((q.x-5)*dir>.5)
+  assert.ok((dir===1?q.x-4.65:q.z-4.6)>.5)
+ }
+})
+
+test('mantle the courtyard sides both ways and stay outside the shaft',()=>{
+ for(const x of [-4.15,4.15])for(const dir of [-1,1]){
+  const p=start(x,dir*2.01)
+  drive(p,0,-dir,1,0,K.jump)
+  assert.ok(p.mantle)
+  drive(p,0,-dir,55)
+  assert.ok(p.ground&&p.y>.99&&Math.abs(Math.abs(p.z)-2.5)<.05)
+  drive(p,0,-dir,39)
+  drive(p,0,0,43)
+  assert.ok(p.ground&&p.y>-.32&&p.y<.1&&Math.abs(p.z)>3,JSON.stringify(p))
+  for(let i=0;i<80&&Math.abs(p.z)>3.06;i++)drive(p,0,dir,1)
+  drive(p,0,dir,1,0,K.jump)
+  assert.ok(p.mantle,JSON.stringify(p))
+  drive(p,0,dir,94)
+  drive(p,0,0,32)
+  assert.ok(p.ground&&Math.abs(p.y+.045)<.001&&Math.abs(p.z)<2)
+ }
+})
+test('the shared bedroom balcony supports an uninterrupted sprint both directions',()=>{
+ for(const dir of [-1,1]){
+  const p=start(dir===1?-5.85:1.933,11.49)
+  drive(p,dir,0,120,K.run)
+  drive(p,0,0,44)
+  assert.ok(p.ground&&Math.abs(p.y+.045)<.001)
+  assert.ok(Math.abs(p.x-(dir===1?1.933:-5.85))<.32)
+ }
+})
+test('crawl round the enclosed corner from each room and exit standing',()=>{
+ for(const reverse of [false,true]){
+  const p=reverse?start(6.6,3.87):start(3.87,6.22)
+  const enter=reverse?Math.PI:Math.PI/2,leave=reverse?-Math.PI/2:0
+  drive(p,0,1,reverse?131:152,0,K.prone,enter)
+  assert.ok(p.stance===2&&Math.abs(p.x-6.6)<.135&&Math.abs(p.z-6.22)<.135,JSON.stringify(p))
+  drive(p,0,0,10,0,K.jump,leave)
+  assert.ok(p.stance===2&&p.want===0&&p.eye<.55)
+  drive(p,0,1,reverse?148:132,0,0,leave)
+  assert.ok(Number(p.stance)===0&&p.ground,JSON.stringify(p))
+  assert.ok(reverse?p.x<4.2:p.z<4.14)
  }
 })

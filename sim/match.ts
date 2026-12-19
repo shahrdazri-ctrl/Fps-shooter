@@ -8,7 +8,7 @@ type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
 const starts=[
  [[salon[0],salon[2]],[-19.45,-3.4],[-20.92,-8.25],[-15.85,-8.37],[-7.48,8.95],[-18.35,.93],[-7.3,3.25],[-20.17,-6.43],[-13.78,7.19],[-6.16,11.1],[-19.41,7.15],[-6.57,-7.13],[-4.2,2.2]],
- [[12.97,-.02],[10.32,-3.4],[11.92,-8.25],[8.85,-8.37],[9.45,8.95],[6.53,3.52],[6.82,6.15],[12.1,-6.43],[4.12,7.22],[11.76,11.1],[9.75,5.37],[6.57,-7.13],[4.2,2.2]]
+ [[21.97,-.02],[19.32,-3.4],[20.92,-8.25],[17.85,-8.37],[18.45,8.95],[8.53,3.52],[8.62,6.15],[21.1,-6.43],[13.12,7.72],[20.76,11.1],[19.75,5.37],[6.57,-7.13],[12.2,2.2]]
 ]
 const spawns=starts.flat().map(([x,z])=>({x,y:support(x,z,.15),z}))
 function sphere(o:XYZ,d:XYZ,c:XYZ,r:number){
@@ -138,7 +138,7 @@ export class Match {
    if(p.hp<=0){if((p.dead-=dt)<=0)this.spawn(p);continue}
    const cmd=p.bot?decide(p,this.brains[p.id],s.players,s.tick,this.rnd):inputs.get(p.id)??{...idle,yaw:p.yaw,pitch:p.pitch}
    control(p,cmd,this.emit)
-   if(p.y< -3.4||p.x< -25||p.x>16||p.z>14)this.damage(p,p,999)
+   if(p.y< -3.4||p.x< -25||p.x>25||p.z>14)this.damage(p,p,999)
   }
   for(let i=s.bombs.length-1;i>=0;i--){
    const b=s.bombs[i],v=b.v,by=s.players[b.by]

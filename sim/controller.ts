@@ -22,9 +22,12 @@ export function arc(m:Mantle,k:number):XYZ{
 }
 export function mantle(p:Player,dx:number,dz:number){
  const hit=ray({x:p.x,y:p.y+.44,z:p.z},{x:dx,y:0,z:dz},.72,BODY)
- if(!hit||hit.box.kind!=='cover')return null
+ if(!hit)return null
+ const rail=hit.box.kind==='rail'&&hit.box.id.includes('court side')
+ if(!rail&&hit.box.kind!=='cover')return null
  const start={x:p.x,y:p.y,z:p.z}
- const x=p.x+(hit.dist+.36)*dx,z=p.z+(hit.dist+.36)*dz,y=support(x,z,p.y+1.13,.13)
+ const reach=hit.dist+(rail?.04:.36)
+ const x=p.x+reach*dx,z=p.z+reach*dz,y=support(x,z,p.y+(rail?1.36:1.13),.13)
  if(y<p.y+.39||Math.abs(y-hit.box.y-hit.box.h/2)>.01)return null
  const m={start,end:{x,y,z},frac:0}
  for(let j=0;j<=24;j++){const q=arc(m,j/24);if(!clear(q.x,q.y,q.z,p.h))return null}
@@ -87,7 +90,7 @@ function move(p:Player,u:Input,emit:Emit){
  posture(p,p.slide||p.dive?2:p.want)
  p.sprint=run&&!p.stance&&p.ground&&!p.slide&&!p.dive&&p.age>.14
  p.rush=ease(p.rush,Number(p.sprint),p.sprint?10:18)
- const target=(p.stance===2?t.crawl:p.stance===1?2.34:p.sprint?t.run:!p.ground&&run?t.airRun:t.walk)*(1-.42*p.ads)*(p.slot===1?.93:1)
+ const target=(p.stance===2?t.crawl:p.stance===1?t.crouch:p.sprint?t.run:!p.ground&&run?t.airRun:t.walk)*(1-.42*p.ads)*(p.slot===1?.93:1)
  if(p.slide){
   const drag=Math.exp(-dt*t.drag)
   p.vx=p.vx*drag+dx*dt*2;p.vz=p.vz*drag+dz*dt*2

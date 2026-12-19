@@ -24,7 +24,8 @@ export class Scenery{
    edge.position.set(x,y,z);this.debug.add(edge)
    if(kind==='wall'){
     const side=w<d,span=side?d:w
-    if(y-h/2<.05&&h>.5){
+    const plain=b.id.startsWith('duct')||b.id.startsWith('darkroom')||b.id.startsWith('Ebed')||b.id.startsWith('bed ')
+    if(y-h/2<.05&&h>.5&&!plain){
      for(const [e,t,col] of [[.093,.185,ivory],[.18,.042,0xb48c56],[.23,.034,ivory],[1.19,.059,ivory],[1.226,.019,0xa28659]]){
       if(h<e+.02)continue
       this.box(x,e,z,w+(side?.05:0),t,d+(!side?.05:0),col)

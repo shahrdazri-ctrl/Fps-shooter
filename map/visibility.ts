@@ -8,10 +8,10 @@ const gates:Gate[]=[]
 for(const [id,x0,x1,z0,z1] of [
  ['bath',-14,-10.7,-12.76,-10],['wn',-23,-5,-10,-4.6],['dining',-23,-16.4,-4.6,2.41],['salon',-23,-16.4,2.41,10],
  ['foyer',-16.4,-10.65,-4.6,4.6],['office',-10.65,-5,-4.6,4.6],
- ['gallery',-16.4,-9.1,4.6,10],['ws',-9.1,-3.3,4.6,10],['files',-3.3,0,4.6,10],
- ['mn',-5,5,-10,-4.6],['mc',-5,5,-4.6,4.6],['ms',0,5,4.6,10],
- ['en',5,14,-10,-4.6],['ec',5,14,-4.6,4.6],['es',5,14,4.6,10],
- ['bal',-23,14,10,12.4]
+ ['gallery',-16.4,-9.1,4.6,10],['ws',-9.1,-3.3,4.6,10],['striped',-3.3,4.65,4.6,10],
+ ['mn',-5,5,-10,-4.6],['mc',-5,5,-4.6,4.6],['duct',4.65,5,4.6,10],
+ ['en',5,23,-10,-4.6],['ec',5,16.4,-4.6,10],['es',16.4,23,-4.6,10],
+ ['bal',-23,23,10,12.4]
 ] as const)cells.push({id,x0,x1,z0,z1})
 export function cell(x:number,z:number,border=0){
  return cells.find(c=>x>c.x0+border&&x<c.x1-border&&z>c.z0+border&&z<c.z1-border)?.id
@@ -26,6 +26,7 @@ for(const v of portals){
  const span=v.width*.5+.16
  gates.push({a,b,x0:x-(along?0:span),x1:x+(along?0:span),z0:z-(along?span:0),z1:z+(along?span:0)})
 }
+gates.push({a:'duct',b:'ec',x0:5,x1:5,z0:4.6,z1:10})
 const tau=Math.PI*2
 function relative(a:number,base:number){return a-Math.round((a-base)/tau)*tau}
 export function visible(x:number,z:number,heading:number,halfFov:number){

@@ -17,7 +17,7 @@ function direct(o:XYZ){
 }
 const out:number[]=[]
 const rays=48
-for(let j=0;j<3;j++)for(let z=-14;z<=13;z++)for(let x=-24;x<=15;x++){
+for(let j=0;j<3;j++)for(let z=-14;z<=13;z++)for(let x=-24;x<=24;x++){
  const o={x:x+.03,y:.4+j*1.21,z:z+.04},gi=[0,0,0]
  for(let a=0;a<rays;a++){
   const t=a*2.3999632,v=(a+.5)/rays*2-1,k=Math.sqrt(1-v*v)

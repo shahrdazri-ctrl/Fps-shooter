@@ -1,3 +1,4 @@
+import {CROSS} from '../map/measurements.ts'
 import {support,clear,ray,clamp,type XYZ} from '../physics/world.ts'
 import {eye,delta,type Player} from './controller.ts'
 import {K,idle,type Input} from './tuning.ts'
@@ -11,22 +12,22 @@ const graph=new Map<number,Node>()
 const code=(x:number,z:number)=>Math.round(x*2)*100+Math.round(z*2)
 export function buildNav(){
  if(graph.size)return
- for(let x=-23;x<=14;x+=.5)for(let z=-12.5;z<=12;z+=.5){
+ for(let x=-23;x<=23;x+=.5)for(let z=-12.5;z<=12;z+=.5){
   const y=support(x,z,1.12,.08),key=code(x,z)
-  if(Math.abs(x)<3.9&&Math.abs(z)<4.6&&Math.abs(z)<3.3&&Math.abs(x)<3.76)continue
+  if(Math.abs(z)<3&&Math.abs(x)<3.76)continue
   if(y<-.51||!clear(x,y,z,.7,.347))continue
   const posture=clear(x,y,z,1.8,.347)?0:clear(x,y,z,1.24,.347)?1:2
   graph.set(key,{key,x,y,z,posture,links:[]})
  }
  for(const a of graph.values())for(const d of [1,-1,100,-100,101,-101,99,-99]){
   const b=graph.get(a.key+d)
-  if(!b||b.y-a.y>1.1||a.y-b.y>1.15)continue
+  if(!b||b.y-a.y>1.33||a.y-b.y>1.33)continue
   if(b.y-a.y>.22&&Math.abs(d)!==100&&Math.abs(d)!==1)continue
   const x=(a.x+b.x)/2,z=(a.z+b.z)/2
   if(clear(x,Math.max(a.y,b.y)+.02,z,.7,.334))a.links.push(b)
  }
  for(const s of [-1,1]){
-  const a=graph.get(code(3.5*s,11.5)),b=graph.get(code(1*s,11.5))
+  const a=graph.get(code(CROSS+3.5*s,11.5)),b=graph.get(code(CROSS+1*s,11.5))
   if(a&&b){a.links.push(b);b.links.push(a)}
  }
 }
@@ -54,7 +55,7 @@ export function path(start:XYZ,target:XYZ){
 }
 export function brain(){return {phase:0,variant:-1,leap:0,engage:0,flank:0,target:-1,past:0,reaction:0,last:{x:0,y:0,z:0},route:[] as Node[],goal:0,plan:0,stuck:0,origin:{x:0,y:0,z:0},seen:false,aimY:0}}
 export type Brain=ReturnType<typeof brain>
-const beats=[[10.5,-7.5],[7.5,1.6],[8.5,9],[7.5,-3],[3.9,3.8],[2.8,-7],[8.6,11.5],[3.3,-9.12]]
+const beats=[[19.5,-7.5],[7.5,1.6],[8.5,9],[19.5,-3],[3.9,3.8],[2.8,-7],[18.6,11.5],[3.3,-9.12]]
 const westBeats=[[-18.5,-7.5],[-7.5,1.6],[-13.5,7.5],[-19.5,5.4],[-3.9,3.8],[-2.8,-7],[-6.5,11.5],[-12.5,-11.21]]
 export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number):Input{
  const t=tick/120,o=eye(p)
@@ -105,16 +106,16 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
  while(b.route.length&&dist(b.route[0],p)<.32)b.route.shift()
  const next=b.route[0]
  if(b.leap&&p.ground)b.leap=0
- const gap=next&&p.z>10.7&&next.z>10.8&&Math.abs(next.x-p.x)>1.72&&Math.abs(p.x)<4
+ const gap=next&&p.z>10.7&&next.z>10.8&&Math.abs(next.x-p.x)>1.72&&Math.abs(p.x-CROSS)<4
  if(gap||b.leap){
   const dir=b.leap||Math.sign(next.x-p.x)
   const drift=11.49-p.z
   let steer=clamp(2.4*drift-.27*p.vz,-1,1)
   // Reversing direction on the middle platform needs a run-up to its edge.
-  const edge=Math.abs(p.x)<2?1.26: -3.2
+  const edge=Math.abs(p.x-CROSS)<2?1.26: -3.2
   // A wounded fighter can reach this node crouched or still sighted.
   // Make room for a run-up before trying to clear the 1.94 m gap.
-  const margin=edge-dir*p.x
+  const margin=edge-dir*(p.x-CROSS)
   if(p.ground&&!b.leap){
    if(p.stance&&!p.slide)press|=p.stance===2?K.prone:K.low
    if(p.stance||p.ads>.23||margin<.2&&p.vx*dir<2.96){
@@ -151,7 +152,7 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d
   yaw+=clamp(delta(yaw,Math.atan2(dx,-dz)),-.054,.054)
   if(p.stance!==next.posture&&!p.slide&&p.ground&&!p.want!==!next.posture)press|=next.posture===2||p.stance===2?K.prone:K.low
-  if(p.ground&&next.y>p.y+.305&&Math.abs(p.x)>5)press|=K.jump
+  if(p.ground&&next.y>p.y+.305)press|=K.jump
   if(b.variant%3!==1||p.z>10)held|=K.run
   if(p.sprint&&p.ground&&p.cool===0&&Math.abs(p.z+7)<.32&&Math.abs(p.x)<4&&rnd()<.006)press|=K.slide
  }
@@ -161,8 +162,8 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   if(Math.abs(p.x)<3.74&&Math.abs(p.z)>2.74)dz=clamp((Math.sign(p.z)*3.68-p.z)*2.7,-1,1)
   else if(Math.abs(p.z)<3.27&&Math.abs(p.x)<3.98)dx=Math.sign(p.x)
  }
- if(p.ground&&p.z>10&&Math.abs(p.x)<5.5)held&=~K.run
- if(p.ground&&!(press&K.jump)&&(Math.abs(p.x)<5.5||p.z>10)){
+ if(p.ground&&p.z>10&&Math.abs(p.x-CROSS)<5.5)held&=~K.run
+ if(p.ground&&p.y<.9&&!(press&K.jump)&&(Math.abs(p.x)<5.5||p.z>10)){
   const x=p.x+p.vx*.076+dx*.23,z=p.z+p.vz*.076+dz*.23
   if(support(x,z,p.y+.25,.06)<p.y-1.1){
    dx=0;dz=0;held&=~K.run

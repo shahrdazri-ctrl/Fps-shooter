@@ -55,3 +55,9 @@ Run `npx tsx tools/crossing.ts .cache/crossing.csv` for the [paired trial](refer
 | Sound | Filtered noise and oscillators, pan, distance and occlusion filtering, limiter | Chosen synthesis. Supplies shot, mechanism, movement, surface and hit cues. No copied audio. |
 
 The accompanying [test record](validation.md) explains the deterministic traces and their limitations. No model weights were trained.
+
+## The low turn
+
+In V1 the camera drops at 5843–5849 and passes the near plane around 5853 heading 81°. It turns left to face north and passes the second jamb around 5897. Using a 2.44 m standing opening as a scale anchor and three views around 5810, 5834 and 5837 gives a separation near 2.61 m and a low width near 1.38 m. The model uses 2.58 and 1.34 m. The lintel at 1.19 m leaves clearance only when prone. The apparent height near 1.28 m depends on which edge of the trim is read.
+
+[The jamb series](reference/duct.csv) uses the difference of the tangents of the two edge angles relative to north. Divide assumed width by that difference to estimate normal distance. Run `npx tsx tools/lowpass.ts`. Estimated approach speed was 2.12 m/s on 5870–5890 and 2.29 on 7477–7488, uncertainty at least 0.3 m/s. Both informed the final 2.21 m/s. The second approach stops inside. The first has an appreciable turn and a clipped final edge. The straight simulation starts at the first estimated distance with velocity already established. Median / worst absolute residuals in metres changed from 0.094 / 0.529 to 0.226 / 0.321 on the first and 0.244 / 0.377 to 0.051 / 0.068 on the second. The initial residual worsened on the turn. Neither trial independently measures acceleration or crouch speed.

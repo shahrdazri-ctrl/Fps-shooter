@@ -24,10 +24,10 @@ test('fixed time scheduler across refresh rates',()=>{
 })
 test('sight and throw vents exclude motion, eastern crawl rejects standing',()=>{
  for(const l of [SHOT,THROW]){
- assert.equal(ray({x:4.42,y:1.25,z:8.9},{x:1,y:0,z:0},.94,l,.055),null)
- assert.ok(ray({x:4.42,y:1.58,z:8.9},{x:1,y:0,z:0},.94,l))
+ assert.equal(ray({x:-3.8,y:1.25,z:5.14},{x:1,y:0,z:0},.94,l,.055),null)
+ assert.ok(ray({x:-3.8,y:1.58,z:5.14},{x:1,y:0,z:0},.94,l))
  }
- assert.ok(!clear(5,0,8.9,.7));assert.ok(clear(5,0,7.76,.7));assert.ok(!clear(5,0,7.76,1.24))
+ assert.ok(!clear(-3.3,0,5.14,.7));assert.ok(clear(4.65,0,6.22,.7));assert.ok(!clear(4.65,0,6.22,1.24))
 })
 test('transfer is atomic across swap',()=>{
  for(const before of [false,true]){
