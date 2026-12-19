@@ -56,3 +56,5 @@ For the standard production build and full teams use `npm run build && npm run s
 Run `npm run typecheck && npm run lint && npm test && npm run build`. Launch with `npm start` for the development camera. While playing, F2 enters or exits free flight. Use the number keys for the first ten cameras, left and right brackets to cycle through the full set, Space and C for height, and F3 for collision geometry. Production does not expose the inspection controls.
 
 See the [map](docs/map.md), [tuning](docs/tuning.md), [test record and limitations](docs/validation.md), [reference coverage](docs/reference/coverage.csv) and [asset notes](ASSETS.md). The map is an estimate and character animation is procedural. The [reference review](docs/reference/README.md) covered each available overview image and selected full-size sequences. On the test machine with software rendering, even Low averaged only 3.7 frames per second in a 90-second run. Hardware GPU performance remains unmeasured.
+
+For the next development session, see the [agent handoff](HANDOFF.md) for the revision history, test results and remaining checks.
