@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {surface} from './fabric.ts'
 import {clamp,ray} from '../physics/world.ts'
 import {aim,eye,smooth,type Player} from '../sim/controller.ts'
-import {guns,scopeCurve,highCarry} from '../sim/tuning.ts'
+import {guns,scopeCurve,highCarry,tune} from '../sim/tuning.ts'
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const alloy=0x414953,edge=0x677079,brass=0xc78c4d,poly=0x1d222a,wrap=0x30353d,skin=0x985438
 function material(color:number,metal=.22,roughness=.53,cloth=false){
@@ -200,7 +200,7 @@ export class ViewRig {
   const bolt=Math.sin(cycle*Math.PI)
   const shot=Math.exp(-p.age*21)*(i===1?1.6:1)
   const swap=Math.sin(Math.PI*p.swap/.38)
-  const low=p.slide>0?Math.sin(Math.PI*p.slide/.54):p.dive?1:0
+  const low=p.slide>0?Math.sin(Math.PI*p.slide/tune.slide):p.dive?1:0
   const mantle=p.mantle?Math.sin(Math.PI*p.mantle.frac):0
   const f=aim(p.yaw,p.pitch)
   const wall=ray(eye(p),f,.86)
@@ -235,8 +235,13 @@ export class ViewRig {
   if(high>0){
    const h=highCarry[i]
    const dir=(p.vx*Math.cos(p.yaw)+p.vz*Math.sin(p.yaw))*.16
-   w.root.position.lerp(v(h.x+inert*(.017*Math.sin(stride)+this.lag.x)-dir*.01,
-    h.y+inert*(.02*Math.sin(2*stride)+this.lag.y),h.z+.008*Math.sin(stride)),high)
+   // The support wrist crests close to each audible step. Keep the
+   // heavier rifle's vertical travel distinct from the one-handed sidearm.
+   const wave=Math.cos(2*stride+.23)*.86+Math.cos(4*stride-.21)*.14
+   const lift=wave*(i===1?.059:i===0?.038:.029)-.008*Math.cos(stride)
+   const drift=Math.cos(stride+.28)*(i===1?.039:.026)
+   w.root.position.lerp(v(h.x+inert*(drift*speed+this.lag.x)-dir*.01,
+    h.y+inert*(lift*speed+this.lag.y),h.z+motion*.008*Math.sin(stride)),high)
    const carry=new T.Quaternion().setFromEuler(new T.Euler(h.pitch,h.yaw+dir*.085,h.roll+.041*Math.cos(stride)*motion,'YXZ'))
    w.root.quaternion.slerp(carry,high)
   }

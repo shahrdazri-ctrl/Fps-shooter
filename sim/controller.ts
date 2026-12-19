@@ -9,13 +9,20 @@ export function player(id:number){
  return {id,team:id%2,bot:true,life:0,frags:0,deaths:0,hp:rules.hp,dead:0,hurt:10,damageYaw:0,
  x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],eyeRate:0,ground:true,land:0,
  stance:0,want:0,lowTime:0,jumpBuffer:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
- sprint:false,rush:0,stride:0,turn:0,slot:0,to:0,swap:0,chamber:guns.map(()=>false),rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
+ sprint:false,rush:0,stride:0,lean:0,turn:0,slot:0,to:0,swap:0,chamber:guns.map(()=>false),rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
  reload:0,empty:false,ads:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
 }
 export type Player=ReturnType<typeof player>
 export function eye(p:Player):XYZ{return {x:p.x,y:p.y+p.eye,z:p.z}}
 export function aim(yaw:number,pitch:number){return {x:Math.sin(yaw)*Math.cos(pitch),y:Math.sin(pitch),z:-Math.cos(yaw)*Math.cos(pitch)}}
 export const smooth=(k:number)=>k*k*(3-2*k)
+// Distance per alternating foot contact. Speed, not the sprint button,
+// controls cadence while braking, aiming, or reversing.
+export function stepLength(stance:number,speed:number){
+ if(stance)return stance===1?t.stepCrouch:t.stepCrawl
+ const mix=smooth(clamp((speed-t.walk)/(t.run*.91-t.walk),0,1))
+ return t.stepWalk+(t.stepSprint-t.stepWalk)*mix
+}
 export function arc(m:Mantle,k:number):XYZ{
  const {start:a,end:b}=m,f=smooth(clamp((k-.47)/.53,0,1))
  return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*smooth(Math.min(k*2.17,1))+.055*Math.sin(Math.PI*k),z:a.z+(b.z-a.z)*f}
@@ -88,6 +95,9 @@ function move(p:Player,u:Input,emit:Emit){
  p.jumpBuffer=Math.max(0,p.jumpBuffer-dt)
  p.slide=Math.max(0,p.slide-dt)
  posture(p,p.slide||p.dive?2:p.want)
+ // A seated slide has a different profile from a crawl. Keep a low
+ // envelope if a step or an overhang already constrains the shoulders.
+ if(p.slide&&clear(p.x,p.y,p.z,t.slideHeight,t.radius))p.h=t.slideHeight
  p.sprint=run&&!p.stance&&p.ground&&!p.slide&&!p.dive&&p.age>.14
  p.rush=ease(p.rush,Number(p.sprint),p.sprint?10:18)
  const target=(p.stance===2?t.crawl:p.stance===1?t.crouch:p.sprint?t.run:!p.ground&&run?t.airRun:t.walk)*(1-.42*p.ads)*(p.slot===1?.93:1)
@@ -122,12 +132,24 @@ function move(p:Player,u:Input,emit:Emit){
  p.bodyYaw=yaw
  if(p.ground&&!p.slide){
   const before=Math.floor(p.stride/Math.PI)
-  p.stride+=Math.hypot(p.x-a,p.z-b)*Math.PI/(p.sprint?1.63:p.stance?.79:1.27)
+  const moved=Math.hypot(p.x-a,p.z-b)
+  p.stride+=moved*Math.PI/stepLength(p.stance,moved/dt)
   if(Math.floor(p.stride/Math.PI)!==before)emit('step',p)
  }
+ // Bounded screen roll. A forward slide rolls briefly toward the shoulder.
+ // This never changes view yaw, pitch or the shot direction.
+ const side=clamp((p.vx*cz+p.vz*sx)/t.run,-1,1)
+ const slip=p.slide?smooth(clamp(p.slide/t.slide,0,1)):0
+ const roll=p.dive?-t.leanDive*(.36+.64*side):p.slide?-t.leanSlide*(1+side)*slip:-t.leanSide*t.run*side
+ p.lean=ease(p.lean,roll,t.leanRate)
  // Exact damped step for the eye, independent of instantaneous collision height.
  // This also handles a reversal before the old target has settled.
- const targetEye=t.eye[p.stance],omega=p.slide?t.eyeSlide:p.dive?t.eyeDive:t.eyeStand
+ // The eye starts to recover while the legs are still sliding. A short
+ // overhead ray below limits the lift inside a real opening.
+ const seated=t.slide-p.slide<t.slideRise?t.slideEye:t.slideExit
+ const high=t.eye[0]+(t.sprintEye-t.eye[0])*p.rush
+ const targetEye=p.slide?seated:p.stance?t.eye[p.stance]:high
+ const omega=p.slide?t.eyeSlide:p.dive?t.eyeDive:t.eyeStand
  const distance=p.eye-targetEye,decay=Math.exp(-omega*dt)
  const c=p.eyeRate+omega*distance
  p.eye=targetEye+(distance+c*dt)*decay

@@ -87,3 +87,7 @@ Reviewing the [dining return](evidence/dining.jpg) against V0 at 342.23 s reveal
 ### East wing and elbow
 
 Replaced the straight aperture with a left turn and tested it in both directions. The 20 browser traces include a slide, a turn and a standing exit. The 26 tests also include vaults across both ends of both roof bands. Ten simulated minutes gave six rounds, 630 deaths, zero falls and zero invalid poses. The rebuilt static lighting uses 983 proxies, 1,399 charts in a 2,048 × 1,771 atlas and a 49 × 28 × 3 probe lattice. The earlier film and GPU timings precede this change.
+
+### Sliding, sprinting and foot contacts
+
+The 28 tests now check the rifle cadence and the low-to-high profile separately. All passed, along with type checking, lint, production build and 23 browser traces. The new runs in [the compressed trace](evidence/ticks.csv.gz) are `rise`, `gait` and `gait-rifle`. The final four columns are distance phase in radians, projected support wrist band coordinates and world vertical FOV in degrees. [Tuning](tuning.md) separates the trials used for fitting from two checks on other footage. The V0 counter comparison exposed a missing return at the kitchen exit. The clip predates these controller changes.

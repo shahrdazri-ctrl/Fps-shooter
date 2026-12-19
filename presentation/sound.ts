@@ -23,7 +23,7 @@ export function sound(events:Event[],p:Player,at?:number){
   const d=dist(o,e),near=p.id===e.by&&e.type!=='blast',occ=!near&&!line(o,e),now=at??ctx.currentTime
   for(let i=ends.length-1;i>=0;i--)if(ends[i]<now)ends.splice(i,1)
   const gain=prefs.volume*(near?1:(occ?.35:.85)/(1+d*.175))
-  const pan=near?0:((e.x-p.x)*Math.cos(p.yaw)+(e.z-p.z)*Math.sin(p.yaw))/Math.max(1,d)
+  const pan=near?(e.side??0)*.113:((e.x-p.x)*Math.cos(p.yaw)+(e.z-p.z)*Math.sin(p.yaw))/Math.max(1,d)
   function layer(freq:number,amp:number,duration:number,tone=false,delay=0){
    if(ends.length>=(near?64:48))return
    const src=tone?ctx.createOscillator():ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain(),stereo=ctx.createStereoPanner(),t=now+delay
@@ -49,9 +49,15 @@ export function sound(events:Event[],p:Player,at?:number){
    const space=room(e.x,e.z)
    const hard=/kitchen|Landing|balcony|Terrace|Bath/.test(space)
    const rug=space==='Landing'&&Math.abs(e.z+7)<.75||space==='Living room'&&Math.abs(e.x+19.79)<1.59&&Math.abs(e.z-7.63)<1.85
-   if(space==='Atrium')layer(2373,.16,.134)
-   if(rug){layer(445,.21,.122);continue}
-   layer(hard?1835:850,e.type==='land'?.55:.28,.113);layer(hard?212:128,.181,.122,true)
+   const force=(.42+.58*(e.weight??1))*(e.type==='land'?1.5:e.stance===1?.65:1)
+   const pitch=1+.04*(e.side??0)
+   if(e.stance===2&&e.type==='step'){layer(1110,.182*force,.195);layer(462,.17*force,.16,false,.072);continue}
+   if(space==='Atrium')layer(2373,.16*force,.134)
+   if(rug){layer(445,.23*force,.147);layer(744,.135*force,.169,false,.028);continue}
+   layer((hard?2130:1090)*pitch,.33*force,.14)
+   layer((hard?226:179)*pitch,.173*force,.113,true,.006)
+   layer((hard?1123:741)*pitch,.174*force,.135,false,.038)
+   if(near)layer(3160,.036*force,.088,false,.079)
   }else if(e.type==='dive'||e.type==='slide')layer(1500,.43,.49)
   else if(e.type==='reload'){layer(1313,.33,.165);layer(2815,.31,.16,false,.09)}
   else if(e.type==='seat'){layer(3164,.34,.092);layer(241,.27,.143,true)}

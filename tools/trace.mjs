@@ -16,7 +16,7 @@ try{
   a.freeze(true);await a.lightmap
   const r=a.render,m=a.local(),rig=r.rig
   const shot=1,aim=2,run=4,jump=8,prone=32,reload=64,slide=256,dive=512
-  const frames=['name,tick,seconds,axis_x,axis_z,buttons,edges,slot,x,y,z,vx,vy,vz,stance,eye,camera_y,yaw,pitch,roll,ads,fire_ready,rounds,reload,accepted,sight_u,sight_v,grip_u,grip_v,mag_u,mag_v,muzzle_u,muzzle_v,rotation_x,rotation_y,rotation_z,phase']
+  const frames=['name,tick,seconds,axis_x,axis_z,buttons,edges,slot,x,y,z,vx,vy,vz,stance,eye,camera_y,yaw,pitch,roll,ads,fire_ready,rounds,reload,accepted,sight_u,sight_v,grip_u,grip_v,mag_u,mag_v,muzzle_u,muzzle_v,rotation_x,rotation_y,rotation_z,phase,stride,wrist_u,wrist_v,world_fov']
   const summary={}
   // Set an explicit starting coordinate and freeze all other players to isolate traces.
   function play(name,ticks,init,cmd){
@@ -50,14 +50,22 @@ try{
     const ready=+(!p.swap&&!p.mantle&&!p.reload&&p.cycle<=1e-7&&!p.recovery&&p.rounds[p.slot]>0)
     peak=Math.max(peak,Math.hypot(p.vx,p.vz))
     if(events.length)contacts.push([k,...events.map(e=>e.type)])
-    const q=rig.arms[0].palm.position
+    const left=rig.arms.find(arm=>arm.side===-1)
+    const q=left.palm.position
+    const wrist=q.clone().set(-.023,-.052,.054).applyQuaternion(left.palm.quaternion).add(q)
+    const band=wrist.lerp(left.m.position,.19)
     const mag=weapon.mag.getWorldPosition(vector)
     const uv=project(mag)
     const phase=p.mantle?'mantle':p.dive?'dive':p.slide?'slide':p.ground?p.sprint?'sprint':'supported':'air'
-    frames.push([name,k,(k+1)/120,u.x,u.z,u.held,u.press,p.slot,p.x,p.y,p.z,p.vx,p.vy,p.vz,p.stance,p.eye,r.camera.position.y,p.yaw+p.sway,p.pitch+p.kick,r.camera.rotation.z,p.ads,ready,p.rounds[p.slot],p.reload,+firing,.5+optic.x*.5,.5-optic.y*.5,...project(q),...uv,...project(rig.muzzle),...weapon.root.rotation.toArray().slice(0,3),phase].map(x=>typeof x==='number'?+x.toFixed(6):x).join(','))
+    frames.push([name,k,(k+1)/120,u.x,u.z,u.held,u.press,p.slot,p.x,p.y,p.z,p.vx,p.vy,p.vz,p.stance,p.eye,r.camera.position.y,p.yaw+p.sway,p.pitch+p.kick,r.camera.rotation.z,p.ads,ready,p.rounds[p.slot],p.reload,+firing,.5+optic.x*.5,.5-optic.y*.5,...project(q),...uv,...project(rig.muzzle),...weapon.root.rotation.toArray().slice(0,3),phase,p.stride,...project(band),r.camera.fov].map(x=>typeof x==='number'?+x.toFixed(6):x).join(','))
    }
    summary[name]={ticks,peak,firstAim,settle,shots,seat,aligned,end:[p.x,p.y,p.z,p.stance,p.rounds[p.slot]],metres:Math.hypot(pos.x-p.x,pos.z-p.z),contacts}
   }
+  // Constant speed runs. Start with a contact under the left foot.
+  for(const [name,slot,speed] of [['gait',0,8.1],['gait-rifle',1,8.1*.93]]){
+   play(name,169,{x:-18.28,z:7.5,vx:speed,rush:1,sprint:true,eye:1.435,slot},()=>({held:run,z:1}))
+  }
+  play('rise',160,{x:-18.155,z:7.5,vx:8.1,rush:1,sprint:true,eye:1.435},k=>({held:k<48||k>=68?run:aim,z:1,press:k===14?slide:0}))
   play('accelerate',174,{},k=>({held:k<104?run:0,z:k<104?1:0}))
   play('reverse',162,{},k=>({held:run,z:k<91?1:-1}))
   play('strafe',199,{x:-6.7,yaw:0},k=>({x:k<104?1:-1,held:k<110?aim:run}))

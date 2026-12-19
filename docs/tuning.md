@@ -61,3 +61,36 @@ The accompanying [test record](validation.md) explains the deterministic traces 
 In V1 the camera drops at 5843–5849 and passes the near plane around 5853 heading 81°. It turns left to face north and passes the second jamb around 5897. Using a 2.44 m standing opening as a scale anchor and three views around 5810, 5834 and 5837 gives a separation near 2.61 m and a low width near 1.38 m. The model uses 2.58 and 1.34 m. The lintel at 1.19 m leaves clearance only when prone. The apparent height near 1.28 m depends on which edge of the trim is read.
 
 [The jamb series](reference/duct.csv) uses the difference of the tangents of the two edge angles relative to north. Divide assumed width by that difference to estimate normal distance. Run `npx tsx tools/lowpass.ts`. Estimated approach speed was 2.12 m/s on 5870–5890 and 2.29 on 7477–7488, uncertainty at least 0.3 m/s. Both informed the final 2.21 m/s. The second approach stops inside. The first has an appreciable turn and a clipped final edge. The straight simulation starts at the first estimated distance with velocity already established. Median / worst absolute residuals in metres changed from 0.094 / 0.529 to 0.226 / 0.321 on the first and 0.244 / 0.377 to 0.051 / 0.068 on the second. The initial residual worsened on the turn. Neither trial independently measures acceleration or crouch speed.
+
+## Measuring the eye through a slide
+
+[Vertical lines](../tools/eyeline.py) provide pitch and roll with fixed focal length. To remove tilt, rotate the left jamb back around the principal point, then subtract pitch from the angles to its foot and lintel. The eye fraction is the foot's tangent divided by the difference of the two tangents. The scale assumes a 2.40 m opening. The [source measurements](reference/eyeline.csv) contain the input coordinates, angle estimates and a second calculation without zoom. Treat the results as estimates with roughly 0.12–0.15 m uncertainty. Distant lintels and nearly vertical lines make small changes noisy. V2's short sight lift is especially uncertain. Testing a peak focal length of 219 px against a constant 187 px changes the estimate by up to 8.5 cm.
+
+[Replay before](reference/slide-previous.csv) and [after](reference/slide.csv) with the same button sequence. The threshold for the reported comparison is 20 verticals within two pixels and an unobstructed reading. The omitted rows stay in the tables. The simulation column measures the physical eye at each source time before small presentation offsets.
+
+| Approach | Readings used | Median / worst absolute height error before | After |
+| --- | ---: | ---: | ---: |
+| V1 1166–1177 sprint | 12 | 0.167 / 0.303 m | 0.039 / 0.118 m |
+| V2 1131–1160 slide and brief aim | 22 of 30 | 0.347 / 0.650 m | 0.028 / 0.100 m |
+| V1 5508–5528 different rifle | 21 | — | 0.045 / 0.264 m |
+
+The first two sets informed the sprint eye of 1.435 m and low slide eye of 0.874 m. The last is an independent check. The greatest difference there is at 5508, immediately past the arch. The left arm and weapon start coming down before the bedroom. The simulated depth at 5528 was 2.03 m versus about 1.65 m from apparent jamb height. Preserve that discrepancy rather than extrapolating through a deceleration.
+
+V2 shows the barrel dropping at 1131 while moving through the arch. During the low part at 1140–1143 the camera stays above a crawl. The measured recovery crosses approximately 10%, 50% and 90% of the return to sprint near 1145, 1149 and 1154. The controlled run starts a slide at 1133.5 and holds aim from 1142 to 1147. It crosses in 1.034 s against about 1.033 s measured. Both endpoints have 1–2 frames of uncertainty. Keeping the physical slowdown and changing the eye separately preserved the timing. The eye rises toward 1.15 m after 0.344 s, with an overhead ray limiting the lift under a lintel. Under the duct the player finishes in a crawl.
+
+[Another check](reference/counter.csv) uses V0's half-height return during a slide, with a 0.99 m work surface. The onset is uncertain. Starting on samples 58, 60 or 62 gives median errors of 6.1, 3.6 and 8.3 cm and worst errors of 16.7, 11.0 and 16.6 cm respectively. The last few points overlap the beginning of a zoom. This checks the vertical curve only. The original timing here comes from the viewer.
+
+## Cadence
+
+[The bracelet track](reference/rhythm.csv) isolates the gold band against the dark sleeve. Dense wood and an offscreen wrist can fool the detector. A second measurement uses 125–310 Hz peaks in 30 ms windows of mono audio, every 5 ms. On V1 the wrist reaches three clear high points at frames 5500, 5508 and 5517. Nearest sound peaks are 8 ms earlier, 50 ms later and 5 ms later. Listening to 5480–5546 confirms a run of distinct impacts. Five candidates across the run give four intervals of 310, 325, 255 and 280 ms. Other runs include a voice or nearby players. These timings do not isolate a universal boot sound.
+
+At a simulated 7.53 m/s the chosen 2.18 m step gives 0.289 s between contacts. Chromium measured 34–35 ticks at 120 Hz after the change, previously 26. The interval shortens to 32–33 ticks at full carbine sprint. Stride integrates supported distance, blends with speed, and freezes in the air and during slides. The same contacts drive directional audio. The support hand rises near that contact. V0's green weapon has a different grip from the ten-round rifle in V1. The latter informs cadence, not absolute wrist position. In V0 the exposed thumb moves about 90 pixels vertically. Our scoped weapon's wrist proxy travels roughly 81 pixels peak-to-peak on the scripted sprint, previously 28 pixels. These are different anatomical points.
+
+Reproduce after running the local analyzer with the two directories in the [reference notes](reference/README.md).
+
+```sh
+python tools/eyeline.py ../sources > .cache/eyeline.csv
+python tools/rhythm.py ../sources ../analysis > .cache/rhythm.csv
+npx tsx tools/glide.ts .cache/slide.csv
+npx tsx tools/counter.ts .cache/counter.csv
+```

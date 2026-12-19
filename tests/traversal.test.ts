@@ -120,8 +120,10 @@ test('eye keeps momentum on slide entry and respects low headroom',()=>{
   const prev=p.eye
   drive(p,0,1,1,0,j===0?K.slide:0)
   assert.ok(Math.abs(prev-p.eye)<.118)
-  if(j===14)assert.ok(p.eye<.62)
-  if(j===0)assert.ok(p.h===.7&&p.eye>1.5)
+  if(j===14)assert.ok(p.eye>.86&&p.eye<.986)
+  if(j===33)assert.ok(p.eye>.85&&p.eye<.91)
+  if(j===59)assert.ok(p.eye>1.09&&p.eye<1.17)
+  if(j===0)assert.ok(p.h===1.05&&p.eye>1.5)
  }
  for(const dir of [-1,1]){
   const q=dir===1?Object.assign(start(4.65-.51,6.22),{vx:6.25}):Object.assign(start(6.6,4.6-.51),{vz:6.25})
@@ -172,4 +174,30 @@ test('crawl round the enclosed corner from each room and exit standing',()=>{
   assert.ok(Number(p.stance)===0&&p.ground,JSON.stringify(p))
   assert.ok(reverse?p.x<4.2:p.z<4.14)
  }
+})
+
+test('rifle step cadence matches the audio interval and uses ground distance',()=>{
+ const p=Object.assign(start(-18.28,7.5),{vx:8.1*.93,yaw:Math.PI/2,slot:1,sprint:true,rush:1})
+ const contacts:number[]=[]
+ for(let k=0;k<169;k++)control(p,{...idle,yaw:Math.PI/2,held:K.run,z:1},c=>{if(c==='step')contacts.push(k)})
+ assert.equal(contacts.length,4)
+ for(let j=1;j<contacts.length;j++)assert.ok(Math.abs((contacts[j]-contacts[j-1])*dt-.2925)<.011)
+ drive(p,0,0,60)
+ const phase=p.stride
+ drive(p,0,0,120)
+ assert.equal(phase,p.stride)
+ drive(p,0,0,20,0,K.jump)
+ assert.ok(!p.ground&&phase===p.stride)
+})
+test('gallery slide recovers while the player taps aim and keeps contact phase',()=>{
+ const p=Object.assign(start(-18.155,7.5),{vx:8.1,rush:1,eye:1.435})
+ let phase=0
+ for(let k=0;k<160;k++){
+  control(p,{...idle,yaw:Math.PI/2,z:1,press:k===14?K.slide:0,held:k>=48&&k<68?K.aim:K.run})
+  if(k===13)phase=p.stride
+  if(k===40)assert.ok(p.eye>.84&&p.eye<.915&&p.lean<-.01)
+  if(k===62)assert.ok(p.ads>.51&&p.slide>0&&p.eye>1&&p.stride===phase)
+  if(k===98)assert.ok(!p.stance&&p.eye>1.4&&p.eye<1.49)
+ }
+ assert.ok(p.x> -9.1&&p.sprint&&p.ground)
 })

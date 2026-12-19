@@ -3,7 +3,7 @@ import {dt,guns,idle,rules,type Input} from './tuning.ts'
 import {ray,clear,support,type XYZ} from '../physics/world.ts'
 import {THROW,salon} from '../map/measurements.ts'
 import {brain,buildNav,decide,dist,line,nearest,type Brain} from './nav.ts'
-export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,to?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string}
+export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,to?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,side?:number,weight?:number}
 type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
 const starts=[
@@ -94,6 +94,11 @@ export class Match {
  emit=(type:Cue,p:Player)=>{
   const o=eye(p)
   const e:Event={...o,type,id:++this.serial,by:p.id,tick:this.state.tick,slot:p.slot,life:p.life}
+  if(type==='step'||type==='land'){
+   e.stance=p.stance
+   e.side=Math.floor(p.stride/Math.PI)%2?1:-1
+   e.weight=type==='land'?Math.min(1,p.land*9.5):Math.min(1,Math.hypot(p.vx,p.vz)/8)
+  }
   this.events.push(e)
   if(type==='shot')this.shoot(e,p)
   if(type==='throw'){

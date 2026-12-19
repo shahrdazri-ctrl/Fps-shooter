@@ -101,8 +101,12 @@ export class Render{
   const a=smooth(p.ads),bob=Math.min(1,Math.hypot(p.vx,p.vz)*.23)*Number(p.ground&&!p.slide)*(1-a)*prefs.motion
   if(!freeCam){
    const o=eye(p)
-   c.position.set(o.x,p.hp?o.y+(Math.sin(p.stride*2)*.019*bob-p.land*prefs.motion*(1-a)):p.y+.48,o.z)
-   const roll=p.hp?(-p.vx*Math.cos(p.yaw)-p.vz*Math.sin(p.yaw))*.0037*(p.slide?3:1)*prefs.motion:-.6
+   // The footfall is the low point. Lateral displacement follows the
+   // supporting leg. Both offsets vanish at full aim.
+   const lateral=.013*Math.cos(p.stride)*bob
+   const lift=-(.015*Math.cos(p.stride*2)+.002*Math.sin(p.stride*4))*bob
+   c.position.set(o.x+lateral*Math.cos(p.yaw),p.hp?o.y+lift-p.land*prefs.motion*(1-a):p.y+.48,o.z+lateral*Math.sin(p.yaw))
+   const roll=p.hp?p.lean*prefs.motion*(1-.84*a):-.6
    c.rotation.set(p.pitch+p.kick,-p.yaw-p.sway,roll,'YXZ')
    c.fov=prefs.fov-(p.slot===1?11:8)*a
   }
