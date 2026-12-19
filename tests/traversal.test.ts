@@ -111,3 +111,21 @@ test('swept high speed corner, four-way movement, brake and reversal',()=>{
  drive(s,1,0,7,K.run);assert.ok(s.vx<0)
  drive(s,1,0,55,K.run);assert.ok(s.vx>6)
 })
+test('eye keeps momentum on slide entry and respects low headroom',()=>{
+ const p=Object.assign(start(-10,1),{vz:-6.25})
+ for(let j=0;j<120;j++){
+  const prev=p.eye
+  drive(p,0,1,1,0,j===0?K.slide:0)
+  assert.ok(Math.abs(prev-p.eye)<.118)
+  if(j===14)assert.ok(p.eye<.62)
+  if(j===0)assert.ok(p.h===.7&&p.eye>1.5)
+ }
+ for(const dir of [-1,1]){
+  const q=Object.assign(start(5-dir*.51,7.76),{vx:6.25*dir})
+  for(let j=0;j<40;j++){
+   drive(q,dir,0,1,0,j===0?K.slide:0)
+   assert.ok(clear(q.x,q.y,q.z,q.eye+.075,.074))
+  }
+  assert.ok((q.x-5)*dir>.5)
+ }
+})

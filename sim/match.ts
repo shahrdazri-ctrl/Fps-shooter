@@ -17,10 +17,10 @@ export function zones(p:Player){
  const sx=Math.sin(p.bodyYaw),cz=Math.cos(p.bodyYaw)
  const part=(f:number,l:number,k:number,r:number,m=1)=>out.push([{x:p.x+sx*f+cz*l,y:p.y+k,z:p.z-cz*f+sx*l},r,m])
  if(p.stance===2){
- part(.04,0,.51,.164,1.65)
+ part(.04,0,p.eye-.01,.164,1.65)
  for(let i=0;i<5;i++)part(-.16-i*.227,0,.33,.224,i<3?1:.72)
  }else{
- part(0,0,p.h-.16,.17,1.65)
+ part(0,0,p.eye+.02,.17,1.65)
  part(0,0,p.h-.49,.265);part(0,0,p.h-.73,.225)
  for(const s of [-1,1]){
  part(.1,.259*s,p.h-.52,.121,.79)
@@ -114,6 +114,13 @@ export class Match {
   const block=ray(o,d,Math.min(n,length),undefined,.013)
   if(block){e.to=offset(o,d,block.dist);e.material=block.box.mat;return}
   e.to=offset(o,dir,length);e.material=wall?.box.mat
+  // The short segment from eye to barrel is not sufficient at the far lip of a counter.
+  if(length>n){
+   const range=dist(muzzle,e.to)
+   const path={x:(e.to.x-muzzle.x)/range,y:(e.to.y-muzzle.y)/range,z:(e.to.z-muzzle.z)/range}
+   const lip=ray(muzzle,path,range-.001)
+   if(lip){e.to=offset(muzzle,path,lip.dist);e.material=lip.box.mat;return}
+  }
   if(victim){
    e.hit=victim.id;e.head=mul>1;e.material='cloth'
    e.kill=this.damage(victim,p,guns[p.slot].damage*mul)

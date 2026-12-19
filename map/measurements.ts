@@ -41,7 +41,7 @@ const cream=0xe9d9ba,pink=0xe3a68b,oak=0xb97947,green=0x919779
 for(const s of [-1,1]){
  const west=s<0,p=west?'W':'E',wall=west?0xbf986c:green,wallpaper=west?'plaster':'damask'
  deck(p+'salon',9.5*s,0,9,9.2,'parquet',west?0xd3955b:0xa06c48)
- deck(p+'kitchen',9.5*s,-7.3,9,5.4,west?'tile':'checks',cream)
+ deck(p+'kitchen',9.5*s,-7.3,9,5.4,west?'checks':'tile',cream)
  deck(p+'bed',9.5*s,7.3,9,5.4,'parquet',oak)
  deck(p+'study',2.5*s,7.3,5,5.4,'wood',0x734835)
  box(p+'ceiling',9.5*s,H+.11,0,9.1,.22,20,'plaster',0xf8ebd5,'ceiling')

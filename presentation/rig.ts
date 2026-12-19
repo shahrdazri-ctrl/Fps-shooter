@@ -4,7 +4,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {surface} from './fabric.ts'
 import {clamp,ray} from '../physics/world.ts'
 import {aim,eye,smooth,type Player} from '../sim/controller.ts'
-import {guns,scopeCurve} from '../sim/tuning.ts'
+import {guns,scopeCurve,highCarry} from '../sim/tuning.ts'
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const alloy=0x414953,edge=0x677079,brass=0xc78c4d,poly=0x1d222a,wrap=0x30353d,skin=0x985438
 function material(color:number,metal=.22,roughness=.53,cloth=false){
@@ -209,17 +209,16 @@ export class ViewRig {
   this.lag.x=clamp(this.lag.x-(p.yaw-this.prevYaw)*.048,-.034,.034)*Math.exp(-seconds*12)
   this.lag.y=clamp(this.lag.y-(p.pitch-this.prevPitch)*.051,-.026,.026)*Math.exp(-seconds*14)
   this.prevYaw=p.yaw;this.prevPitch=p.pitch
-  const rush=p.rush*free
   const hipX=scope?.28:.184
   const hipZ=scope?-.582:i===2?-.434:-.403
   const lateral=scope?Math.pow(free,2):free
   const height=scope?Math.pow(free,1.45):free
-  w.root.position.set(hipX*lateral+(.017*Math.sin(stride)*speed+this.lag.x)*inert-.042*reload-.029*rush,
-   -w.h-(i===2?.119:.082)*height-.066*rush-.058*low*free+(.013*Math.sin(2*stride)*speed+.0026*Math.sin(time*2.8)+this.lag.y-p.land*.29)*inert+.075*reload-.34*(swap+mantle)-.056*tuck,
-   hipZ+((scope?-.249:i===2?-.303:-.239)-hipZ)*a+.041*shot+.049*rush+.096*tuck-.051*reload)
-  w.root.rotation.set(.069*shot*free+.55*reload+.16*rush-.36*tuck-.53*swap,
-   .156*free+.63*rush+.29*reload+.18*tuck,
-   -.055*free-.38*rush-.41*low*free-.72*reload-.23*bolt+.035*speed*inert*Math.cos(stride),'YXZ')
+  w.root.position.set(hipX*lateral+(.017*Math.sin(stride)*speed+this.lag.x)*inert-.042*reload,
+   -w.h-(i===2?.119:.082)*height-.058*low*free+(.013*Math.sin(2*stride)*speed+.0026*Math.sin(time*2.8)+this.lag.y-p.land*.29)*inert+.075*reload-.34*(swap+mantle)-.056*tuck,
+   hipZ+((scope?-.249:i===2?-.303:-.239)-hipZ)*a+.041*shot+.096*tuck-.051*reload)
+  w.root.rotation.set(.069*shot*free+.55*reload-.36*tuck-.53*swap,
+   .156*free+.29*reload+.18*tuck,
+   -.055*free-.41*low*free-.72*reload-.23*bolt+.035*speed*inert*Math.cos(stride),'YXZ')
   if(scope){
    // Back-project the rear ring and solve root translation against its animated pivot.
    const phase=p.ads*(scopeCurve.length-1),index=Math.min(scopeCurve.length-2,Math.floor(phase))
@@ -228,9 +227,18 @@ export class ViewRig {
    const z=.135/(diam*scale)
    const ring=v(0,w.h,.119).applyQuaternion(w.root.quaternion)
    const reach=clamp(1.778/this.camera.aspect,.67,1.06)
-   w.root.position.set((u-.5)*this.camera.aspect*z*scale*reach-ring.x+this.lag.x*inert-.068*reload-.032*rush,
-    (.5-vv)*z*scale-ring.y+.063*reload+.012*Math.sin(2*stride)*speed*inert-.069*rush-.053*low*free-.35*(swap+mantle)-.064*tuck,
-    -z-ring.z+.052*shot+.04*rush+.066*tuck-.016*reload)
+   w.root.position.set((u-.5)*this.camera.aspect*z*scale*reach-ring.x+this.lag.x*inert-.068*reload,
+    (.5-vv)*z*scale-ring.y+.063*reload+.012*Math.sin(2*stride)*speed*inert-.053*low*free-.35*(swap+mantle)-.064*tuck,
+    -z-ring.z+.052*shot+.066*tuck-.016*reload)
+  }
+  const high=smooth(clamp(p.rush,0,1))*free*(1-reload)*(1-tuck)*(1-swap)
+  if(high>0){
+   const h=highCarry[i]
+   const dir=(p.vx*Math.cos(p.yaw)+p.vz*Math.sin(p.yaw))*.16
+   w.root.position.lerp(v(h.x+inert*(.017*Math.sin(stride)+this.lag.x)-dir*.01,
+    h.y+inert*(.02*Math.sin(2*stride)+this.lag.y),h.z+.008*Math.sin(stride)),high)
+   const carry=new T.Quaternion().setFromEuler(new T.Euler(h.pitch,h.yaw+dir*.085,h.roll+.041*Math.cos(stride)*motion,'YXZ'))
+   w.root.quaternion.slerp(carry,high)
   }
   w.mag.position.y=-.039-away*.29;w.mag.position.x=-away*.057
   w.mag.rotation.z=.27*away
@@ -240,7 +248,7 @@ export class ViewRig {
   this.muzzle.setFromMatrixPosition(w.muzzle.matrixWorld)
   this.flash.position.copy(this.muzzle);this.flare.position.copy(this.muzzle);this.flare.rotation.z=p.serial*3.8
   this.flash.intensity=flash*1.2;this.flare.visible=flash>.03;this.flare.scale.setScalar(flash)
-  this.lens.set(0,w.h,.119).applyMatrix4(w.root.matrixWorld).project(this.camera)
+  this.lens.set(0,w.h,scope?.119:i===2?.035:.016).applyMatrix4(w.root.matrixWorld).project(this.camera)
   for(const arm of this.arms){
    const {side:s,palm,m,bones}=arm,left=s<0
    const grip=left?(i===2?v(-.013,-.083,-.008):v(-.008,-.047,-.298)):v(.009,-.083,.021)

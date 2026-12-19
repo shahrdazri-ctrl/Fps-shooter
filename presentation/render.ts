@@ -3,6 +3,7 @@ import {Actor} from './actors.ts'
 import {Scenery} from './world.ts'
 import {ViewRig} from './rig.ts'
 import {game,prefs} from './input.ts'
+import {textureCache} from './fabric.ts'
 import {Effects} from './effects.ts'
 import {irradiance,tracing} from './lighting.ts'
 import {eye,smooth,type Player} from '../sim/controller.ts'
@@ -10,7 +11,7 @@ import type {State,Event} from '../sim/match.ts'
 import {line} from '../sim/nav.ts'
 import {clamp} from '../physics/world.ts'
 export class Render{
- renderer=new T.WebGLRenderer({canvas:game,antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:true})
+ renderer=new T.WebGLRenderer({canvas:game,antialias:false,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
  scene=new T.Scene()
  camera=new T.PerspectiveCamera(70,1,.027,110)
  world=new Scenery()
@@ -21,6 +22,8 @@ export class Render{
  lens=new T.Scene()
  plane=new T.OrthographicCamera(-1,1,1,-1,0,2)
  uniform={view:{value:this.scope.texture},center:{value:new T.Vector2(.5,.5)},radius:{value:new T.Vector2(.15,.36)},opacity:{value:0}}
+ forward=new T.Vector3()
+ sky=new T.Color(0xe1f1ff)
  ratio=1
  flash=0
  last=0
@@ -63,27 +66,57 @@ export class Render{
   this.width=innerWidth;this.height=innerHeight
   const low=prefs.quality==='Low'
   tracing.value=+prefs.quality.startsWith('High')
-  const scale=Math.min(devicePixelRatio,Math.sqrt((low?700000:tracing.value?3800000:2073600)/(innerHeight*innerWidth)),low?.76:1.5)
+  for(const tex of textureCache.values()){
+   const aniso=low?1:tracing.value?4:2
+   if(tex.anisotropy!==aniso){tex.anisotropy=aniso;tex.needsUpdate=true}
+  }
+  this.scope.setSize(low?320:512,low?320:512)
+  this.setMaterials(low)
+  const scale=Math.min(devicePixelRatio,Math.sqrt((low?291600:tracing.value?3800000:2073600)/(innerHeight*innerWidth)),low?.76:1.5)
   this.renderer.setPixelRatio(scale);this.renderer.setSize(innerWidth,innerHeight,false)
   for(const c of [this.camera,this.rig.camera]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()}
+ }
+ simple=new Map<T.MeshStandardMaterial,T.MeshLambertMaterial>()
+ materials=new Map<T.Mesh,T.MeshStandardMaterial>()
+ private setMaterials(low:boolean){
+  if(!this.materials.size){
+   for(const group of [this.rig.scene,...this.actors.map(a=>a.root)]){
+    group.traverse(item=>{
+     if(item instanceof T.Mesh&&item.material instanceof T.MeshStandardMaterial)this.materials.set(item,item.material)
+    })
+   }
+  }
+  for(const [mesh,mat] of this.materials){
+   if(!low){mesh.material=mat;continue}
+   if(!this.simple.has(mat))this.simple.set(mat,new T.MeshLambertMaterial({color:mat.color,map:mat.map}))
+   mesh.material=this.simple.get(mat)!
+  }
  }
  effects(events:Event[],p:Player){
   this.fx.queue.push(...events)
   for(const e of events)if(e.type==='shot'&&e.by===p.id&&e.life===p.life)this.flash=prefs.flash
  }
- draw(state:State,p:Player,time:number,seconds:number,freeCam=false){
-  const {scene,camera:c,rig,renderer:r}=this
-  if(this.width!==innerWidth||this.height!==innerHeight)this.resize()
+ positionCamera(p:Player,freeCam=false){
+  const c=this.camera
   const a=smooth(p.ads),bob=Math.min(1,Math.hypot(p.vx,p.vz)*.23)*Number(p.ground&&!p.slide)*(1-a)*prefs.motion
   if(!freeCam){
    const o=eye(p)
-   c.position.set(o.x,p.hp?o.y+(Math.sin(p.stride*2)*.019*bob-p.land*prefs.motion):p.y+.48,o.z)
+   c.position.set(o.x,p.hp?o.y+(Math.sin(p.stride*2)*.019*bob-p.land*prefs.motion*(1-a)):p.y+.48,o.z)
    const roll=p.hp?(-p.vx*Math.cos(p.yaw)-p.vz*Math.sin(p.yaw))*.0037*(p.slide?3:1)*prefs.motion:-.6
    c.rotation.set(p.pitch+p.kick,-p.yaw-p.sway,roll,'YXZ')
    c.fov=prefs.fov+3*p.rush-(p.slot===1?11:8)*a
   }
   c.updateProjectionMatrix()
-  const origin=c.position,forward=c.getWorldDirection(new T.Vector3())
+  c.updateMatrixWorld()
+ }
+ draw(state:State,p:Player,time:number,seconds:number,freeCam=false){
+  this.last=time
+  const {scene,camera:c,rig,renderer:r}=this
+  if(this.width!==innerWidth||this.height!==innerHeight)this.resize()
+  const a=smooth(p.ads)
+  this.positionCamera(p,freeCam)
+  const origin=c.position,forward=c.getWorldDirection(this.forward)
+  this.world.cull(c,forward)
   for(const [i,actor] of this.actors.entries()){
    const q=state.players[i]
    actor.root.visible=actor.shadow.visible=!!q&&q.id!==p.id&&!freeCam
@@ -101,7 +134,7 @@ export class Render{
   this.fx.update(seconds,p,state.players,prefs.flash)
   irradiance(c.position.x,c.position.y,c.position.z,this.tint)
   const daylight=Math.min(1,this.tint.b*1.9)
-  this.rig.fill.color.set(0xffdfa3).lerp(new T.Color(0xe1f1ff),daylight)
+  this.rig.fill.color.set(0xffdfa3).lerp(this.sky,daylight)
   this.rig.fill.intensity=1.04+daylight*2.13
   this.fill.intensity=1.65+daylight*.59
   r.info.reset();r.clear();r.render(scene,c)

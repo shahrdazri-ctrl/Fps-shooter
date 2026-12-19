@@ -3,6 +3,7 @@ import {charts,WIDTH,HEIGHT} from '../map/atlas.ts'
 import {blocks,H,portals,type Block} from '../map/measurements.ts'
 import {surface} from './fabric.ts'
 import {incident,irradiance,shade} from './lighting.ts'
+import {cell,visible} from '../map/visibility.ts'
 import {decorate} from './interior.ts'
 type Batch={coords:number[],pos:number[],norm:number[],uv:number[],color:number[],bounce:number[],index:number[]}
 const brass=0xc49b59,ivory=0xf8e4c4
@@ -83,8 +84,21 @@ export class Scenery{
   this.batches.clear()
   this.debug.visible=false;this.scene.add(this.debug)
  }
+ cull(camera:T.PerspectiveCamera,forward:T.Vector3){
+  const slope=Math.tan(camera.fov*Math.PI/360)
+  const front=Math.hypot(forward.x,forward.z)-slope*Math.abs(forward.y)
+  const ext=front>.01?Math.atan2(slope*camera.aspect,front)+.13:Math.PI
+  const {x,z}=camera.position
+  const canSee=visible(x,z,Math.atan2(forward.x,-forward.z),ext)
+  for(const item of this.scene.children){
+   if(!item.name.includes(':'))continue
+   const room=item.name.split(':')[1]
+   item.visible=room==='exterior'||!canSee||canSee.has(room)
+  }
+ }
  add(g:T.BufferGeometry,x:number,y:number,z:number,w:number,h:number,d:number,col:number,mat:string,ry=0,rx=0,rz=0,slope=0){
-  const key=mat+(!this.decor?'':z>14||y< -1?':exterior':':'+(x<0?'w':'e')+(z< -4.6?'n':z>4.6?'s':'c'))
+  const region=this.decor&&cell(x,z,Math.max(w,d)*.55+.045)
+  const key=mat+(region?':'+region:z>14||y< -1?':exterior':'')
   const faces=this.current&&charts.get(this.current)
   const b=this.batches.get(key)??{coords:[],pos:[],norm:[],uv:[],color:[],bounce:[],index:[]}
   this.batches.set(key,b)

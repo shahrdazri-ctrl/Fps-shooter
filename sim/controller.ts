@@ -7,13 +7,13 @@ export const delta=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 type Mantle={start:XYZ,end:XYZ,frac:number}
 export function player(id:number){
  return {id,team:id%2,bot:true,life:0,frags:0,deaths:0,hp:rules.hp,dead:0,hurt:10,damageYaw:0,
- x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],ground:true,land:0,
+ x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],eyeRate:0,ground:true,land:0,
  stance:0,want:0,lowTime:0,jumpBuffer:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
- sprint:false,rush:0,stride:0,turn:0,slot:0,to:0,swap:0,rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
+ sprint:false,rush:0,stride:0,turn:0,slot:0,to:0,swap:0,chamber:guns.map(()=>false),rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
  reload:0,empty:false,ads:0,recovery:0,fireQueue:0,age:10,cycle:0,shots:0,kick:0,sway:0,spread:0,kickV:0,serial:0}
 }
 export type Player=ReturnType<typeof player>
-export function eye(p:Player):XYZ{return {x:p.x,y:p.y+Math.min(p.eye,p.h-.08),z:p.z}}
+export function eye(p:Player):XYZ{return {x:p.x,y:p.y+p.eye,z:p.z}}
 export function aim(yaw:number,pitch:number){return {x:Math.sin(yaw)*Math.cos(pitch),y:Math.sin(pitch),z:-Math.cos(yaw)*Math.cos(pitch)}}
 export const smooth=(k:number)=>k*k*(3-2*k)
 export function arc(m:Mantle,k:number):XYZ{
@@ -122,7 +122,17 @@ function move(p:Player,u:Input,emit:Emit){
   p.stride+=Math.hypot(p.x-a,p.z-b)*Math.PI/(p.sprint?1.63:p.stance?.79:1.27)
   if(Math.floor(p.stride/Math.PI)!==before)emit('step',p)
  }
- p.eye=ease(p.eye,t.eye[p.stance],p.slide?24:15)
+ // Exact damped step for the eye, independent of instantaneous collision height.
+ // This also handles a reversal before the old target has settled.
+ const targetEye=t.eye[p.stance],omega=p.slide?t.eyeSlide:p.dive?t.eyeDive:t.eyeStand
+ const distance=p.eye-targetEye,decay=Math.exp(-omega*dt)
+ const c=p.eyeRate+omega*distance
+ p.eye=targetEye+(distance+c*dt)*decay
+ p.eyeRate=(p.eyeRate-omega*c*dt)*decay
+ if(p.eye>p.h-.11){
+  const headroom=ray({x:p.x,y:p.y+.35,z:p.z},{x:0,y:1,z:0},p.eye-.35,BODY,.105)
+  if(headroom){p.eye=.35+headroom.dist;p.eyeRate=Math.min(0,p.eyeRate)}
+ }
 }
 export function control(p:Player,u:Input,emit:Emit=()=>{}){
  p.yaw=u.yaw;p.pitch=clamp(u.pitch,-1.52,1.52)
@@ -148,16 +158,18 @@ export function control(p:Player,u:Input,emit:Emit=()=>{}){
  const trigger=p.fireQueue>0||!!(u.held&K.fire&&g.auto)
  p.fireQueue=Math.max(0,p.fireQueue-dt)
  if(p.reload>0){
-  if(trigger&&p.rounds[i]>0)p.reload=0
+  if(trigger&&p.rounds[i]>0&&!p.chamber[i])p.reload=0
   else{
    const before=p.reload
    p.reload+=dt
    if(before<g.insert&&p.reload>=g.insert){
-    const n=Math.min(g.mag-p.rounds[i],p.reserve[i]);p.rounds[i]+=n;p.reserve[i]-=n;emit('seat',p)
+    const n=Math.min(g.mag-p.rounds[i],p.reserve[i]);p.rounds[i]+=n;p.reserve[i]-=n;p.chamber[i]=p.empty;emit('seat',p)
    }
-   if(p.reload>=g.reload+(p.empty?.26:0)){p.reload=0;if(p.empty)emit('bolt',p)}
+   if(p.reload>=g.reload+(p.empty?.26:0)){p.reload=0;if(p.empty){p.chamber[i]=false;emit('bolt',p)}}
   }
  }
+ // Returning to a seated empty reload must still run the bolt.
+ if( !p.swap&&!p.reload&&p.chamber[i]){p.empty=true;p.reload=g.reload}
  if((u.press&K.reload)&&!p.reload&&!p.swap&&!p.mantle&&p.rounds[i]<g.mag&&p.reserve[i]>0){
   p.reload=.0001;p.empty=!p.rounds[i];emit('reload',p)
  }

@@ -1,5 +1,5 @@
 export const dt=1/120
-export const tune={height:[1.8,1.24,.70],eye:[1.62,1.07,.52],radius:.32,walk:3.55,run:6.25,crawl:1.21,accel:29,brake:36,gravity:18,jump:5.55,slide:.54,drag:1.38,dive:4.45,step:.21,fov:70}
+export const tune={height:[1.8,1.24,.70],eye:[1.62,1.07,.52],eyeSlide:34,eyeStand:23,eyeDive:19,radius:.32,walk:3.55,run:6.25,crawl:1.21,accel:29,brake:36,gravity:18,jump:5.55,slide:.54,drag:1.38,dive:4.45,step:.21,fov:70}
 export const guns=[
  {name:'Kestrel 35',type:'CARBINE',mag:35,res:140,rpm:700,ads:.196,damage:27,reload:1.73,insert:1.12,kick:.017,spread:.041,auto:true},
  {name:'Morrow 5',type:'BOLT ACTION',mag:5,res:30,rpm:57,ads:.37,damage:112,reload:2.4,insert:1.63,kick:.081,spread:.075,auto:false},
@@ -16,4 +16,11 @@ export const scopeCurve=[
  [.827,.606,.213],[.713,.72,.24],[.674,.672,.251],[.631,.642,.273],
  [.596,.621,.296],[.58,.59,.334],[.571,.566,.409],[.56,.543,.49],
  [.539,.516,.63],[.526,.501,.76],[.515,.493,.904],[.505,.498,.989],[.5,.5,1.018]
+]
+
+// Local YXZ high carries, indexed by weapon. The bolt rifle exposes its left side.
+export const highCarry=[
+ {x:.176,y:-.161,z:-.35,pitch:.41,yaw:.92,roll:-.32},
+ {x:.284,y:-.186,z:-.455,pitch:1.429,yaw:.72,roll:-.08},
+ {x:.113,y:-.199,z:-.38,pitch:.46,yaw:.56,roll:-.16}
 ]

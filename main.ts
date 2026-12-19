@@ -13,10 +13,10 @@ const render=new Render()
 let local=new Match(),remote:Remote|undefined
 let freeze=false
 let active=false,bank=0,then=performance.now(),dropped=0,life=-1,round=-1
-let free=false,finished=false
+let free=false,finished=false,restarting=false
 const frames:number[]=[]
 function home(){
- remote?.close();remote=undefined;active=false;finished=false;free=false
+ remote?.close();remote=undefined;active=false;finished=false;free=false;restarting=false
  local=new Match();clearInput();menu()
 }
 function menu(){
@@ -43,9 +43,9 @@ el('play').onclick=()=>start(false)
 el('online').onclick=()=>start(true)
 el('quit').onclick=home
 el('restart').onclick=()=>{
- if(remote)remote.socket.send('{"restart":true}')
+ if(remote){restarting=true;remote.socket.send('{"restart":true}')}
  else local.restart()
- finished=false;round=-1;start(false)
+ finished=false;if(!remote)round=-1;start(false)
 }
 function current():State{return remote?.s??local.state}
 function select(i:number){
@@ -70,11 +70,12 @@ function run(now:number){
  if(active&&locked)dropped+=elapsed-seconds
  const id=remote?.id??0,state=current()
  if(id<0){requestAnimationFrame(run);return}
+ if(!active&&render.width===innerWidth&&render.height===innerHeight&&render.last>0){requestAnimationFrame(run);return}
  if(state.players[id].life!==life||round!==state.round){
   const p=state.players[id];life=p.life;round=state.round;look.yaw=p.yaw;look.pitch=p.pitch
-  clearInput();finished=false;menu()
+  clearInput();finished=false;restarting=false;menu()
  }
- if(state.over&&!finished){
+ if(state.over&&!finished&&!restarting){
   finished=true;document.exitPointerLock();menu()
  }
  if(!state.over&&active&&locked&&!free){
@@ -111,6 +112,7 @@ function run(now:number){
  requestAnimationFrame(run)
 }
 if(import.meta.env.DEV||import.meta.env.VITE_TEST==='1'){
- Object.assign(window,{parallax:{render,lightmap,cameras,drawHUD,freeze:(v:boolean)=>freeze=v,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
+ Object.assign(window,{parallax:{render,audio,sound,lightmap,cameras,drawHUD,freeze:(v:boolean)=>freeze=v,local:()=>local,remote:()=>remote,current,frames,prefs,look,select,active:()=>active,locked:()=>locked,dropped:()=>dropped,lighting:(direct:number,bounce:number)=>{directWeight.value=direct;bounceWeight.value=bounce},exitCam:()=>{free=false}}})
 }
+lightmap.then(()=>{render.last=0})
 menu();requestAnimationFrame(run)

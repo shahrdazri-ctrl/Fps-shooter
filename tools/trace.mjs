@@ -1,0 +1,109 @@
+// Replays player commands against the browser's Match and actual first-person rig.
+// Writes one row per physics tick. No game clock or input is inferred from wall time.
+import {chromium} from 'playwright'
+import {writeFileSync,mkdirSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const dir=process.argv[2]||'.cache/traces'
+mkdirSync(dir,{recursive:true})
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage']})
+try{
+ const page=await b.newPage({viewport:{width:640,height:360}})
+ page.on('pageerror',console.error)
+ await page.goto(process.env.URL||'http://127.0.0.1:5173')
+ await page.waitForFunction(()=>window.parallax)
+ const result=await page.evaluate(async()=>{
+  const a=window.parallax
+  a.freeze(true);await a.lightmap
+  const r=a.render,m=a.local(),rig=r.rig
+  const shot=1,aim=2,run=4,jump=8,prone=32,reload=64,slide=256,dive=512
+  const frames=['name,tick,seconds,axis_x,axis_z,buttons,edges,slot,x,y,z,vx,vy,vz,stance,eye,camera_y,yaw,pitch,roll,ads,fire_ready,rounds,reload,accepted,sight_u,sight_v,grip_u,grip_v,mag_u,mag_v,muzzle_u,muzzle_v,rotation_x,rotation_y,rotation_z,phase']
+  const summary={}
+  // Set an explicit starting coordinate and freeze all other players to isolate traces.
+  function play(name,ticks,init,cmd){
+   m.seed=9742;m.restart()
+   const s=m.state,p=s.players[0]
+   for(const q of s.players){q.bot=false;if(q!==p){q.hp=0;q.dead=10000}}
+   Object.assign(p,{x:-11,y:0,z:-7.13,yaw:Math.PI/2,pitch:0,bodyYaw:Math.PI/2},init)
+   rig.lag.set(0,0,0);rig.prevYaw=p.yaw;rig.prevPitch=p.pitch
+   const vector=r.camera.position.clone()
+   function project(obj){
+    return vector.copy(obj).project(rig.camera).toArray().slice(0,2).map((x,i)=>.5+x*(i?-.5:.5))
+   }
+   const pos={...p}
+   let firstAim=-1,settle=-1,peak=0,aligned=0,seat=-1
+   const shots=[],contacts=[]
+   for(let k=0;k<ticks;k++){
+    const u={seq:k+1,x:0,z:0,yaw:p.yaw,pitch:p.pitch,held:0,press:0,slot:-1,...cmd(k,p)}
+    m.step(new Map([[0,u]]))
+    const events=m.events.splice(0),firing=events.some(e=>e.type==='shot')
+    if(firing)shots.push(k)
+    if(events.some(e=>e.type==='seat'))seat=k
+    if(p.ads>0&&firstAim<0)firstAim=k
+    if(p.ads>=1&&settle<0)settle=k
+    r.positionCamera(p)
+    rig.update(p,1/120,k/120,1,0)
+    const weapon=rig.items[p.slot]
+    const optic=rig.lens
+    if(p.ads===1&&p.age>(p.slot===1?1:.3)&&!p.reload&&!p.swap){
+     aligned=Math.max(aligned,Math.hypot(optic.x*320,optic.y*180))
+    }
+    const ready=+(!p.swap&&!p.mantle&&!p.reload&&p.cycle<=1e-7&&!p.recovery&&p.rounds[p.slot]>0)
+    peak=Math.max(peak,Math.hypot(p.vx,p.vz))
+    if(events.length)contacts.push([k,...events.map(e=>e.type)])
+    const q=rig.arms[0].palm.position
+    const mag=weapon.mag.getWorldPosition(vector)
+    const uv=project(mag)
+    const phase=p.mantle?'mantle':p.dive?'dive':p.slide?'slide':p.ground?p.sprint?'sprint':'supported':'air'
+    frames.push([name,k,(k+1)/120,u.x,u.z,u.held,u.press,p.slot,p.x,p.y,p.z,p.vx,p.vy,p.vz,p.stance,p.eye,r.camera.position.y,p.yaw+p.sway,p.pitch+p.kick,r.camera.rotation.z,p.ads,ready,p.rounds[p.slot],p.reload,+firing,.5+optic.x*.5,.5-optic.y*.5,...project(q),...uv,...project(rig.muzzle),...weapon.root.rotation.toArray().slice(0,3),phase].map(x=>typeof x==='number'?+x.toFixed(6):x).join(','))
+   }
+   summary[name]={ticks,peak,firstAim,settle,shots,seat,aligned,end:[p.x,p.y,p.z,p.stance,p.rounds[p.slot]],metres:Math.hypot(pos.x-p.x,pos.z-p.z),contacts}
+  }
+  play('accelerate',174,{},k=>({held:k<104?run:0,z:k<104?1:0}))
+  play('reverse',162,{},k=>({held:run,z:k<91?1:-1}))
+  play('strafe',199,{x:-6.7,yaw:0},k=>({x:k<104?1:-1,held:k<110?aim:run}))
+  play('left-turn',140,{x:-10,z:1,yaw:1.47},k=>({x:-1,held:run,yaw:1.47+k*.004}))
+  play('rush-burst',170,{},k=>({z:1,held:k<65?run:k<144?aim|shot:run,press:k===65?shot:0}))
+  play('slide',138,{x:7.8,z:7.76,yaw:-Math.PI/2},k=>({z:1,held:k<55?run:aim,press:k===49?slide:k===85?shot:0}))
+  play('dive',161,{x:-10,z:-6.9,yaw:0},k=>({z:1,x:-.82,held:run,press:k===32?dive:0}))
+  play('crawl',180,{x:10.33,z:7.12,yaw:0},k=>({x:0,press:k===0?prone:0,yaw:k*.035}))
+  play('aperture',92,{x:5.65,z:7.74,yaw:-Math.PI/2},k=>({press:k===0?prone:k===61?shot:0,held:aim}))
+  play('balcony',234,{x:-6.21,y:-.045,z:11.49},k=>({z:1,held:run,press:k===60||k===143?jump:0}))
+  play('mantle',90,{x:-7,z:-6.44,yaw:Math.PI},k=>({press:k===0?jump:0}))
+  play('blocked',40,{x:-8.64,z:.565},k=>({press:k===0?jump:0}))
+  play('scope',120,{x:-8,z:11.49,y:-.045,slot:1},k=>({held:k>=8&&k<80?aim:0}))
+  play('bolt',194,{x:-8,z:11.49,y:-.045,slot:1},k=>({held:aim,press:k===60||k===122||k===189?shot:0}))
+  play('burst',212,{},k=>({held:aim|(k>=38&&k<183?shot:0)}))
+  play('reload',256,{rounds:[7,5,12]},k=>({yaw:Math.PI/2+k*.0025,press:k===12?reload:0}))
+  play('empty',275,{rounds:[0,5,12]},k=>({press:k===12?reload:0}))
+  play('cancel',180,{rounds:[12,5,12]},k=>({press:k===9?reload:k===94?shot:0}))
+  play('swap',165,{},k=>({z:k<60?1:0,held:k<60?run:aim,slot:k===39?2:-1,press:k===134?shot:0}))
+  // Project a zero-spread accepted hit against the camera at the instant
+  // the weapon fires, before applying the reaction to the next frame.
+  const zero=[]
+  const p=m.state.players[0]
+  for(let i=0;i<3;i++){
+   Object.assign(p,{x:-11,z:-7.13,y:0,yaw:Math.PI/2,pitch:0,slot:i,ads:1,age:15,kick:0,sway:0,cycle:0,spread:0})
+   m.rnd=()=>0
+   r.positionCamera(p)
+   rig.update(p,1/120,0,1,0)
+   const optic=rig.lens
+   const e={}
+   m.shoot(e,p)
+   const xyz=r.camera.position.clone().copy(e.to).project(r.camera)
+   zero.push({weapon:i,opticPx:Math.hypot(optic.x*320,optic.y*180),hitPx:Math.hypot(xyz.x*320,xyz.y*180),material:e.material})
+  }
+  return {zero,summary,csv:frames.join('\n')+'\n'}
+ })
+ writeFileSync(dir+'/ticks.csv',result.csv)
+ writeFileSync(dir+'/summary.json',JSON.stringify(result.summary,null,2))
+ writeFileSync(dir+'/alignment.json',JSON.stringify(result.zero,null,2))
+ for(const point of result.zero)assert.ok(point.hitPx<2&&point.opticPx<2)
+ const {summary:s}=result
+ for(const [name,d] of Object.entries(s))console.log(name,d.end.map(n=>+n.toFixed(2)).join(),d.shots.length,d.settle,d.aligned.toFixed(2))
+ assert.equal(s.burst.shots.length,15)
+ assert.equal(s.bolt.shots.length,2)
+ assert.ok(s.slide.end[0]<4.65&&s.dive.end[3]===2)
+ assert.ok(s.balcony.end[0]>3.45&&s.mantle.end[1]>.9)
+ assert.ok(s.reload.seat===147&&s.cancel.seat===-1)
+ for(const key of ['scope','burst','swap'])assert.ok(s[key].aligned<=2,'Off axis '+key)
+}finally{await b.close()}

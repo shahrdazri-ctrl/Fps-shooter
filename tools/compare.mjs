@@ -13,12 +13,12 @@ const cameras=await page.evaluate(async()=>{
  a.freeze(true);await a.lightmap
  return a.cameras
 })
-async function take(key,cam,slot=-1,ads=0,mode='combined',hud=false){
- const result=await page.evaluate(({cam,slot,ads,mode,hud})=>{
+async function take(key,cam,slot=-1,ads=0,mode='combined',hud=false,pose={}){
+ const result=await page.evaluate(({cam,slot,ads,mode,hud,pose})=>{
  const a=window.parallax,r=a.render,[,x,y,z,yaw,pitch]=a.cameras[cam]
  a.select(cam)
  const state=a.current()
- const p={...state.players[0],x,y:y-1.62,z,yaw,pitch,slot:Math.max(0,slot),ads}
+ const p={...state.players[0],x,y:y-1.62,z,yaw,pitch,slot:Math.max(0,slot),ads,...pose}
  a.lighting(+(mode!=='indirect'),+(mode!=='direct'))
  a.prefs.quality=mode==='rays'?'High • ray shadows':'Balanced';r.resize()
  const s=hud?state:{...state,players:[p]}
@@ -30,10 +30,18 @@ async function take(key,cam,slot=-1,ads=0,mode='combined',hud=false){
  c.drawImage(document.getElementById('game'),0,0)
  if(hud){a.drawHUD(s,p,.0167,[],'LOCAL  /  TDM');c.drawImage(document.getElementById('hud'),0,0)}
  return [canvas.toDataURL('image/jpeg',.93).split(',')[1],r.renderer.info.render,r.rig.lens.toArray()]
- },{cam,slot,ads,mode,hud})
+ },{cam,slot,ads,mode,hud,pose})
  writeFileSync(dir+'/'+key+'.jpg',Buffer.from(result[0],'base64'))
  console.log(key, result[1].calls,result[1].triangles,result[2].map(t=>t.toFixed(3)))
 }
+for(const [name,slot,pose] of [
+ ['sprint',1,{rush:1,vz:-6.25,stride:Math.PI}],
+ ['rush',0,{rush:1,vz:-6.25,stride:Math.PI}],
+ ['extract',0,{reload:.45}],['present',0,{reload:.77}],['seat',0,{reload:1.12}],
+ ['cycle',1,{age:.53}],['kick',0,{age:.017,kick:.015}],
+ ['dive',0,{dive:true}],['ADS-1',0,{ads:1}],['ADS-3',2,{ads:1}]
+])await take(name,0,slot,0,'combined',false,pose)
+if(!process.env.POSES){
 await take('carbine',0,0,0,'combined',true)
 await take('scope-hip',0,1)
 for(let i=0;i<cameras.length;i++)await take(String(i).padStart(2,'0'),i)
@@ -41,4 +49,5 @@ for(const mode of ['direct','indirect','rays'])await take(mode,0,-1,0,mode)
 for(let i=0;i<=10;i++)await take('raise'+String(i).padStart(2,'0'),4,1,i/10)
 await take('sight',4,0,1)
 await take('pistol',4,2)
+}
 await b.close()
