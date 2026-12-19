@@ -123,10 +123,14 @@ function move(p:Player,u:Input,emit:Emit){
   const k=Math.min(1,rate*dt/(Math.hypot(x,z)||1))
   p.vx+=x*k;p.vz+=z*k
  }
- const a=p.x,b=p.z,was=p.ground
+ const a=p.x,b=p.z,was=p.ground,priorY=p.y
  p.vy-=t.gravity*dt
  const impact=p.vy
  travel(p,dt,t.radius,t.step)
+ // Keep eye height continuous across a discrete riser. The eye spring
+ // catches up in world space. Ordinary sloped travel follows the feet.
+ const rise=p.y-priorY
+ if(p.ground&&was&&Math.abs(rise)>.03&&Math.abs(rise)<=t.step+.001)p.eye-=rise
  if(p.ground&&!was){p.land=clamp(-impact*.018,0,.2);p.dive=false;emit('land',p)}
  // Try to turn torso, then keep the previous orientation, then tuck feet.
  let yaw=p.bodyYaw+clamp(delta(p.bodyYaw,p.yaw),-dt*10,dt*10)

@@ -1,3 +1,4 @@
+import {cast,contact,distance,tolerance,type Contact} from './capsule.ts'
 import {blocks,BODY,SHOT,type Block} from '../map/measurements.ts'
 export const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,v))
 export type XYZ={x:number,y:number,z:number}
@@ -23,13 +24,19 @@ function around(x:number,z:number,u:number,v:number,r:number,layer=BODY) {
 export type Hit={dist:number,nx:number,ny:number,nz:number,box:Block}
 export function ray(o:XYZ,d:XYZ,max=40,layer=SHOT,pad=0):Hit|null{
  let hit:Hit|null=null
+ if(pad>0){
+  const start={x:o.x,y:o.y-pad,z:o.z}
+  const h=sweepCapsule(start,pad*2,pad,d.x*max,d.y*max,d.z*max,layer)
+  if(h)return {box:h.box,dist:h.time*max,nx:h.nx,ny:h.ny,nz:h.nz}
+  return null
+ }
  const farX=clamp(o.x+d.x*max,-25,25),farZ=clamp(o.z+d.z*max,-14,14)
  for(const b of around(o.x,o.z,farX,farZ,pad,layer)){
   let near=0,far=max,nx=0,ny=0,nz=0
   for(let i=0;i<3;i++){
    const u=i===0?o.x-b.x:i===1?o.y-b.y-b.slope*(o.z-b.z):o.z-b.z
    const s=i===0?d.x:i===1?d.y-b.slope*d.z:d.z
-   const l=(i===0?b.w:i===1?b.h:b.d)/2+pad
+   const l=(i===0?b.w:i===1?b.h:b.d)/2
    if(Math.abs(s)<1e-9){if(Math.abs(u)>l){far=-1;break} continue}
    const a=(-l-u)/s,c=(l-u)/s
    if(Math.min(a,c)>near){near=Math.min(a,c);const n=-Math.sign(s);nx=i===0?n:0;ny=i===1?n:0;nz=i===2?n:-ny*b.slope}
@@ -52,66 +59,121 @@ export function support(x:number,z:number,max:number,r=.22){
  return y
 }
 export function clear(x:number,y:number,z:number,h:number,r=.32){
- for(const b of around(x,z,x,z,r)){
-  if(b.y-b.h/2<y+h-.001&&top(b,z)>y+.001&&overlap(b,x,z,r))return false
+ r=Math.min(h*.5,r)
+ const solids=around(x,z,x,z,r)
+ const plane=contact(solids[0])
+ for(const b of solids){
+  const allowance=b.slope?r*(Math.sqrt(1+b.slope*b.slope)-1):0
+  if(distance(b,x,y,z,h,r,plane)<-.001-allowance)return false
  }
  return true
 }
 export type Body=XYZ & {vx:number,vy:number,vz:number,h:number,ground:boolean}
-// Rounded box sweep of an upright capsule projected onto the horizontal plane.
-// Conservatively flatten caps for floor and overhead clearance.
+
+export function sweepCapsule(p:XYZ,h:number,r:number,dx:number,dy:number,dz:number,mask=BODY){
+ const solids=around(p.x,p.z,p.x+dx,p.z+dz,r+.0001,mask)
+ return cast(solids,p,h,r,dx,dy,dz)
+}
+const usable=.67
+const skin=.00002
+function project(p:Body,nx:number,ny:number,nz:number){
+ const dot=p.vx*nx+p.vy*ny+p.vz*nz
+ if(dot<0){p.vx-=nx*dot;p.vy-=ny*dot;p.vz-=nz*dot}
+}
+function separate(p:Body,r:number,solids:Block[]){
+ const plane=contact(solids[0])
+ for(let i=0;i<8;i++){
+  let deepest:Contact|undefined
+  for(const b of solids){
+   const g=distance(b,p.x,p.y,p.z,p.h,r,plane)
+   if(g< -tolerance&&(!deepest||g<deepest.gap))deepest={...plane}
+  }
+  if(!deepest)return
+  const {nx,ny,nz,gap}=deepest
+  p.x+=nx*(skin-gap);p.y+=ny*(skin-gap);p.z+=nz*(skin-gap)
+  project(p,nx,ny,nz)
+  solids=around(p.x,p.z,p.x,p.z,r+.02)
+ }
+}
+function stepSurface(b:Block){return b.kind==='floor'||b.id.startsWith('step')}
+// Explicitly allow the sole to straddle the nose of a stair, until
+// the centre of the capsule has advanced over that tread.
+function climb(p:Body,b:Block,r:number,step:number,dx:number,dz:number){
+ if(!stepSurface(b)||b.slope||dx*dx+dz*dz<1e-14)return false
+ const up=top(b,p.z)-p.y
+ if(up<=skin||up>step+skin)return false
+ const y=p.y+up
+ if(sweepCapsule(p,p.h,r,0,up+skin,0))return false
+ const lifted={x:p.x,y:y+skin,z:p.z}
+ if(sweepCapsule(lifted,p.h,r,dx,0,dz))return false
+ const x=p.x+dx,z=p.z+dz
+ const u=clamp(x,b.x-b.w/2+skin,b.x+b.w/2-skin)
+ const v=clamp(z,b.z-b.d/2+skin,b.z+b.d/2-skin)
+ if((x-u)**2+(z-v)**2>r*r)return false
+ const landing=ray({x:u,y:y+.02,z:v},{x:0,y:-1,z:0},.021,BODY)
+ if(landing?.box!==b||landing.ny<usable||!clear(x,y,z,p.h,r))return false
+ p.y=y;p.x=x;p.z=z;p.vy=0;p.ground=true
+ return true
+}
+function settle(p:Body,r:number,step:number,attached:boolean,fromY:number){
+ p.ground=false
+ if(p.vy>tolerance)return
+ let reach=attached?.088:skin*2
+ // A descending step can use the height of one tread, but the same
+ // allowance would make a running jump stick to the edge of a balcony.
+ if(attached){
+  let tread=-Infinity
+  const ceiling=Math.max(fromY,p.y)+skin
+  for(const b of around(p.x,p.z,p.x,p.z,r+.11)){
+   if(!b.id.startsWith('step'))continue
+   if(Math.abs(fromY-top(b,p.z))<.001&&overlap(b,p.x,p.z,r+.11))reach=step
+   if(!overlap(b,p.x,p.z,r-.0002))continue
+   const h=top(b,p.z)
+   if(h<=ceiling&&p.y-h<=step)tread=Math.max(tread,h)
+  }
+  if(tread!==-Infinity&&clear(p.x,tread,p.z,p.h,r)){
+   p.y=tread;p.vy=0;p.ground=true;return
+  }
+ }
+ const floor=sweepCapsule(p,p.h,r,0,-reach,0)
+ if(floor&&floor.ny>=usable){
+  p.y-=reach*floor.time;p.ground=true;p.vy=0
+ }
+}
+// Continuous motion in three axes. Contacts remove velocity directed
+// into the surface. The next sweep starts at the resolved position,
+// including when a crease or a corner introduces a second normal.
 export function travel(p:Body,dt:number,r=.32,step=.21){
- let dx=p.vx*dt,dz=p.vz*dt
  const grounded=p.ground&&p.vy<=0
- const nearby=around(p.x,p.z,p.x+dx,p.z+dz,r+.03)
- for(let i=0;i<5;i++){
-  let t=1,nx=0,nz=0
-  for(const b of nearby){
-   if(b.y-b.h/2>=p.y+p.h-.0001)continue
-   const up=top(b,p.z)-p.y
-   if(up<=.0001)continue
-   if(grounded&&up<=step&&clear(p.x+dx,p.y+up,p.z+dz,p.h,r)&&clear(p.x,p.y+up,p.z,p.h,r))continue
-   const l=b.w/2,k=b.d/2,x=p.x-b.x,z=p.z-b.z
-   const a=x-clamp(x,-l,l),c=z-clamp(z,-k,k),len=Math.hypot(a,c)
-   if(len<r-1e-6&&len>.000001){
-    p.x+=a*(r-len)/len;p.z+=c*(r-len)/len
-   }
-   if(Math.abs(dx)>1e-9){
-    const n=-Math.sign(dx),v=(n*(l+r)-x)/dx
-    if(v>=-1e-5&&v<t&&Math.abs(z+dz*v)<=k){t=Math.max(0,v);nx=n;nz=0}
-   }
-   if(Math.abs(dz)>1e-9){
-    const n=-Math.sign(dz),v=(n*(k+r)-z)/dz
-    if(v>=-1e-5&&v<t&&Math.abs(x+dx*v)<=l){t=Math.max(0,v);nz=n;nx=0}
-   }
-   const speed=dx*dx+dz*dz
-   if(speed<1e-14)continue
-   for(const sx of [-1,1])for(const sz of [-1,1]){
-    const ex=x-l*sx,ez=z-k*sz,q=dx*ex+dz*ez
-    const disc=q*q-speed*(ex*ex+ez*ez-r*r)
-    if(disc<0||q>=0)continue
-    const v=(-q-Math.sqrt(disc))/speed
-    if(v>=-1e-5&&v<t&&(ex+dx*v)*sx>=0&&(ez+dz*v)*sz>=0){
-     t=Math.max(0,v);nx=(ex+dx*v)/r;nz=(ez+dz*v)/r
-    }
-   }
+ r=Math.min(r,p.h*.5)
+ separate(p,r,around(p.x,p.z,p.x,p.z,r+.02))
+ const startY=p.y
+ let dx=p.vx*dt,dy=p.vy*dt,dz=p.vz*dt,landed=false
+ for(let i=0;i<7;i++){
+  if(dx*dx+dy*dy+dz*dz<1e-18)break
+  const c=sweepCapsule(p,p.h,r,dx,dy,dz)
+  if(!c){p.x+=dx;p.y+=dy;p.z+=dz;break}
+  const {time:t,nx,ny,nz,box:b}=c
+  p.x+=dx*t;p.y+=dy*t;p.z+=dz*t
+  dx*=1-t;dy*=1-t;dz*=1-t
+  if((grounded||landed)&&climb(p,b,r,step,dx,dz))return
+  if(ny>=usable&&dy<=0){
+   // Remove landing velocity without turning impact energy into lateral
+   // thrust. A sloping support continues along its actual tangent.
+   p.vy=0;landed=true
+   dy=b.slope*dz
+   if(nx*dx+ny*dy+nz*dz>=-1e-11)continue
   }
-  const frac=Math.max(0,t-1e-6)
-  p.x+=dx*frac;p.z+=dz*frac
-  if(t>=1)break
-  const vn=p.vx*nx+p.vz*nz
-  p.vx-=vn*nx;p.vz-=vn*nz
-  const dn=dx*nx+dz*nz
-  dx=(dx-dn*nx)*(1-t);dz=(dz-dn*nz)*(1-t)
- }
- const floor=support(p.x,p.z,p.y+(grounded?step:.001),r-.00001)
- let next=p.y+p.vy*dt
- if(p.vy>0)for(const b of nearby){
-  const under=b.y-b.h*.5
-  if(under>=p.y+p.h-.0001&&next+p.h>under&&overlap(b,p.x,p.z,r)){
-   next=under-p.h;p.vy=0
+  // A near-vertical surface must not convert a horizontal run to a jump.
+  if(ny>0&&ny<usable&&nx*dx+nz*dz<0&&dy<=0){
+   const len=Math.sqrt(nx*nx+nz*nz)
+   project(p,nx/len,0,nz/len)
+   const k=(dx*nx+dz*nz)/(len*len)
+   dx-=k*nx;dz-=k*nz
   }
+  const dn=Math.min(0,dx*nx+dy*ny+dz*nz)
+  dx-=dn*nx;dy-=dn*ny;dz-=dn*nz
+  project(p,nx,ny,nz)
  }
- p.ground=p.vy<=0&&next<=floor+(grounded?.125:0)
- if(p.ground){p.y=floor;p.vy=0}else p.y=next
+ settle(p,r,step,grounded||landed,grounded?startY:p.y)
 }
