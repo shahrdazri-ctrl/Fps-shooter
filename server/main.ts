@@ -1,9 +1,12 @@
 import {createServer} from 'node:http'
-import {createReadStream,statSync} from 'node:fs'
+import {createReadStream,createWriteStream,statSync} from 'node:fs'
 import {resolve,extname,sep} from 'node:path'
 import {WebSocketServer,WebSocket} from 'ws'
 import {Match} from '../sim/match.ts'
-import {dt,idle,rules,type Input} from '../sim/tuning.ts'
+import {Seat} from './seat.ts'
+import {broadcast} from './wire.ts'
+import {brain} from '../sim/nav.ts'
+import {dt,rules,type Input} from '../sim/tuning.ts'
 const prod=process.argv.includes('--prod')
 const vite=prod?null:await(await import('vite')).createServer({server:{middlewareMode:true,hmr:false},appType:'spa'})
 const root=resolve('dist')
@@ -18,14 +21,15 @@ const server=createServer((req,res)=>{
  createReadStream(f).pipe(res)
  }catch{res.writeHead(404);res.end()}
 })
-const ws=new WebSocketServer({server,path:'/match',maxPayload:16000})
+const ws=new WebSocketServer({server,path:'/match',maxPayload:16000,
+ perMessageDeflate:{serverNoContextTakeover:true,threshold:1024,zlibDeflateOptions:{level:2}}})
 function numberSetting(name:string,low:number,high:number,fallback:number){
  const n=Number(process.env[name])
  return Number.isInteger(n)&&n>=low&&n<=high?n:fallback
 }
 const match=new Match({...rules,size:numberSetting('TEAM_SIZE',1,6,rules.size),limit:numberSetting('SCORE_LIMIT',1,100,rules.limit),seconds:numberSetting('MATCH_SECONDS',10,3600,rules.seconds)})
-type Client={id:number,ack:number,queue:Input[],last:Input,received:number,life:number,seen:number}
-const clients=new Map<WebSocket,Client>()
+const trace=process.env.MATCH_TRACE?createWriteStream(process.env.MATCH_TRACE):null
+const clients=new Map<WebSocket,Seat>()
 ws.on('connection',socket=>{
  const candidate=match.state.players.find(p=>![...clients.values()].some(c=>c.id===p.id))
  if(!candidate){socket.close(1013,'Full');return}
@@ -34,28 +38,32 @@ ws.on('connection',socket=>{
  p.bot=false
  // Joining takes over the current life of this seat. Leaving and rejoining
  // cannot refresh a magazine, health or the respawn timer.
- const c:Client={id:p.id,ack:0,queue:[],last:{...idle,yaw:p.yaw,pitch:p.pitch},received:0,life:p.life,seen:performance.now()}
+ const c=new Seat(p)
  clients.set(socket,c)
- socket.send(JSON.stringify({id:p.id,s:match.state,events:[],ack:0}))
+ trace?.write(JSON.stringify(match.state)+"\n")
+ socket.send(broadcast(match.state,[])(p.id,0,[],++c.sent))
  socket.on('message',buf=>{
   try{
-   const msg=JSON.parse(String(buf))
-   if(msg.restart&&match.state.over){
+   const msg=JSON.parse(String(buf)),s=match.state
+   if(msg?.seen!==undefined){c.accept(msg.seen);return}
+   if(msg?.restart===true&&s.over&&msg.round===s.round){
     match.restart()
-    for(const v of clients.values()){v.queue=[];v.last={...idle,yaw:match.state.players[v.id].yaw};v.life=1}
+    for(const v of clients.values()){
+     v.reset(match.state.players[v.id]);v.backlog.length=0
+    }
+    return
    }
-   if(!Array.isArray(msg.cmds)||msg.round!==match.state.round||msg.life!==match.state.players[c.id].life)return
-   for(const u of msg.cmds){
-    if(![u.seq,u.x,u.z,u.yaw,u.pitch,u.held,u.press,u.slot].every(Number.isFinite)||!Number.isSafeInteger(u.seq)||u.seq<=c.received||Math.abs(u.yaw)>1e7||Math.abs(u.x)>1||Math.abs(u.z)>1)continue
-    c.received=u.seq;c.seen=performance.now()
-    if(c.queue.length>=32)c.queue.shift()
-    c.queue.push({seq:u.seq,x:u.x,z:u.z,yaw:u.yaw,pitch:u.pitch,held:u.held&1023,press:u.press&1023,slot:Math.trunc(u.slot)})
-   }
+   if(msg&&!s.over)c.receive(msg,s.round,s.players[c.id],performance.now())
   }catch{return}
  })
  socket.on('error',()=>socket.close())
- socket.on('close',()=>{match.state.players[c.id].bot=true;clients.delete(socket)})
+ socket.on('close',()=>{
+  match.state.players[c.id].bot=true
+  match.brains[c.id]=brain()
+  clients.delete(socket)
+ })
 })
+const inputs=new Map<number,Input>()
 let then=performance.now(),bank=0,lastBroadcast=0
 setInterval(()=>{
  const now=performance.now()
@@ -63,21 +71,29 @@ setInterval(()=>{
  if(!clients.size){bank=0;return}
  while(bank>=dt){
   bank-=dt
-  const inputs=new Map<number,Input>()
-  for(const c of clients.values()){
-   const p=match.state.players[c.id]
-   if(p.life!==c.life||p.hp<=0){c.queue=[];c.last={...idle,yaw:p.yaw,pitch:p.pitch};c.life=p.life}
-   const u=c.queue.shift()
-   if(u){c.last=u;c.ack=u.seq}
-   else c.last={...c.last,slot:-1,press:0,held:now-c.seen>200?0:c.last.held,x:now-c.seen>200?0:c.last.x,z:now-c.seen>200?0:c.last.z}
-   inputs.set(c.id,c.last)
-  }
+  inputs.clear()
+  for(const c of clients.values())inputs.set(c.id,c.next(match.state.players[c.id],now))
   match.step(inputs)
  }
  if(now-lastBroadcast>=1000/30){
   lastBroadcast=now
-  for(const [sock,c] of clients)if(sock.readyState===WebSocket.OPEN&&sock.bufferedAmount<250000)sock.send(JSON.stringify({id:c.id,s:match.state,events:match.events,ack:c.ack},(_k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100000)/100000:v))
-  match.events=[]
+  const {round,over}=match.state
+  let encode:ReturnType<typeof broadcast>|undefined
+  for(const [sock,c] of clients){
+   if(sock.readyState!==WebSocket.OPEN||c.finalRound===round)continue
+   if(!over&&(sock.bufferedAmount>=250000||c.waiting)){
+    c.defer(match.events)
+    continue
+   }
+   if(!encode){
+    trace?.write(JSON.stringify(match.state)+"\n")
+    encode=broadcast(match.state,match.events)
+   }
+   sock.send(encode(c.id,c.ack,c.backlog,++c.sent))
+   c.backlog.length=0
+   if(over)c.finalRound=round
+  }
+  match.events.length=0
  }
 },4)
 server.listen(Number(process.env.PORT||5173),process.env.HOST||'127.0.0.1',()=>console.log('Parallax running on port '+(process.env.PORT||5173)))

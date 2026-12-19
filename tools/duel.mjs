@@ -84,7 +84,7 @@ try{
  const shots=await Promise.all(pages.map(p=>p.evaluate(()=>window.facts.filter(e=>e.type==='shot').map(e=>e.id))))
  assert.deepEqual(shots[0],shots[1])
  console.log('identical ticks',matched.length,'confirmed shot ids',shots[0])
- await l.evaluate(()=>window.parallax.remote().socket.send(JSON.stringify({restart:true})))
+ await l.evaluate(()=>window.parallax.remote().restart())
  await Promise.all(pages.map(p=>wait(p,s=>s.round===end.round+1&&!s.over&&s.scores.join()==='0,0')))
  await r.evaluate(()=>document.getElementById('quit').click())
  await wait(l,s=>s.p[1][7])

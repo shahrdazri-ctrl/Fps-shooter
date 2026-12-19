@@ -2,7 +2,7 @@ import {reflections,sources} from './presentation/reflection.ts'
 import {Match,type State} from './sim/match.ts'
 import {TickClock} from './sim/clock.ts'
 import {PreviousStep} from './presentation/interpolate.ts'
-import {idle,rules} from './sim/tuning.ts'
+import {rules} from './sim/tuning.ts'
 import {Render} from './presentation/render.ts'
 import {drawHUD} from './presentation/hud.ts'
 import {audio,sound,soundStats,resetSound} from './presentation/sound.ts'
@@ -14,14 +14,14 @@ import {aim} from './sim/controller.ts'
 import {ray} from './physics/world.ts'
 const render=new Render()
 let local=new Match(),remote:Remote|undefined
-let freeze=false
+let freeze=false,menuFrame=false
 let active=false,then=performance.now(),life=-1,round=-1,selected=0
 const clock=new TickClock(),previous=new PreviousStep()
 let free=false,finished=false,restarting=false
 const frames:number[]=[]
 function home(){
  remote?.close();remote=undefined;active=false;finished=false;free=false;restarting=false
- local=new Match();clearInput();menu()
+ local=new Match();menuFrame=false;clearInput();menu()
 }
 function menu(){
  el('menu').hidden=locked
@@ -49,20 +49,21 @@ function syncLife(state:State,id:number){
  if(round!==state.round)resetSound()
  life=p.life;round=state.round
  commands.reset(p.yaw,p.pitch,p.ads,p.slot)
- previous.clear()
+ previous.clear();menuFrame=false
  finished=false;restarting=false;menu()
 }
-bind(()=>{
+bind(captured=>{
  then=performance.now();clock.reset(then);previous.clear()
  const id=remote?.id??0
  if(active&&id>=0)syncLife(current(),id)
- render.resize();menu()
+ if(!captured&&remote?.s)remote.release(input(then).seq)
+ render.resize();menuFrame=false;menu()
 })
 el('play').onclick=()=>start(false)
 el('online').onclick=()=>start(true)
 el('quit').onclick=home
 el('restart').onclick=()=>{
- if(remote){restarting=true;remote.socket.send('{"restart":true}')}
+ if(remote){restarting=true;remote.restart()}
  else local.restart()
  finished=false;if(!remote)round=-1;start(false)
 }
@@ -101,7 +102,7 @@ function run(now:number){
  if(!active&&render.width===innerWidth&&render.height===innerHeight&&render.last>0){requestAnimationFrame(run);return}
  syncLife(state,id)
  if(state.over&&!finished&&!restarting){
-  finished=true;document.exitPointerLock();menu()
+  finished=true;menuFrame=false;document.exitPointerLock();menu()
  }
  if(!state.over&&active&&locked&&!free){
   clock.advance(now,(cut,last)=>{
@@ -116,10 +117,14 @@ function run(now:number){
    }
   })
   remote?.flush()
- }else if(remote?.s&&!locked){
-  remote.predict({...idle,seq:input(now).seq,yaw:look.yaw,pitch:look.pitch})
-  remote.flush()
  }
+ // A static menu should not compete with acknowledgement of the next
+ // round. Still drain network events and handle life changes above.
+ if(!locked&&menuFrame&&render.last>0&&render.width===innerWidth&&render.height===innerHeight){
+  if(remote)remote.events.length=0
+  requestAnimationFrame(run);return
+ }
+ menuFrame=!locked
  const s=remote?.render(now)??(active&&locked&&!free?previous.present(state,clock.alpha):state)
  const actor=s.players[id]
  if(!free)commands.present(actor.ads,actor.slot)

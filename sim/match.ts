@@ -8,7 +8,7 @@ import {dt,guns,idle,rules,type Input} from './tuning.ts'
 import {ray,clear,type XYZ} from '../physics/world.ts'
 import {THROW,salon,stairs} from '../map/measurements.ts'
 import {brain,buildNav,decide,dist,line,type Brain} from './nav.ts'
-export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,shotId?:string,direction?:XYZ,normal?:XYZ,blocked?:boolean,to?:XYZ,muzzle?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,footHeight?:number,side?:number,weight?:number}
+export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,shotId?:string,feedback?:'predicted'|'confirmed',direction?:XYZ,normal?:XYZ,blocked?:boolean,to?:XYZ,muzzle?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,footHeight?:number,side?:number,weight?:number}
 type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
 function sphere(o:XYZ,d:XYZ,c:XYZ,r:number){

@@ -202,20 +202,28 @@ export function decide(p:Player,b:Brain,all:Player[],tick:number,rnd:()=>number)
   const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d
   yaw+=clamp(delta(yaw,Math.atan2(dx,-dz)),-.054,.054)
   if(p.stance!==next.posture&&!p.slide&&p.ground&&!p.want!==!next.posture)press|=next.posture===2||p.stance===2?K.prone:K.low
-  if(p.ground&&next.y>p.y+.305)press|=K.jump
+  // A rail is a mantle target. Do not burn the first jump on a
+  // ballistic arc that stops against the rail just outside arm's reach.
+  if(p.ground&&next.y>p.y+.305&&d<.615)press|=K.jump
   if(b.variant%3!==1||p.z>10)held|=K.run
   if(p.sprint&&p.ground&&p.cool===0&&Math.abs(p.z+7)<.32&&Math.abs(p.x)<4&&rnd()<.006)press|=K.slide
  }
  // Look ahead by braking distance when fighting near a ledge.
  if(p.ground&&Math.abs(p.x)<4.65&&Math.abs(p.z)<4.6){
   held&=~K.run
-  if(Math.abs(p.x)<3.74&&Math.abs(p.z)>2.74)dz=clamp((Math.sign(p.z)*3.68-p.z)*2.7,-1,1)
-  else if(Math.abs(p.z)<3.27&&Math.abs(p.x)<3.98)dx=Math.sign(p.x)
+  // Planned nodes at |Z|=3 are supported by roof tiles. The
+  // sidestep correction belongs to a duel and can otherwise repel
+  // a bot from every path across the inside of the same slope.
+  if(b.seen||!next){
+   if(Math.abs(p.x)<3.74&&Math.abs(p.z)>2.74)dz=clamp((Math.sign(p.z)*3.68-p.z)*2.7,-1,1)
+   else if(Math.abs(p.z)<3.27&&Math.abs(p.x)<3.98)dx=Math.sign(p.x)
+  }
  }
  if(p.ground&&p.z>10&&Math.abs(p.x-CROSS)<5.5)held&=~K.run
  if(p.ground&&p.y<.9&&!(press&K.jump)&&(Math.abs(p.x)<5.5||p.z>10)){
   const x=p.x+p.vx*.076+dx*.23,z=p.z+p.vz*.076+dz*.23
-  if(support(x,z,p.y+.25,.06)<p.y-1.1){
+  const toTiles=next&&Math.abs(next.z)>=3&&Math.abs(next.z)<=4&&Math.abs(next.x)<4.65&&Math.abs(p.z)>2.32
+  if(support(x,z,p.y+.25,.06)<p.y-(toTiles?1.36:1.1)){
    dx=0;dz=0;held&=~K.run
    if(!b.seen)b.plan=0
   }

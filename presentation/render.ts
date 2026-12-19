@@ -134,8 +134,10 @@ export class Render{
   }
  }
  effects(events:Event[],p:Player){
-  this.fx.queue.push(...events)
-  for(const e of events)if(e.type==='shot'&&e.by===p.id&&e.life===p.life&&e.slot===p.slot)this.flash=prefs.flash
+  for(const e of events){
+   if(e.feedback!=='predicted')this.fx.queue.push(e)
+   if(e.feedback!=='confirmed'&&e.type==='shot'&&e.by===p.id&&e.life===p.life&&e.slot===p.slot)this.flash=prefs.flash
+  }
  }
  positionCamera(p:Player,freeCam=false){
   const c=this.camera
