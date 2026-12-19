@@ -1,3 +1,4 @@
+import {stairwell} from './stairwell.ts'
 import {streets} from "./streets.ts"
 import {watchRoom,personalEffects} from './watch.ts'
 import {entrance,galley} from './entrance.ts'
@@ -46,6 +47,7 @@ export function decorate(world:Scenery){
   ball(x,y-.144,z,.174,.137,.174,0xffdc89,'lit')
  }
  for(const [x,y,z] of lamps){
+  if(z< -8&&Math.abs(x)<2.2)continue
   if(x===-20.31||x===19.77||x===19.49||x===.44||x===-19.91)chandelier(x,y-.079,z)
   else if(y>2){rod(x,(y+H)/2,z,.023,H-y);rod(x,y+.03,z,.24,.066,0x513d27);ball(x,y-.041,z,.298,.206,.298,0xffe2a4,'lit')}
  }
@@ -334,20 +336,14 @@ export function decorate(world:Scenery){
   box(1.729*s,.703,-9.715,.67,.533,.234,ivory)
   ball(1.729*s,.472,-9.43,.66,.122,.69,0xf9eacb)
  }
- box(-3.234,.979,-9.751,2.919,.827,.247,0x706048,'cloth')
- for(const dx of [-.94,0,.94])ball(-3.234+dx,1.097,-9.294,.941,.198,.784,0x9c815e,'cloth')
+ box(-3.592,.979,-9.751,2.267,.827,.247,0x706048,'cloth')
+ for(const dx of [-.749,0,.749])ball(-3.592+dx,1.097,-9.294,.737,.198,.784,0x9c815e,'cloth')
  box(...runners[2])
  for(let j=0;j<25;j++){
   const x=-3.696+j*.307
   for(const s of [-1,1])box(x,.018,-7.02+s*.318,.062,.008,.786,0xd8ccb2,'cloth',s*-.62)
  }
- for(const s of [-1,1]){
-  for(let j=0;j<7;j++)rod(s*.972,.51+.14*j,-8.132-j*.276,.024,.93,black)
-  box(s*.972,1.415,-8.974,.061,.078,1.926,walnut,'wood',0,.463)
- }
- box(0,2.57,-9.848,1.35,.57,.044,0x373738)
- for(let j=0;j<4;j++)box(-.42+j*.175,2.445+j*.065,-9.802,.164,.06,.031,ivory)
- box(.36,2.58,-9.8,.064,.35,.024,ivory)
+ stairwell(world)
  plant(-4.67,0,-5.187,1.24)
  shade(-3.6,.953,-5.15)
  for(let j=0;j<24;j++)ball(2+rnd()*.78,1.257+rnd()*.83,-4.716,.012+rnd()*.086,.054,.025,0x4a2d22)

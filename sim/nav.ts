@@ -1,4 +1,4 @@
-import {CROSS,WEST_STAGE,VISIBLE} from '../map/measurements.ts'
+import {CROSS,WEST_STAGE,VISIBLE,stairs,steps} from '../map/measurements.ts'
 import {support,clear,ray,clamp,type XYZ} from '../physics/world.ts'
 import {eye,delta,type Player} from './controller.ts'
 import {K,idle,type Input} from './tuning.ts'
@@ -15,6 +15,8 @@ export function buildNav(){
  for(let x=-23;x<=23;x+=.5)for(let z=-12.5;z<=12;z+=.5){
   const y=support(x,z,1.12,.08),key=code(x,z)
   if(Math.abs(z)<3&&Math.abs(x)<3.76)continue
+  // The timed shortcut has no safe stopping node on its upper flight.
+  if(z<stairs.toe&&x>steps.west&&x<steps.east)continue
   if(y<-.51||!clear(x,y,z,.7,.347))continue
   const posture=clear(x,y,z,1.8,.347)?0:clear(x,y,z,1.24,.347)?1:2
   graph.set(key,{key,x,y,z,posture,links:[]})

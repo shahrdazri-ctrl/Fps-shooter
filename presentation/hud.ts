@@ -1,5 +1,5 @@
 import {barrel} from '../sim/barrel.ts'
-import {blocks,room} from '../map/measurements.ts'
+import {blocks,room,stairs} from '../map/measurements.ts'
 import {guns} from '../sim/tuning.ts'
 import {type Player} from '../sim/controller.ts'
 import type {State,Event} from '../sim/match.ts'
@@ -20,6 +20,12 @@ export function drawHUD(state:State,p:Player,dt:number,events:Event[],mode:strin
  c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h)
  if(!mode)return
  c.shadowBlur=4;c.shadowColor='#040704c7';c.shadowOffsetY=1
+ if(p.hp>0&&p.outside>0){
+  const remaining=Math.max(0,stairs.limit-p.outside)
+  rect(x-110,86,220,39,'#381918da')
+  rect(x-110,122,220*remaining/stairs.limit,3,red)
+  text('RETURN TO PLAY  '+remaining.toFixed(1)+'s',x,110,15,paper,'center',true)
+ }
  const sec=Math.ceil(state.seconds)
  const scores=p.team?state.scores.slice().reverse():state.scores
  const vignette=c.createRadialGradient(x,y,.23*h,x,y,.61*w)
@@ -38,7 +44,7 @@ export function drawHUD(state:State,p:Player,dt:number,events:Event[],mode:strin
   c.save();c.translate(100,97);c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fillStyle=ink;c.fill();c.clip()
   c.rotate(-p.yaw);c.scale(6.4,6.4);c.translate(-p.x,-p.z)
   c.shadowBlur=0;c.shadowOffsetY=0
-  for(const b of blocks)if(b.kind==='wall'||b.kind==='floor'||b.kind==='cover'){
+  for(const b of blocks)if(b.y<p.y+2.2&&b.y+b.h*.5>p.y-.91&&(b.kind==='wall'||b.kind==='floor'||b.kind==='cover')){
    rect(b.x-b.w*.5,b.z-b.d*.5,b.w,b.d,b.kind==='wall'?'#fff3d4bb':b.kind==='floor'?'#e0e7de26':'#e0e7de2e')
   }
   for(const q of state.players)if(q.hp>0&&q!==p&&q.id!==p.id&&(q.team===p.team||q.age<.55))rect(q.x-.32,q.z-.32,.64,.64,q.team===p.team?blue:red)

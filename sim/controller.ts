@@ -3,13 +3,13 @@ import {handling,abortTime,cycle,exchange} from './handling.ts'
 import {alignBody} from './footprint.ts'
 import {dt,tune as t,guns,K,rules,type Input} from './tuning.ts'
 import {clamp,clear,travel,ray,support,sweepCapsule,type XYZ} from '../physics/world.ts'
-import {CAMERA,INTERACT} from '../map/measurements.ts'
+import {CAMERA,INTERACT,stairs,steps} from '../map/measurements.ts'
 export const approach=(a:number,b:number,step:number)=>a+clamp(b-a,-step,step)
 export const ease=(a:number,b:number,k:number)=>a+(b-a)*(1-Math.exp(-k*dt))
 export const delta=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 export type Mantle={start:XYZ,end:XYZ,ledge:XYZ,frac:number}
 export function player(id:number){
- return {id,team:id%2,bot:true,life:0,frags:0,deaths:0,hp:rules.hp,dead:0,hurt:10,damageYaw:0,
+ return {id,team:id%2,bot:true,life:0,frags:0,deaths:0,hp:rules.hp,outside:0,dead:0,hurt:10,damageYaw:0,
  x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,bodyYaw:0,pitch:0,h:t.height[0],eye:t.eye[0],eyeRate:0,ground:true,land:0,
  stance:0,want:0,lowTime:0,jumpBuffer:0,jumpRest:0,rear:0,rollOver:0,dive:false,slide:0,mantle:null as Mantle|null,cool:0,
  sprint:false,rush:0,stride:0,lean:0,turn:0,slot:0,to:0,swap:0,chamber:guns.map(()=>false),rounds:guns.map(g=>g.mag),reserve:guns.map(g=>g.res),grenades:1,
@@ -212,6 +212,12 @@ export function control(p:Player,u:Input,emit:Emit=()=>{}){
  if(p.hurt>rules.regenDelay)p.hp=Math.min(rules.hp,p.hp+rules.regen*dt)
  if(p.sprint)p.recovery=.106
  move(p,u,emit)
+ // Beyond the first stair turn, re-enter either below the upper floor
+ // over the court or back down the lower steps. Never reset at the apex.
+ const flight=p.x>steps.west&&p.x<steps.east&&p.z<stairs.warning
+ const upper=Math.abs(p.x)<4&&p.z< -4.36&&p.y>2.42
+ const falling=p.outside>0&&p.y>1.84&&p.z>=-4.36
+ p.outside=flight||upper||falling?p.outside+dt:0
  p.recovery=Math.max(0,p.recovery-dt);p.age+=dt
  if(p.slot===1&&!p.swap&&!p.reload&&!p.mantle){
   if(p.age>=cycle.spent&&p.age<cycle.spent+dt)emit('eject',p)

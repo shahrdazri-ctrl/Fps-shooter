@@ -57,3 +57,11 @@ index,name,x_m,eye_y_m,z_m,yaw_rad,pitch_rad,vfov_override_deg
 55,Shutter crossing,-12.151,2.217,10.871,-1.49494,-0.14823,86.126399
 56,Far ledge,3.44,1.573,3.325,-1.07849,-0.05507,68.721515
 57,Near ledge,-2.734,1.456,3.315,-0.58908,-0.12899,88.300474
+58,Stair approach,-1.469,1.68,-7.875,0.052,0.081,default
+59,First landing,-1.377,3.141,-10.21,0.296,-0.086,default
+60,Return flight,0.098,3.557,-11.783,3.149,0.158,default
+61,Upper exit,0.102,5.22,-7.272,3.221,-0.315,default
+62,Timed jump,0.514,5.688,-4.49,3.091,-0.594,default
+63,Stair reverse,-1.363,3.223,-11.278,3.063,-0.331,default
+64,Lower stair view,-2.699,1.493,-6.567,0.546,0.106,default
+65,Stair match,-1.514,1.85,-8.361,-0.164,0.097,72.608994

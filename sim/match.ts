@@ -6,9 +6,9 @@ import {barrel} from './barrel.ts'
 import {player,control,eye,aim,type Player,type Cue} from './controller.ts'
 import {dt,guns,idle,rules,type Input} from './tuning.ts'
 import {ray,clear,type XYZ} from '../physics/world.ts'
-import {THROW,salon} from '../map/measurements.ts'
+import {THROW,salon,stairs} from '../map/measurements.ts'
 import {brain,buildNav,decide,dist,line,type Brain} from './nav.ts'
-export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,shotId?:string,direction?:XYZ,normal?:XYZ,blocked?:boolean,to?:XYZ,muzzle?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,side?:number,weight?:number}
+export type Event=XYZ&{id:number,tick:number,type:Cue,by:number,slot:number,life:number,shotId?:string,direction?:XYZ,normal?:XYZ,blocked?:boolean,to?:XYZ,muzzle?:XYZ,hit?:number,kill?:boolean,head?:boolean,material?:string,stance?:number,footHeight?:number,side?:number,weight?:number}
 type Bomb=XYZ&{v:XYZ,by:number,time:number}
 export type State={round:number,tick:number,players:Player[],scores:number[],seconds:number,limit:number,over:boolean,bombs:Bomb[]}
 function sphere(o:XYZ,d:XYZ,c:XYZ,r:number){
@@ -97,7 +97,7 @@ export class Match {
   const e:Event={...o,type,id:++this.serial,by:p.id,tick:this.state.tick,slot:p.slot,life:p.life}
   if(type==='eject')e.shotId=shotKey(this.state.round,p,p.boltSerial)
   if(type==='step'||type==='land'){
-   e.stance=p.stance
+   e.stance=p.stance;e.footHeight=p.y
    e.side=Math.floor(p.stride/Math.PI)%2?1:-1
    e.weight=type==='land'?Math.min(1,p.land*9.5):Math.min(1,Math.hypot(p.vx,p.vz)/8)
   }
@@ -146,7 +146,7 @@ export class Match {
    if(p.hp<=0){p.hurt+=dt;if((p.dead-=dt)<=0)this.spawn(p);continue}
    const cmd=p.bot?decide(p,this.brains[p.id],s.players,s.tick,this.rnd):inputs.get(p.id)??{...idle,yaw:p.yaw,pitch:p.pitch}
    control(p,cmd,this.emit)
-   if(p.y< -3.4||p.x< -25||p.x>25||p.z>14)this.damage(p,p,999)
+   if(p.outside>=stairs.limit-1e-6||p.y< -3.4||p.x< -25||p.x>25||p.z>14)this.damage(p,p,999)
   }
   for(let i=s.bombs.length-1;i>=0;i--){
    const b=s.bombs[i],v=b.v,by=s.players[b.by]

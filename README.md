@@ -1,6 +1,6 @@
 # Parallax
 
-A first-person team deathmatch in two apartments across a courtyard. Cut through the kitchens, fight across the tiled roofs, or take the two jumps between the rear balconies. The apartments and the three weapons were built in Three.js using the supplied Stakeout field guide and gameplay recordings as references. Their dimensions and timings are estimates.
+A first-person team deathmatch in two apartments across a courtyard. Cut through the kitchens, fight across the tiled roofs, or take the two jumps between the rear balconies. For a harder crossing, take the left stair on the landing. Turn right at the window, sprint through the upper doorway and jump as your feet leave the cap. You have three seconds to get back in bounds. The apartments and the three weapons were built in Three.js using the supplied Stakeout field guide and gameplay recordings as references. Their dimensions and timings are estimates.
 
 ![Opening view with HUD and Kestrel carbine in the living room](docs/evidence/living.jpg)
 

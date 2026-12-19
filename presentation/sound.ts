@@ -142,7 +142,7 @@ export function sound(events:Event[],p:Player,at?:number){
     else if(!soft)layer(1374,.23,.25,false,delay+.058,right,impact)
    }
   }else if(e.type==='land'||e.type==='step'){
-   const mat=footing(e.x,e.z)
+   const mat=footing(e.x,e.z,e.footHeight)
    const force=(.42+.58*(e.weight??1))*(e.type==='land'?1.4:e.stance===1?.65:1)
    const pitch=1+.035*(e.side??0)+.055*(rng()-.5)
    if(e.stance===2&&e.type==='step'){layer(1110,.182*force,.195);layer(462,.17*force,.16,false,.072);continue}
@@ -159,7 +159,7 @@ export function sound(events:Event[],p:Player,at?:number){
     const roll=ctx.createBufferSource()
     roll.buffer=noise;roll.playbackRate.value=.76
     if(reserve(start,now+.53,cap)){
-     const g=route(roll,foot[footing(e.x,e.z)][0],0,pan)
+     const g=route(roll,foot[footing(e.x,e.z,e.footHeight)][0],0,pan)
      g.gain.linearRampToValueAtTime(.216*gain,now+.063)
      g.gain.linearRampToValueAtTime(.16*gain,now+.21)
      g.gain.linearRampToValueAtTime(.072*gain,now+.41)

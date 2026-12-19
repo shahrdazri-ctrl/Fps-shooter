@@ -112,7 +112,7 @@ export class Scenery{
   const front=Math.hypot(forward.x,forward.z)-slope*Math.abs(forward.y)
   const ext=front>.01?Math.atan2(slope*camera.aspect,front)+.13:Math.PI
   const {x,z}=camera.position
-  const canSee=visible(x,z,Math.atan2(forward.x,-forward.z),ext)
+  const canSee=camera.position.y>3.34?null:visible(x,z,Math.atan2(forward.x,-forward.z),ext)
   for(const item of this.scene.children){
    if(!item.name.includes(':'))continue
    const room=item.name.split(':')[1]

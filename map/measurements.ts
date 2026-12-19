@@ -194,7 +194,8 @@ for(const s of [-1,1]){
 }
 partition('north','z',-10+galleyShift,-23,-14,cream)
 partition('entry north','z',-10,-14,-5,0x89b875,[['Wwash',-12.35,1.473,2.49]])
-partition('north landing','z',-10,-5,23,cream)
+partition('north landing west','z',-10,-5,-2.214,cream)
+partition('north landing east','z',-10,.95,23,cream)
 deck('Wbath',-12.35,-11.38,3.3,2.76,'tile',0xacb1a6)
 box('Wbath lid',-12.35,H+.11,-11.38,3.3,.22,2.76,'plaster',cream,'ceiling')
 partition('Wbath left','x',-14,-12.76,-10,cream,[],'tile')
@@ -207,12 +208,78 @@ cover('WWC',-11.384,-12.183,.619,.416,.778,0xe9dad2,'porcelain')
 cover('WWC cistern',-11.384,-12.482,.604,.855,.224,cream,'porcelain')
 cover('Wwash shelf',-12.352,-12.475,.817,.893,.35,0x997352)
 cover('Wwash leaf',-13.128,-10.784,.072,2.434,1.393,0xb49c78,'enamel')
-cover('landing bench',-3.236,-9.38,2.969,1.07,.954,0x806046,'cloth')
+cover('landing bench',-3.592,-9.38,2.268,1.07,.954,0x806046,'cloth')
 partition('landing atrium','z',-4.6,-5,5,0x62988b)
 deck('landing',0,-7.3,10,5.4,'tile',0xe1c89d)
-box('landing lid',0,H+.11,-7.3,10,.22,5.4,'plaster',cream,'ceiling')
-for(let i=0;i<6;i++)cover('step'+i,0,-8.32-i*.26,1.92,.155*(i+1),.26,0xa18e77,'tile')
-cover('blocked stair',0,-9.35,1.79,1.56,.71,0x624631,'wood',.78)
+// V5 6768–6857. Look north from the patterned runner. The open timber
+// flight is left of the furniture, returning south to a timed roof exit.
+export const stairs={
+ x:-.632,width:3.164,toe:-8.19,run:.28,count:10,level:H+.22,back:-12.75,
+ exit:-7.32,door:1.348,warning:-10.23,limit:3,edge:-4.682
+}
+export const steps=(()=>{
+ const {x,width:w,toe,run,count,level,back,exit,door,edge}=stairs
+ const west=x-w/2,east=x+w/2,h=level/2,turn=toe-run*count
+ const l=x-w/4,r=x+w/4
+ const side=0x906647,oak=0x804827,dark=0x352725
+ const slab=(id:string,x0:number,x1:number,z0:number,z1:number,y0:number,y1:number,c:number,mat='plaster',kind='shell')=>
+  box(id,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,mat,c,kind)
+ // Split the roof slab to keep real headroom over the first flight.
+ slab('west landing lid',-5,west,-10,-4.6,H,level,0xc2a982,'plaster','ceiling')
+ slab('east landing lid',east,5,-10,-4.6,H,level,0xc2a982,'plaster','ceiling')
+ slab('court landing lid',west,east,toe,-4.6,H,level,0xbf986c,'plaster','ceiling')
+ slab('stair side west',west-.16,west,back,toe,0,6.73,side)
+ slab('stair side east',east,east+.12,back,-10,0,6.73,side)
+ slab('upper east wall',east,east+.12,-10,exit,H,6.73,side)
+ slab('upper west wall',west-.16,west,toe,exit,H,6.73,side)
+ slab('east above seat',east,east+.12,-8.45,toe,0,H,side)
+ slab('stair enclosure',west-.16,east+.12,back,exit,6.73,6.92,0x705345)
+ slab('landing sill',west,east,back-.18,back,0,h+.49,side)
+ for(const s of [-1,1]){
+  const a=s===-1?west:x+.612,b=s===-1?x-.612:east
+  slab('landing reveal '+s,a,b,back-.18,back,h+.49,h+2.731,side)
+ }
+ slab('landing crown',west,east,back-.18,back,h+2.731,6.728,side)
+ box('stair window',x,h+1.6105,back-.066,1.224,2.241,.051,'glass',0xfffaff,'window')
+ deck('turn tile',x,(back+turn)/2,w,turn-back,'tile',0xc1a789,h)
+ slab('turn base',west,east,back,turn,0,h-.23,0x544132)
+ cover('flower table',west+.273,back+.362,.462,.766,.538,0x583827,'wood',h)
+ // The furniture blocks the base of the lower return, while the upper
+ // treads remain visible over it. The collision shares their riser edges.
+ for(let i=0;i<3;i++)cover('step seat '+i,r,-8.32-i*.26,w/2,.155*(i+1),.26,oak,'wood')
+ cover('blocked stair',r,-9.35,w/2-.06,1.564,.71,0x745138,'cloth',.465)
+ slab('behind chair',x,east,turn,-9.6,0,1.88,0x301e17,'wood')
+ const rise=h/count
+ for(let i=0;i<count;i++){
+  const dz=(i+.5)*run,y=(i+1)*rise,up=toe-dz,down=turn+dz
+  cover('step wood up '+i,l,up,w/2,y,run,oak,'wood')
+  cover('step wood return '+i,r,down,w/2,rise+.065,run,oak,'wood',h+y-rise-.065)
+  for(const [z,base,tag] of [[up,y,'low'],[down,h+y,'high']] as const){
+   box('stair guard '+tag+i,x,base+.481,z,.071,1.072,run,'iron',dark,'rail',GUARD)
+   for(const s of [-1,1])box('stair rod '+tag+i+s,x,base+.46,z+run*.25*s,.022,.998,.022,'iron',dark,'bar',DETAIL)
+  }
+ }
+ // The transom over the lower entrance leaves the middle of the first
+ // landing open to its draped light. Cap the inner edge of the top floor.
+ box('upper guard',l,level+.512,toe,w/2,1.025,.081,'iron',dark,'rail',GUARD)
+ for(let i=0;i<10;i++)box('upper rods '+i,west+.085+i*.156,level+.51,toe,.026,1.026,.026,'iron',dark,'bar',DETAIL)
+ box('upper rail',l,level+1.012,toe,w/2,.076,.082,'wood',dark,'bar',DETAIL)
+ slab('roof jamb left',west-.16,r-door/2,exit-.11,exit+.11,level,6.73,side)
+ slab('roof jamb right',r+door/2,east+.12,exit-.11,exit+.11,level,6.73,side)
+ slab('roof head',r-door/2,r+door/2,exit-.11,exit+.11,level+2.465,6.73,side)
+ cover('open roof door',r+.684,exit+.695,.079,2.433,1.193,dark,'wood',level)
+ // Outer cheek walls return to a parapet above the northern roof band.
+ for(const s of [-1,1]){
+  const a=s<0?-3.556:east+.12,b=s<0?west-.16:3.556
+  slab('loft side '+s,a,b,exit-.13,exit+.11,level,6.73,0xb47861,'stucco')
+  slab('loft roof '+s,s*3.501-.118,s*3.501+.118,exit-.07,-4.59,level,6.35,0xb47760,'stucco')
+ }
+ // V5 6824–6832. Slatted approach to the cap at the court edge.
+ slab('stair sign pier',west-1.05,west,toe-.12,toe+.042,0,H,side)
+ for(let i=0;i<2;i++)cover('step exit board '+i,-.1,edge-.68+i*.38,1.878,(i+1)*.163,.38,0x88583a,'wood',level)
+ slab('step parapet',-3.511,3.511,edge-.11,edge+.11,level,level+.49,0xb7896e,'stucco')
+ return {west,east,l,r,turn,rise}
+})()
 cover('console',-3.45,-5.05,2.2,.91,.64)
 for(const s of [-1,1])deck('roof'+s,0,3.64*s,9.97,1.84,'roof',0xc75e36,-.134,s*.182)
 deck('scaffold',CROSS,11.24,2.52,1.72,'wood',0xa18163,-.1)
@@ -256,6 +323,7 @@ export const casements=portals.filter(p=>p.style==='french').flatMap(p=>[-1,1].m
 }))
 export function room(x:number,z:number){
  const w=x<0,a=Math.abs(x)
+ if(z< -8.19&&x>steps.west&&x<steps.east)return 'Stairwell'
  if(z>10)return x< -16?'Terrace':x>13?'Watch balcony':x>7||x< -9.45?'Scaffold':'South balcony'
  if(z>4.6)return x< -16.4?'Living room':x< -9.1?'Gallery':x< -3.3?'West bedroom':x<4.65?'East bedroom':x<7.37&&z<6.99?'Duct':x<16.4?'East hall':'Surveillance'
  if(z< -10)return x< -14?'West kitchen':'Bath'
@@ -295,9 +363,18 @@ export const cameras:[string,number,number,number,number,number][]=[
  ['Garden grille',-5.489,1.569,10.653,1.58136,-.22959],
  ['Shutter crossing',-12.151,2.217,10.871,-1.49494,-.14823],
  ['Far ledge',3.44,1.573,3.325,-1.07849,-.05507],
- ['Near ledge',-2.734,1.456,3.315,-.58908,-.12899]]
+ ['Near ledge',-2.734,1.456,3.315,-.58908,-.12899],
+ ['Stair approach',-1.469,1.68,-7.875,.052,.081],
+ ['First landing',-1.377,3.141,-10.21,.296,-.086],
+ ['Return flight',.098,3.557,-11.783,3.149,.158],
+ ['Upper exit',.102,5.22,-7.272,3.221,-.315],
+ ['Timed jump',.514,5.688,-4.49,3.091,-.594],
+ ['Stair reverse',-1.363,3.223,-11.278,3.063,-.331],
+ ['Lower stair view',-2.699,1.493, -6.567,.546,.106],
+ ['Stair match',-1.514,1.85,-8.361,-.164,.097]
+]
 // V4 setting inferred from oblique approaches. Photo mode only.
 export function comparisonFov(i:number){
- const focal=i===54?232.49:i===55?192.6:i===56?263.27:i===57?185.42:i===50?407.12:i===51?342:i===52?316.58:i>=46&&i<=48||i===53?328.221:0
+ const focal=i===65?245:i===54?232.49:i===55?192.6:i===56?263.27:i===57?185.42:i===50?407.12:i===51?342:i===52?316.58:i>=46&&i<=48||i===53?328.221:0
  return focal?2*Math.atan(180/focal)*180/Math.PI:undefined
 }

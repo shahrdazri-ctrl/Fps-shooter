@@ -18,6 +18,7 @@
 <rect x="3.1950" y="-2.5000" width="1.85" height="5" fill="#b5dbd5"><title>Ecourt balcony</title></rect>
 <rect x="-14.0000" y="-12.7600" width="3.3" height="2.76" fill="#ece9db"><title>Wbath</title></rect>
 <rect x="-5.0000" y="-10.0000" width="10" height="5.4" fill="#ece9db"><title>landing</title></rect>
+<rect x="-2.2140" y="-12.7500" width="3.164" height="1.7599999999999998" fill="#ece9db"><title>turn tile</title></rect>
 <rect x="-4.9850" y="-4.5600" width="9.97" height="1.84" fill="#db9276"><title>roof-1</title></rect>
 <rect x="-4.9850" y="2.7200" width="9.97" height="1.84" fill="#db9276"><title>roof1</title></rect>
 <rect x="8.7400" y="10.3800" width="2.52" height="1.72" fill="#ece9db"><title>scaffold</title></rect>
@@ -91,14 +92,22 @@
 <rect x="-11.6860" y="-12.5940" width="0.604" height="0.224" fill="#b8a68d"><title>WWC cistern</title></rect>
 <rect x="-12.7605" y="-12.6500" width="0.817" height="0.35" fill="#b8a68d"><title>Wwash shelf</title></rect>
 <rect x="-13.1640" y="-11.4805" width="0.072" height="1.393" fill="#b8a68d"><title>Wwash leaf</title></rect>
-<rect x="-4.7205" y="-9.8570" width="2.969" height="0.954" fill="#b8a68d"><title>landing bench</title></rect>
-<rect x="-0.9600" y="-8.4500" width="1.92" height="0.26" fill="#b8a68d"><title>step0</title></rect>
-<rect x="-0.9600" y="-8.7100" width="1.92" height="0.26" fill="#b8a68d"><title>step1</title></rect>
-<rect x="-0.9600" y="-8.9700" width="1.92" height="0.26" fill="#b8a68d"><title>step2</title></rect>
-<rect x="-0.9600" y="-9.2300" width="1.92" height="0.26" fill="#b8a68d"><title>step3</title></rect>
-<rect x="-0.9600" y="-9.4900" width="1.92" height="0.26" fill="#b8a68d"><title>step4</title></rect>
-<rect x="-0.9600" y="-9.7500" width="1.92" height="0.26" fill="#b8a68d"><title>step5</title></rect>
-<rect x="-0.8950" y="-9.7050" width="1.79" height="0.71" fill="#b8a68d"><title>blocked stair</title></rect>
+<rect x="-4.7260" y="-9.8570" width="2.268" height="0.954" fill="#b8a68d"><title>landing bench</title></rect>
+<rect x="-2.1720" y="-12.6570" width="0.462" height="0.538" fill="#b8a68d"><title>flower table</title></rect>
+<rect x="-0.6320" y="-8.4500" width="1.582" height="0.26" fill="#b8a68d"><title>step seat 0</title></rect>
+<rect x="-0.6320" y="-8.7100" width="1.582" height="0.26" fill="#b8a68d"><title>step seat 1</title></rect>
+<rect x="-0.6320" y="-8.9700" width="1.582" height="0.26" fill="#b8a68d"><title>step seat 2</title></rect>
+<rect x="-0.6020" y="-9.7050" width="1.522" height="0.71" fill="#b8a68d"><title>blocked stair</title></rect>
+<rect x="-2.2140" y="-8.4700" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 0</title></rect>
+<rect x="-2.2140" y="-8.7500" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 1</title></rect>
+<rect x="-2.2140" y="-9.0300" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 2</title></rect>
+<rect x="-2.2140" y="-9.3100" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 3</title></rect>
+<rect x="-2.2140" y="-9.5900" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 4</title></rect>
+<rect x="-2.2140" y="-9.8700" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 5</title></rect>
+<rect x="-2.2140" y="-10.1500" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 6</title></rect>
+<rect x="-2.2140" y="-10.4300" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 7</title></rect>
+<rect x="-2.2140" y="-10.7100" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 8</title></rect>
+<rect x="-2.2140" y="-10.9900" width="1.582" height="0.28" fill="#b8a68d"><title>step wood up 9</title></rect>
 <rect x="-4.5500" y="-5.3700" width="2.2" height="0.64" fill="#b8a68d"><title>console</title></rect>
 <rect x="21.6935" y="0.4640" width="1.011" height="1.558" fill="#b8a68d"><title>comms</title></rect>
 <rect x="21.7510" y="-4.2680" width="0.914" height="4.697" fill="#b8a68d"><title>watch0</title></rect>
@@ -225,13 +234,14 @@
 <rect x="-23.0000" y="-10.9110" width="9" height="0.2" fill="#223643"><title>north-590</title></rect>
 <rect x="-14.0000" y="-10.1000" width="0.9135000000000009" height="0.2" fill="#223643"><title>entry north-591</title></rect>
 <rect x="-11.6135" y="-10.1000" width="6.6135" height="0.2" fill="#223643"><title>entry north-593</title></rect>
-<rect x="-5.0000" y="-10.1000" width="28" height="0.2" fill="#223643"><title>north landing-594</title></rect>
-<rect x="-14.1000" y="-12.7600" width="0.2" height="2.76" fill="#223643"><title>Wbath left-597</title></rect>
-<rect x="-10.8000" y="-12.7600" width="0.2" height="2.76" fill="#223643"><title>Wbath right-598</title></rect>
-<rect x="-14.0000" y="-12.8600" width="1.0300000000000011" height="0.2" fill="#223643"><title>Wbath end-599</title></rect>
-<rect x="-12.9700" y="-12.8600" width="1.2399999999999984" height="0.2" fill="#223643"><title>Wbath end-600</title></rect>
-<rect x="-11.7300" y="-12.8600" width="1.0300000000000011" height="0.2" fill="#223643"><title>Wbath end-602</title></rect>
-<rect x="-5.0000" y="-4.7000" width="10" height="0.2" fill="#223643"><title>landing atrium-609</title></rect>
+<rect x="-5.0000" y="-10.1000" width="2.786" height="0.2" fill="#223643"><title>north landing west-594</title></rect>
+<rect x="0.9500" y="-10.1000" width="22.05" height="0.2" fill="#223643"><title>north landing east-595</title></rect>
+<rect x="-14.1000" y="-12.7600" width="0.2" height="2.76" fill="#223643"><title>Wbath left-598</title></rect>
+<rect x="-10.8000" y="-12.7600" width="0.2" height="2.76" fill="#223643"><title>Wbath right-599</title></rect>
+<rect x="-14.0000" y="-12.8600" width="1.0300000000000011" height="0.2" fill="#223643"><title>Wbath end-600</title></rect>
+<rect x="-12.9700" y="-12.8600" width="1.2399999999999984" height="0.2" fill="#223643"><title>Wbath end-601</title></rect>
+<rect x="-11.7300" y="-12.8600" width="1.0300000000000011" height="0.2" fill="#223643"><title>Wbath end-603</title></rect>
+<rect x="-5.0000" y="-4.7000" width="10" height="0.2" fill="#223643"><title>landing atrium-610</title></rect>
 <rect x="-23.0000" y="12.2100" width="6.6" height="0.08" fill="#223643"><title>Wterrace rail</title></rect>
 <rect x="-16.4800" y="10.0400" width="0.08" height="2.22" fill="#223643"><title>Wterrace return</title></rect>
 <rect x="-22.9800" y="10.0400" width="0.08" height="2.22" fill="#223643"><title>Wterrace end</title></rect>
@@ -245,6 +255,22 @@
 <rect x="3.1900" y="-2.5000" width="0.08" height="5" fill="#223643"><title>Ecourt railing</title></rect>
 <rect x="3.2300" y="-2.5400" width="1.78" height="0.08" fill="#223643"><title>Ecourt side -1</title></rect>
 <rect x="3.2300" y="2.4600" width="1.78" height="0.08" fill="#223643"><title>Ecourt side 1</title></rect>
+<rect x="-0.6675" y="-8.4700" width="0.071" height="0.28" fill="#223643"><title>stair guard low0</title></rect>
+<rect x="-0.6675" y="-10.9900" width="0.071" height="0.28" fill="#223643"><title>stair guard high0</title></rect>
+<rect x="-0.6675" y="-8.7500" width="0.071" height="0.28" fill="#223643"><title>stair guard low1</title></rect>
+<rect x="-0.6675" y="-10.7100" width="0.071" height="0.28" fill="#223643"><title>stair guard high1</title></rect>
+<rect x="-0.6675" y="-9.0300" width="0.071" height="0.28" fill="#223643"><title>stair guard low2</title></rect>
+<rect x="-0.6675" y="-10.4300" width="0.071" height="0.28" fill="#223643"><title>stair guard high2</title></rect>
+<rect x="-0.6675" y="-9.3100" width="0.071" height="0.28" fill="#223643"><title>stair guard low3</title></rect>
+<rect x="-0.6675" y="-10.1500" width="0.071" height="0.28" fill="#223643"><title>stair guard high3</title></rect>
+<rect x="-0.6675" y="-9.5900" width="0.071" height="0.28" fill="#223643"><title>stair guard low4</title></rect>
+<rect x="-0.6675" y="-9.8700" width="0.071" height="0.28" fill="#223643"><title>stair guard high4</title></rect>
+<rect x="-0.6675" y="-9.8700" width="0.071" height="0.28" fill="#223643"><title>stair guard low5</title></rect>
+<rect x="-0.6675" y="-10.1500" width="0.071" height="0.28" fill="#223643"><title>stair guard low6</title></rect>
+<rect x="-0.6675" y="-10.4300" width="0.071" height="0.28" fill="#223643"><title>stair guard low7</title></rect>
+<rect x="-0.6675" y="-10.7100" width="0.071" height="0.28" fill="#223643"><title>stair guard low8</title></rect>
+<rect x="-0.6675" y="-10.9900" width="0.071" height="0.28" fill="#223643"><title>stair guard low9</title></rect>
+<rect x="-1.2440" y="-12.8415" width="1.224" height="0.051" fill="#318ba1"><title>stair window</title></rect>
 <rect x="-23.0225" y="-1.9200" width="0.045" height="2.64" fill="#318ba1"><title>Wpicture window</title></rect>
 <rect x="-23.0225" y="3.9800" width="0.045" height="1.34" fill="#318ba1"><title>Wshade</title></rect>
 <rect x="-23.0225" y="6.6800" width="0.045" height="1.34" fill="#318ba1"><title>Wshade2</title></rect>
@@ -261,6 +287,7 @@
 <text x="-18" y="-7.05" fill="#112a37">WEST KITCHEN</text>
 <text x="18.7" y="-7.05" fill="#112a37">EAST KITCHEN</text>
 <text x="0" y="-6.24" fill="#112a37">LANDING</text>
+<text x="-0.632" y="-11.86" fill="#112a37">STAIRS</text>
 <text x="-12.38" y="-11.467" fill="#112a37">BATH</text>
 <text x="3" y="-9.05" fill="#112a37">BATH</text>
 <text x="-19.66" y="-1.17" fill="#112a37">DINING</text>
@@ -286,5 +313,6 @@
 <text x="-23" y="13.5">BLUE   glazing         RUST   high openings         GREEN   crawl         DASHES   jumps</text>
 <text x="10" y="13.6">0</text><text x="12.6" y="13.6">2 m</text></g>
 <path d="M10.4 13.24v.3h2v-.3" stroke="#fff" stroke-width=".06" fill="none"/>
+<path d="M-1.4 -8v-3.25H.16v6.6M.16 -4.6v7.51" stroke="#ffce65" stroke-width=".094" stroke-dasharray=".22 .13" fill="none"/>
 <path d="M6.6 11.3h2.3m2.2 0h2.3M-16.4 11.3h2m3.3 0h2" stroke="#ffce65" stroke-width=".14" stroke-dasharray=".22 .13"/>
 </svg>
